@@ -6,7 +6,7 @@ import { linkRecipe } from "./recipes/link";
 import { skeletonRecipe } from "./recipes/skeleton";
 import { spinnerRecipe } from "./recipes/spinner";
 import { textStyles } from "./textStyles";
-import { viewTransitionCss, viewTransitionKeyframes } from "./viewTransitions";
+import { viewTransitionCss } from "./viewTransitions";
 
 // The theme is built from the design tokens as is: see design/README.md.
 // It holds only what is global: tokens, text styles, global CSS and overrides of Chakra's own components; a
@@ -16,7 +16,6 @@ const config = defineConfig({
         tokens: tokens.tokens,
         semanticTokens: tokens.semanticTokens,
         textStyles,
-        keyframes: viewTransitionKeyframes,
         recipes: {
             button: buttonRecipe,
             icon: iconRecipe,
