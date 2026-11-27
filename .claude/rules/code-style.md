@@ -174,8 +174,16 @@ followed by hand. A new preference the owner states during a task is added here 
   theme what every transition shares); each scenario is the app's. It has its own type, a constant in the
   `constants.ts` of the unit that starts it (or of the common ancestor of its users), and its styles are a child
   `Transition` (an Emotion `<Global>`, nested under `viewTransitionTypeSelector(type)`) of the unit that renders both
-  the before and the after: `SearchPage/Transition` for the screen swap, `ResultsList/Transition` for a genre change.
-  Each scenario turns off its own animations for reduced motion, by the same selectors. (#77)
+  the before and the after: `SearchPage/Transition` for the screen swap. A unit with several scenarios has a child
+  per scenario, named by it, each with its own Presenter, not one `Transition` holding them all:
+  `ResultsList/GenreChangeTransition`, `ResultsList/PageChangeTransition`. Each scenario turns off its own animations
+  for reduced motion, by the same selectors. (#77, #79)
+- A part of the page that several scenarios treat alike is a shared transition the scenarios render with their type,
+  not a rule repeated in each, and not a rule in the part itself, which would then know every scenario:
+  `ResultsScreen/_components/SearchBarOnTopTransition` keeps the header above the results that move under it. (#79)
+- A view transition animates only what changes, and as briefly as it reads: while it runs, the page takes no clicks.
+  The rest of the page stays in place with no animation (`animation: none` on its groups), and two pictures of one
+  place never lie on top of each other: the old one goes at once, or before the new one comes. (#79)
 
 ## Imports and files
 
