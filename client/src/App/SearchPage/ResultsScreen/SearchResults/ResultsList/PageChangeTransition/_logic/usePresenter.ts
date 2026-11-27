@@ -2,7 +2,6 @@ import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
-import { SEARCH_BAR_ID } from "~/App/SearchPage/ResultsScreen/constants";
 import {
     PAGE_BACK_TRANSITION,
     PAGE_FORWARD_TRANSITION,
@@ -20,15 +19,6 @@ const pageChangeStyles = (type: string, offset: string): CSSObject => {
             [`& #${RESULTS_GRID_ID}`]: {
                 viewTransitionName: "results-grid",
             },
-            // The grid passes under the header, as on a scroll: it is named and raised with its own named logo and
-            // field.
-            [`& #${SEARCH_BAR_ID}`]: {
-                viewTransitionName: SEARCH_BAR_ID,
-            },
-            [`&::view-transition-group(${SEARCH_BAR_ID}), &::view-transition-group(logo), &::view-transition-group(search-field)`]:
-                {
-                    zIndex: 1,
-                },
             // Nothing moves to a new place: the grid takes its new place and height at once, as the rest of the results
             // does, so a page of fewer rows does not fly in from where a scroll to it left it. And the transition, which
             // keeps the page from taking clicks while it runs, lasts only as long as the slide.

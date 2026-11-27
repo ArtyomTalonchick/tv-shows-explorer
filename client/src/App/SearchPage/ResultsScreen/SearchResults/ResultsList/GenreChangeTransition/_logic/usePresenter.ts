@@ -2,7 +2,6 @@ import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
-import { SEARCH_BAR_ID } from "~/App/SearchPage/ResultsScreen/constants";
 import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 
@@ -23,20 +22,12 @@ const genreChangeStyles = {
             viewTransitionName: "match-element",
             viewTransitionClass: "show-card",
         },
-        // The cards pass under the header, as on a scroll: it is named and raised with its own named logo and field.
-        [`& #${SEARCH_BAR_ID}`]: {
-            viewTransitionName: SEARCH_BAR_ID,
+        // Only the cards move. The page stays in place with no animation of its own (the header, by
+        // `SearchBarOnTopTransition`), so the transition, which keeps the page from taking clicks while it runs, lasts
+        // only as long as the cards do.
+        "&::view-transition-group(root)": {
+            animation: "none",
         },
-        [`&::view-transition-group(${SEARCH_BAR_ID}), &::view-transition-group(logo), &::view-transition-group(search-field)`]:
-            {
-                zIndex: 1,
-            },
-        // Only the cards move. The rest stays in place with no animation of its own, so the transition, which keeps
-        // the page from taking clicks while it runs, lasts only as long as the cards do.
-        [`&::view-transition-group(root), &::view-transition-group(${SEARCH_BAR_ID}), &::view-transition-group(logo), &::view-transition-group(search-field)`]:
-            {
-                animation: "none",
-            },
         "&::view-transition-group(.show-card)": {
             animationDuration: system.token.var("durations.fast"),
         },
