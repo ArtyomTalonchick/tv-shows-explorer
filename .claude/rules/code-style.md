@@ -163,6 +163,12 @@ followed by hand. A new preference the owner states during a task is added here 
   `withViewTransition(type)(update)`, passed as `withViewTransition(GENRE_CHANGE_TRANSITION)`, not wrapped in an arrow
   or a file of its own. (#77)
 
+## Texts
+
+- An error says what to do to put it right, or the rule to meet, not what is wrong: «Enter an email like
+  name@example.com», «The password needs at least 8 characters», «Enter the same password again», not «The passwords
+  don't match». (#81)
+
 ## Styles
 
 - A component's styles are style props in its own JSX, not a recipe in the theme. A style repeated inside a
