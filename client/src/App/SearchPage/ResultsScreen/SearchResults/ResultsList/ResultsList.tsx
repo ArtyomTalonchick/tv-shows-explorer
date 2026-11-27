@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { RESULTS_GRID_ID } from "./constants";
 import { ResultsListPagination } from "./ResultsListPagination/ResultsListPagination";
 import { ShowCard } from "./ShowCard/ShowCard";
+import { Transition } from "./Transition/Transition";
 import { usePresenter } from "./_logic/usePresenter";
 
 // Results: one page of show cards, three in a row (one column of rows on mobile), and the pages below.
@@ -11,6 +12,7 @@ export const ResultsList: FC = () => {
 
     return (
         <Box>
+            <Transition />
             <Box
                 id={RESULTS_GRID_ID}
                 as="ul"

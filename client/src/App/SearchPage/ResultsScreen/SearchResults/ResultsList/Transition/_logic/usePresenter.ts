@@ -1,0 +1,54 @@
+import { keyframes } from "@emotion/react";
+import type { CSSObject, GlobalProps } from "@emotion/react";
+import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
+import { system } from "~/lib/theme/system";
+import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
+import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
+
+// A card on screen before and after the change moves to its new place. One that leaves fades out first; one that
+// comes fades in once the others have moved, so it does not land on a card still on its way.
+const fadeOut = keyframes({ to: { opacity: 0 } });
+const fadeIn = keyframes({ from: { opacity: 0 } });
+
+const fade = {
+    animationDuration: system.token.var("durations.fast"),
+    animationTimingFunction: system.token.var("easings.standard"),
+} satisfies CSSObject;
+
+const genreChangeStyles = {
+    [viewTransitionTypeSelector(GENRE_CHANGE_TRANSITION)]: {
+        // Each card is named by its element, so a card is matched to itself by the show it holds.
+        [`& #${RESULTS_GRID_ID} > li`]: {
+            viewTransitionName: "match-element",
+            viewTransitionClass: "show-card",
+        },
+        "&::view-transition-group(.show-card)": {
+            animationDuration: system.token.var("durations.normal"),
+        },
+        "&::view-transition-old(.show-card):only-child": {
+            ...fade,
+            animationName: fadeOut,
+            animationFillMode: "forwards",
+            opacity: 1,
+        },
+        "&::view-transition-new(.show-card):only-child": {
+            ...fade,
+            animationName: fadeIn,
+            animationDelay: system.token.var("durations.moderate"),
+            animationFillMode: "backwards",
+        },
+        // The theme's own reduced-motion rule loses to these: they are more specific, and outside its layer. So
+        // they are turned off here, by the same selectors.
+        "@media (prefers-reduced-motion: reduce)": {
+            "&::view-transition-group(.show-card), &::view-transition-old(.show-card):only-child, &::view-transition-new(.show-card):only-child":
+                {
+                    animation: "none",
+                },
+        },
+    },
+} satisfies CSSObject;
+
+// The styles are built once: they depend on nothing of the render.
+export const usePresenter = (): GlobalProps => {
+    return { styles: genreChangeStyles };
+};

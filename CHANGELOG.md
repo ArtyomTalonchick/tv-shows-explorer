@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+- On a genre change the show cards move to their new places: a card that leaves fades out, a new one fades in.
+
 ## 0.3.1 — 2026-11-27
 
 - The email of a sign-up is checked more strictly: a few addresses the old check took, such as `anna@example.c`,

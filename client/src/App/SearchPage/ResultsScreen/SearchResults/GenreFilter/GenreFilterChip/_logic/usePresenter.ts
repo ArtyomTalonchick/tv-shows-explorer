@@ -1,6 +1,8 @@
 import type { ChipProps } from "~/lib/ui-kit/Chip/Chip";
+import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { showToast } from "~/lib/toast/showToast";
 import { useSearchStore } from "~/stores/useSearchStore";
+import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import { selectGenre } from "./_tasks/selectGenre";
 
 export type GenreFilterChipProps = {
@@ -19,7 +21,7 @@ export const usePresenter = ({ genre, count }: GenreFilterChipProps): ChipProps 
 
     const select = async (): Promise<void> => {
         try {
-            await selectGenre(genre);
+            await selectGenre(genre, withViewTransition(GENRE_CHANGE_TRANSITION));
         } catch {
             showToast({ icon: "alert", tone: "accent", urgent: true, text: "Couldn’t change the genre" });
         }

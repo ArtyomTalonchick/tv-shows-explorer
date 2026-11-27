@@ -1,4 +1,5 @@
 import { useSearchStore } from "~/stores/useSearchStore";
+import type { PresentChange } from "~/types/PresentChange";
 import { hasShows } from "./hasShows";
 import { searchShows } from "./searchShows";
 
@@ -7,9 +8,9 @@ type LoadShowsOptions = {
     // caller can say so: another genre or page that did not load. Without it, or with no found shows on screen, a
     // failure is kept as a failed answer, which the results show with Retry, and the task does not reject.
     keepShown?: boolean;
-    // The UI side's way to show a found answer: it gets the store change and runs it, as a view transition would.
+    // The UI side's way to show a found answer: the store change goes through it, inside a view transition, say.
     // Without it, the answer goes into the store at once.
-    present?: (show: () => void) => Promise<void>;
+    present?: PresentChange;
 };
 
 // Asks the server for the query, the genre and the page of the search store, and keeps the answer there. The latest

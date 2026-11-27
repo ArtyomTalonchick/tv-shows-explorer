@@ -1,15 +1,21 @@
 import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
+import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { system } from "~/lib/theme/system";
 import { showToast } from "~/lib/toast/showToast";
 import { useSearchStore } from "~/stores/useSearchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
+import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import { GenreFilterChip } from "../GenreFilterChip";
 import { selectGenre } from "../_logic/_tasks/selectGenre";
 
 vi.mock("../_logic/_tasks/selectGenre", () => ({ selectGenre: vi.fn(async () => {}) }));
 vi.mock("~/lib/toast/showToast", () => ({ showToast: vi.fn() }));
+vi.mock("~/lib/screen/withViewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
+
+// What `withViewTransition` gives back for the genre change, as the chips pass it on.
+const present = async (): Promise<void> => {};
 
 const PAGE: ShowsPage = { shows: [], genres: [], found: 4, genre: null, total: 4, page: 1, perPage: 3 };
 
@@ -30,6 +36,7 @@ describe("GenreFilterChip", () => {
     beforeEach(() => {
         clearSearch();
         vi.mocked(selectGenre).mockClear();
+        vi.mocked(withViewTransition).mockClear();
     });
 
     it("marks «All» with no genre selected", () => {
@@ -58,7 +65,11 @@ describe("GenreFilterChip", () => {
         fireEvent.click(screen.getByRole("button", { name: "Drama 3" }));
         fireEvent.click(screen.getByRole("button", { name: "All 4" }));
 
-        expect(vi.mocked(selectGenre).mock.calls).toEqual([["Drama"], [null]]);
+        expect(withViewTransition).toHaveBeenCalledWith(GENRE_CHANGE_TRANSITION);
+        expect(vi.mocked(selectGenre).mock.calls).toEqual([
+            ["Drama", present],
+            [null, present],
+        ]);
     });
 
     it("says so in a toast when the genre fails to load", async () => {
