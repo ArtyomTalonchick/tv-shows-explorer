@@ -7,12 +7,15 @@ type LoadShowsOptions = {
     // caller can say so: another genre or page that did not load. Without it, or with no found shows on screen, a
     // failure is kept as a failed answer, which the results show with Retry, and the task does not reject.
     keepShown?: boolean;
+    // The UI side's way to show a found answer: it gets the store change and runs it, as a view transition would.
+    // Without it, the answer goes into the store at once.
+    present?: (show: () => void) => Promise<void>;
 };
 
 // Asks the server for the query, the genre and the page of the search store, and keeps the answer there. The latest
 // call wins: it cancels the request on its way, and an answer to a request no longer current is dropped. Found shows
 // stay on screen while it loads; an empty or failed answer does not.
-export const loadShows = async ({ keepShown = false }: LoadShowsOptions = {}): Promise<void> => {
+export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions = {}): Promise<void> => {
     const { query, genre, page, request, answer } = useSearchStore.getState();
     request?.abort();
 
@@ -24,9 +27,17 @@ export const loadShows = async ({ keepShown = false }: LoadShowsOptions = {}): P
 
     try {
         const data = await searchShows({ query, genre, page }, controller.signal);
-        if (isCurrent()) {
-            useSearchStore.setState({ request: null, isLoading: false, answer: { query, data, failed: false } });
+        // Asked inside: `present` may run it later (a view transition, a frame later), when a later call has started.
+        const show = (): void => {
+            if (isCurrent()) {
+                useSearchStore.setState({ request: null, isLoading: false, answer: { query, data, failed: false } });
+            }
+        };
+        if (present === undefined) {
+            show();
+            return;
         }
+        await present(show);
     } catch (error) {
         if (!isCurrent()) {
             return;

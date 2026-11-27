@@ -49,6 +49,31 @@ describe("loadShows", () => {
         });
     });
 
+    it("hands a found answer to present, which puts it into the store", async () => {
+        vi.mocked(searchShows).mockResolvedValue(pageOf(4));
+        const present = vi.fn(async (show: () => void) => {
+            expect(useSearchStore.getState().answer).toBeNull();
+            show();
+        });
+
+        await loadShows({ present });
+
+        expect(present).toHaveBeenCalledOnce();
+        expect(useSearchStore.getState().answer).toEqual({ query: "dark", data: pageOf(4), failed: false });
+    });
+
+    it("drops the answer when a later call started before present ran it", async () => {
+        vi.mocked(searchShows).mockResolvedValueOnce(pageOf(4)).mockReturnValueOnce(deferred().promise);
+        const present = async (show: () => void): Promise<void> => {
+            void loadShows();
+            show();
+        };
+
+        await loadShows({ present });
+
+        expect(useSearchStore.getState()).toMatchObject({ isLoading: true, answer: null });
+    });
+
     it("keeps a failure as a failed answer, without rejecting", async () => {
         vi.mocked(searchShows).mockRejectedValue(new Error("502"));
 
