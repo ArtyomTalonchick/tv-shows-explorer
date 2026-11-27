@@ -6,14 +6,14 @@ import { useSearchStore } from "~/stores/useSearchStore";
 import { usePresenter } from "../usePresenter";
 
 vi.mock("~/lib/screen/withViewTransition", () => ({
-    withViewTransition: vi.fn(async (update: () => void) => update()),
+    withViewTransition: vi.fn(() => async (update: () => void) => update()),
 }));
 
 describe("SearchBar usePresenter", () => {
     it("goes back to the hero with a transition, clearing the search inside it", async () => {
         useScreenStore.setState({ isStart: false });
         useSearchStore.setState({ value: "dark" });
-        vi.mocked(withViewTransition).mockImplementationOnce(async (update) => {
+        vi.mocked(withViewTransition).mockImplementationOnce(() => async (update) => {
             expect(useScreenStore.getState().isStart).toBe(false);
             update();
         });
@@ -21,7 +21,7 @@ describe("SearchBar usePresenter", () => {
 
         await act(async () => result.current.onHome());
 
-        expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(expect.any(Function), SCREEN_SWAP_TRANSITION);
+        expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(SCREEN_SWAP_TRANSITION);
         expect(useSearchStore.getState().value).toBe("");
         expect(useScreenStore.getState().isStart).toBe(true);
     });

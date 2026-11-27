@@ -11,10 +11,10 @@ type UsePresenterResult = {
 export const usePresenter = (): UsePresenterResult => {
     // The search is cleared inside the same transition as the swap, so the hero comes back with an empty field.
     const handleHome = (): void => {
-        void withViewTransition(() => {
+        void withViewTransition(SCREEN_SWAP_TRANSITION)(() => {
             clearSearch();
             useScreenStore.setState({ isStart: true });
-        }, SCREEN_SWAP_TRANSITION);
+        });
     };
 
     return { onHome: handleHome };

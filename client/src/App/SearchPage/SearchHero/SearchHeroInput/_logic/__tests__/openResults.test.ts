@@ -6,7 +6,7 @@ import { useScreenStore } from "~/App/SearchPage/_stores/useScreenStore";
 import { openResults } from "../openResults";
 
 vi.mock("~/lib/screen/withViewTransition", () => ({
-    withViewTransition: vi.fn(async (update: () => void) => update()),
+    withViewTransition: vi.fn(() => async (update: () => void) => update()),
 }));
 vi.mock("~/lib/screen/redrawCaret", () => ({ redrawCaret: vi.fn() }));
 vi.mock("~/lib/screen/waitForKeyboard", () => ({ waitForKeyboard: vi.fn(async () => {}) }));
@@ -30,13 +30,13 @@ describe("openResults", () => {
     it("opens the results screen with a transition, then shows and redraws the caret", async () => {
         await openResults({ fromTap: false });
 
-        expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(expect.any(Function), SCREEN_SWAP_TRANSITION);
+        expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(SCREEN_SWAP_TRANSITION);
         expect(useScreenStore.getState()).toMatchObject({ isStart: false, isSwapping: false });
         expect(redrawCaret).toHaveBeenCalledTimes(1);
     });
 
     it("hides the caret while the screens swap", async () => {
-        vi.mocked(withViewTransition).mockImplementationOnce(async (update: () => void) => {
+        vi.mocked(withViewTransition).mockImplementationOnce(() => async (update: () => void) => {
             update();
             expect(useScreenStore.getState().isSwapping).toBe(true);
         });

@@ -24,9 +24,9 @@ export const openResults = async ({ fromTap }: OpenResultsOptions): Promise<void
         await waitForKeyboard(KEYBOARD_TIMEOUT);
     }
 
-    await withViewTransition(() => {
+    await withViewTransition(SCREEN_SWAP_TRANSITION)(() => {
         useScreenStore.setState({ isSwapping: true, isStart: false });
-    }, SCREEN_SWAP_TRANSITION);
+    });
     // The caret gets its colour back before it is redrawn, not on the next render.
     flushSync(() => useScreenStore.setState({ isSwapping: false }));
     // The field of the results screen took the focus during the animation.

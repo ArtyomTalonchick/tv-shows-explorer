@@ -17,7 +17,7 @@ describe("withViewTransition", () => {
     it("runs the update at once when the browser has no view transitions", async () => {
         const update = vi.fn();
 
-        await withViewTransition(update, "screen-swap");
+        await withViewTransition("screen-swap")(update);
 
         expect(update).toHaveBeenCalledTimes(1);
     });
@@ -27,7 +27,7 @@ describe("withViewTransition", () => {
         addApi(start);
         const update = vi.fn();
 
-        await withViewTransition(update, "screen-swap");
+        await withViewTransition("screen-swap")(update);
 
         expect(start).not.toHaveBeenCalled();
         expect(update).toHaveBeenCalledTimes(1);
@@ -43,7 +43,7 @@ describe("withViewTransition", () => {
         addApi(start);
         addTypes();
 
-        await withViewTransition(update, "screen-swap");
+        await withViewTransition("screen-swap")(update);
 
         expect(start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ types: ["screen-swap"] }));
         expect(update).toHaveBeenCalledTimes(1);
