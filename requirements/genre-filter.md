@@ -68,6 +68,9 @@ the mood for.
   asks for «All», and only the task knows which one was asked. (#41)
 - The cards of a genre change move by a view transition of its own type (`genre-change`), started by the genre
   chips around the store change of the answer; each card is named by its element (`match-element`), so no name is
-  built per show. A card fades in after the moving ones (200 ms, then 150 ms), so it does not land on a card still on
-  its way; the cards move in 250 ms. A task does not start the transition: `loadShows` takes a `present` callback of
+  built per show. A card fades in after the moving ones (150 ms, then 150 ms), so it does not land on a card still on
+  its way; the cards move in 150 ms. A task does not start the transition: `loadShows` takes a `present` callback of
   the UI side and runs its store change through it. (#77)
+- The page takes no clicks while a view transition runs, so a transition is as short as its animation: only what
+  changes is animated, and the rest of the page, the header with its logo and field included, stays in place with
+  none. The header is named and raised by the scenario itself, so the cards pass under it on a phone. (#79)

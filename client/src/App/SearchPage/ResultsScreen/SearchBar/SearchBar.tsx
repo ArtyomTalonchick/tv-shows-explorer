@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { SearchField } from "~/App/SearchPage/_components/SearchField/SearchField";
 import { Account } from "~/App/SearchPage/_components/Account/Account";
 import { Logo } from "~/App/_components/Logo/Logo";
+import { SEARCH_BAR_ID } from "~/App/SearchPage/ResultsScreen/constants";
 import { usePresenter } from "./_logic/usePresenter";
 
 // The compact header of the results screen. Its field takes over the focus from the hero's field, and the view
@@ -14,6 +15,7 @@ export const SearchBar: FC = () => {
     return (
         <Box
             as="header"
+            id={SEARCH_BAR_ID}
             position="sticky"
             top="0"
             zIndex="3"
