@@ -157,6 +157,11 @@ followed by hand. A new preference the owner states during a task is added here 
   `SessionResponse`, the tokens and the user), rather than the first one returning more than its name says. (#69)
 - Markup comes from a component, never from a plain function or constant that returns JSX. A component whose whole
   markup depends on a case returns early — `if (…) { return …; } return …;` — not `return x ? <A /> : <B />`. (#62)
+- A function type that more than one file names is one named type, not a signature repeated at each: `PresentChange`
+  in `types/`, named for what it does in general, not for the one subject that needs it first. (#77)
+- A function that a caller hands on as a callback takes its setting first and gives back the callback:
+  `withViewTransition(type)(update)`, passed as `withViewTransition(GENRE_CHANGE_TRANSITION)`, not wrapped in an arrow
+  or a file of its own. (#77)
 
 ## Styles
 
@@ -165,6 +170,12 @@ followed by hand. A new preference the owner states during a task is added here 
 - The theme holds only what is global: tokens, text styles, global CSS, and overrides of Chakra's own components
   (button, skeleton, spinner). (#9)
 - An asset has one source: icons are the design sprite, not copies of its paths in code. (#8)
+- A view transition: lib gives only the mechanism (`withViewTransition`, `viewTransitionTypeSelector`, and in the
+  theme what every transition shares); each scenario is the app's. It has its own type, a constant in the
+  `constants.ts` of the unit that starts it (or of the common ancestor of its users), and its styles are a child
+  `Transition` (an Emotion `<Global>`, nested under `viewTransitionTypeSelector(type)`) of the unit that renders both
+  the before and the after: `SearchPage/Transition` for the screen swap, `ResultsList/Transition` for a genre change.
+  Each scenario turns off its own animations for reduced motion, by the same selectors. (#77)
 
 ## Imports and files
 
