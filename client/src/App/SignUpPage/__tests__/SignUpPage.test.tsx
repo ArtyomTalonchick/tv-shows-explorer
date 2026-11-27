@@ -12,11 +12,13 @@ const SESSION: SessionResponse = {
 
 const email = (): HTMLElement => screen.getByLabelText("Email");
 const password = (): HTMLElement => screen.getByLabelText("Password");
+const confirmation = (): HTMLElement => screen.getByLabelText("Confirm password");
 const submit = (): HTMLElement => screen.getByRole("button", { name: "Create account" });
 
 const fillAndSubmit = (): void => {
     fireEvent.change(email(), { target: { value: "anna@example.com" } });
     fireEvent.change(password(), { target: { value: "severance" } });
+    fireEvent.change(confirmation(), { target: { value: "severance" } });
     fireEvent.click(submit());
 };
 
@@ -63,12 +65,35 @@ describe("SignUpPage", () => {
         expect(email()).toBeValid();
     });
 
-    it("signs the new account in", async () => {
-        vi.stubGlobal("fetch", async () => new Response(JSON.stringify(SESSION), { status: 201 }));
+    it("signs the new account in, sending only the email and the password", async () => {
+        const fetchMock = vi.fn(async () => new Response(JSON.stringify(SESSION), { status: 201 }));
+        vi.stubGlobal("fetch", fetchMock);
 
         fillAndSubmit();
 
         await vi.waitFor(() => expect(useSessionStore.getState().session).toEqual(SESSION));
+        const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+        expect(JSON.parse(String(init.body))).toEqual({ email: "anna@example.com", password: "severance" });
+    });
+
+    it("sends nothing while the passwords differ, and drops the error once the password matches", async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal("fetch", fetchMock);
+
+        fireEvent.change(email(), { target: { value: "anna@example.com" } });
+        fireEvent.change(password(), { target: { value: "severance" } });
+        fireEvent.change(confirmation(), { target: { value: "severence" } });
+        fireEvent.click(submit());
+
+        await vi.waitFor(() => expect(confirmation()).toHaveAccessibleDescription("Enter the same password again"));
+        expect(confirmation()).toBeInvalid();
+        expect(confirmation()).toHaveFocus();
+        expect(fetchMock).not.toHaveBeenCalled();
+
+        fireEvent.change(password(), { target: { value: "severence" } });
+
+        await vi.waitFor(() => expect(confirmation()).not.toHaveAccessibleDescription());
+        expect(confirmation()).toBeValid();
     });
 
     it("puts a taken email under the email field, with the way to sign in, until the email changes", async () => {

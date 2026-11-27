@@ -10,7 +10,7 @@ import { usePresenter } from "./_logic/usePresenter";
 // The sign-up page at /sign-up: .auth-card__form of design/v0.3 with the alert of the last request, the fields and
 // «Create account».
 export const SignUpPage: FC = () => {
-    const { alert, email, emailError, password, isLoading, handleSubmit } = usePresenter();
+    const { alert, email, emailError, password, passwordConfirmation, isLoading, handleSubmit } = usePresenter();
 
     return (
         <AuthPage
@@ -23,6 +23,7 @@ export const SignUpPage: FC = () => {
                 {alert && <FormAlert>{alert}</FormAlert>}
                 <Field {...email} error={emailError && <EmailError {...emailError} />} />
                 <PasswordField {...password} />
+                <PasswordField {...passwordConfirmation} />
                 <Button type="submit" size="md" w="full" loading={isLoading} loadingText="Creating account…">
                     Create account
                 </Button>

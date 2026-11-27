@@ -170,6 +170,7 @@ describe("App", () => {
 
         fireEvent.change(screen.getByLabelText("Email"), { target: { value: "anna@example.com" } });
         fireEvent.change(screen.getByLabelText("Password"), { target: { value: "severance" } });
+        fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "severance" } });
         fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
         expect(await screen.findByRole("heading", { level: 1, name: "Find your next obsession." })).toBeInTheDocument();

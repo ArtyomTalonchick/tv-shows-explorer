@@ -3,7 +3,7 @@
 ## Purpose
 
 A visitor gets an account with an email and a password, so their data can belong to them instead of to one browser.
-Behaviour 1–8 are the server side, 9–15 the pages and the header of the client. (#61, #62)
+Behaviour 1–8 are the server side, 9–16 the pages and the header of the client. (#61, #62)
 
 A session is a pair of tokens: a short access token that travels with every request, and a long refresh token that
 travels only on sign-in and on its exchange for a new pair, so it is harder to steal. (#69)
@@ -53,6 +53,10 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 15. **A request of the user** answered `401` — the access token has run out — exchanges the refresh token once and
     is sent again with the new access token. A refresh that brings no new token leaves the `401` to the request;
     a refused one signs the user out, as in 13. (#63)
+16. **The sign-up form asks for the password twice**: «Confirm password» under «Password». Two passwords that differ
+    get «Enter the same password again» under the confirmation, and no request goes; a change of the password checks
+    the confirmation again. The confirmation is the form's alone (`signUpFormSchema` of the page): the request sends
+    only the `Credentials`. (#81)
 
 ## States
 
@@ -77,6 +81,7 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 | A guest | «Sign in» in the header |
 | Signed in | The avatar with the initial in the header; its menu holds the email and «Sign out» |
 | A field breaks the rule | Its error under the field, no request |
+| Sign-up with two passwords that differ | «Enter the same password again» under the confirmation, no request |
 | Sign-up with a taken email | «This email already has an account. Sign in» under the email, until it changes |
 | Sign-in with a wrong email or password | «Wrong email or password.» over the form |
 | The form gets no answer | «Couldn’t reach the server. Check your connection and try again.» over the form |
@@ -138,3 +143,7 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
   job, not hand-written state. (#62)
 - The token check is the project's own middleware on `verify` of `hono/jwt`, not Hono's `jwt()` middleware: that
   one answers a failure as plain text, and every other error of the API is JSON `{ error }`. (#61)
+- The sign-up form asks for the password twice, so a typo does not lock the user out of the new account: there is
+  no password reset to put it right. The two are compared only once both pass the password rule, so a short
+  password shows one error, its own. The server takes no confirmation: it is a check of the typing, not of the
+  account. (#81)

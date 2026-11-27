@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On a genre change the show cards move to their new places: a card that leaves fades out, a new one fades in.
 - On a page change the show cards slide in by the direction: the next page from the right, the previous one from
   the left.
+- The sign-up page asks for the password twice and sends nothing while the two differ.
 
 ## 0.3.1 — 2026-11-27
 
