@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { useScreenStore } from "~/App/SearchPage/_stores/useScreenStore";
+import { SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 import { useSearchStore } from "~/stores/useSearchStore";
 import { usePresenter } from "../usePresenter";
 
@@ -20,7 +21,7 @@ describe("SearchBar usePresenter", () => {
 
         await act(async () => result.current.onHome());
 
-        expect(withViewTransition).toHaveBeenCalledTimes(1);
+        expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(expect.any(Function), SCREEN_SWAP_TRANSITION);
         expect(useSearchStore.getState().value).toBe("");
         expect(useScreenStore.getState().isStart).toBe(true);
     });

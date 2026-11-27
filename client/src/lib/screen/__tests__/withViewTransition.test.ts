@@ -1,31 +1,51 @@
 import { withViewTransition } from "../withViewTransition";
 
+// jsdom has no View Transitions API; a test adds what it needs, and removes it after.
+const addApi = (start: (options: StartViewTransitionOptions) => { finished: Promise<void> }): void => {
+    Object.defineProperty(document, "startViewTransition", { value: start, configurable: true });
+};
+const addTypes = (): void => {
+    Object.defineProperty(window, "ViewTransitionTypeSet", { value: class {}, configurable: true });
+};
+
 describe("withViewTransition", () => {
     afterEach(() => {
-        // jsdom has no View Transitions API; a test that adds it removes it.
         Reflect.deleteProperty(document, "startViewTransition");
+        Reflect.deleteProperty(window, "ViewTransitionTypeSet");
     });
 
     it("runs the update at once when the browser has no view transitions", async () => {
         const update = vi.fn();
 
-        await withViewTransition(update);
+        await withViewTransition(update, "screen-swap");
 
         expect(update).toHaveBeenCalledTimes(1);
     });
 
-    it("runs the update inside a view transition and resolves when it has finished", async () => {
+    it("runs the update at once when the browser has view transitions but not their types", async () => {
+        const start = vi.fn(() => ({ finished: Promise.resolve() }));
+        addApi(start);
         const update = vi.fn();
-        const start = vi.fn((callback: () => void) => {
+
+        await withViewTransition(update, "screen-swap");
+
+        expect(start).not.toHaveBeenCalled();
+        expect(update).toHaveBeenCalledTimes(1);
+    });
+
+    it("runs the update inside a view transition of the type and resolves when it has finished", async () => {
+        const update = vi.fn();
+        const start = vi.fn((options: StartViewTransitionOptions) => {
             expect(update).not.toHaveBeenCalled();
-            callback();
+            void options.update?.();
             return { finished: Promise.resolve() };
         });
-        Object.defineProperty(document, "startViewTransition", { value: start, configurable: true });
+        addApi(start);
+        addTypes();
 
-        await withViewTransition(update);
+        await withViewTransition(update, "screen-swap");
 
-        expect(start).toHaveBeenCalledTimes(1);
+        expect(start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ types: ["screen-swap"] }));
         expect(update).toHaveBeenCalledTimes(1);
     });
 });

@@ -1,7 +1,7 @@
 import { redrawCaret } from "~/lib/screen/redrawCaret";
 import { waitForKeyboard } from "~/lib/screen/waitForKeyboard";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
-import { FOCUS_KEEPER_ID } from "~/App/SearchPage/constants";
+import { FOCUS_KEEPER_ID, SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 import { useScreenStore } from "~/App/SearchPage/_stores/useScreenStore";
 import { openResults } from "../openResults";
 
@@ -30,7 +30,7 @@ describe("openResults", () => {
     it("opens the results screen with a transition, then shows and redraws the caret", async () => {
         await openResults({ fromTap: false });
 
-        expect(withViewTransition).toHaveBeenCalledTimes(1);
+        expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(expect.any(Function), SCREEN_SWAP_TRANSITION);
         expect(useScreenStore.getState()).toMatchObject({ isStart: false, isSwapping: false });
         expect(redrawCaret).toHaveBeenCalledTimes(1);
     });

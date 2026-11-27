@@ -3,7 +3,7 @@ import { redrawCaret } from "~/lib/screen/redrawCaret";
 import { waitForKeyboard } from "~/lib/screen/waitForKeyboard";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { useScreenStore } from "~/App/SearchPage/_stores/useScreenStore";
-import { FOCUS_KEEPER_ID } from "~/App/SearchPage/constants";
+import { FOCUS_KEEPER_ID, SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 
 type OpenResultsOptions = {
     // Opened by a tap on a touch screen, which has to open the keyboard first.
@@ -26,7 +26,7 @@ export const openResults = async ({ fromTap }: OpenResultsOptions): Promise<void
 
     await withViewTransition(() => {
         useScreenStore.setState({ isSwapping: true, isStart: false });
-    });
+    }, SCREEN_SWAP_TRANSITION);
     // The caret gets its colour back before it is redrawn, not on the next render.
     flushSync(() => useScreenStore.setState({ isSwapping: false }));
     // The field of the results screen took the focus during the animation.
