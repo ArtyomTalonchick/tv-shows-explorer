@@ -1,6 +1,7 @@
 import { Box } from "@chakra-ui/react";
 import type { FC } from "react";
 import { RESULTS_GRID_ID } from "./constants";
+import { PageChangeTransition } from "./PageChangeTransition/PageChangeTransition";
 import { ResultsListPagination } from "./ResultsListPagination/ResultsListPagination";
 import { ShowCard } from "./ShowCard/ShowCard";
 import { GenreChangeTransition } from "./GenreChangeTransition/GenreChangeTransition";
@@ -13,6 +14,7 @@ export const ResultsList: FC = () => {
     return (
         <Box>
             <GenreChangeTransition />
+            <PageChangeTransition />
             <Box
                 id={RESULTS_GRID_ID}
                 as="ul"

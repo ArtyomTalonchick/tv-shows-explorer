@@ -17,7 +17,11 @@ The shows TVmaze finds are shown as cards, three per page, so the user can look 
    The scroll is smooth, or instant with reduced motion.
 6. A page is asked from the server; the shown cards stay, dimmed, until its answer (see `search.md`). A page that
    fails to load keeps the shown cards and marks their page again, and a toast says so. (#41)
-7. A new search result opens page 1, and so does a change of the genre filter: the list shows the shows of the
+7. The answer of another page slides the grid in by the direction of the move: the next page (or any later one)
+   comes in from the right, the previous one (or any earlier one) from the left. The shown cards and the rest of the
+   results change at once; the cards slide under the header. With reduced motion, or in a browser without view
+   transitions, the cards change at once. (#79)
+8. A new search result opens page 1, and so does a change of the genre filter: the list shows the shows of the
    selected genre (see `genre-filter.md`).
 
 ## States
@@ -58,3 +62,6 @@ The loading, no-results and error states belong to the search: see `search.md`.
 - Switching the page scrolls to the top when the start of the cards is above the screen. (#9)
 - The page is kept together with the list it belongs to, so a new list (a new search, another genre)
   opens page 1. (#9, #10)
+- On a page change the grid slides as a whole, not card by card as on a genre change: every card of another page
+  is new. The direction is taken from the page on screen at the press, not from one asked and still loading. The
+  slide takes 150 ms and nothing else moves: the page takes no clicks while a view transition runs. (#79)
