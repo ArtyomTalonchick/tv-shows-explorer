@@ -1,13 +1,22 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
+import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { useSearchStore } from "~/stores/useSearchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
+import {
+    PAGE_BACK_TRANSITION,
+    PAGE_FORWARD_TRANSITION,
+} from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 import { changePage } from "../_tasks/changePage";
 import { showPageNotLoadedToast } from "../showPageNotLoadedToast";
 import { usePresenter } from "../usePresenter";
 
 vi.mock("../_tasks/changePage", () => ({ changePage: vi.fn(async () => {}) }));
 vi.mock("../showPageNotLoadedToast", () => ({ showPageNotLoadedToast: vi.fn() }));
+vi.mock("~/lib/screen/withViewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
+
+// What `withViewTransition` gives back for the page change, as the pages pass it on.
+const present = async (): Promise<void> => {};
 
 // Page 1 of the seven found shows, three on a page.
 const PAGE: ShowsPage = { shows: [], genres: [], found: 7, genre: null, total: 7, page: 1, perPage: 3 };
@@ -20,6 +29,7 @@ const renderList = (state: { query: string; page: number }, data: ShowsPage = PA
 describe("ResultsListPagination usePresenter", () => {
     beforeEach(() => {
         clearSearch();
+        vi.mocked(withViewTransition).mockClear();
     });
 
     it("pages the shows of the shown answer, and marks the asked page at once", () => {
@@ -47,5 +57,27 @@ describe("ResultsListPagination usePresenter", () => {
         result.current?.onPageChange(2);
 
         await waitFor(() => expect(showPageNotLoadedToast).toHaveBeenCalledWith(2));
+    });
+
+    it.each([
+        { shown: 1, next: 2, type: PAGE_FORWARD_TRANSITION },
+        { shown: 1, next: 3, type: PAGE_FORWARD_TRANSITION },
+        { shown: 3, next: 2, type: PAGE_BACK_TRANSITION },
+        { shown: 3, next: 1, type: PAGE_BACK_TRANSITION },
+    ])("slides the grid from page $shown to page $next as $type", async ({ shown, next, type }) => {
+        const result = renderList({ query: "dark", page: shown }, { ...PAGE, page: shown });
+
+        result.current?.onPageChange(next);
+
+        await waitFor(() => expect(changePage).toHaveBeenCalledWith(next, present));
+        expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(type);
+    });
+
+    it("takes the direction from the page on screen, not from one asked and still loading", async () => {
+        const result = renderList({ query: "dark", page: 1 }, { ...PAGE, page: 3 });
+
+        result.current?.onPageChange(2);
+
+        await waitFor(() => expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(PAGE_BACK_TRANSITION));
     });
 });

@@ -1,7 +1,12 @@
-import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
+import {
+    PAGE_BACK_TRANSITION,
+    PAGE_FORWARD_TRANSITION,
+    RESULTS_GRID_ID,
+} from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 import type { PaginationProps } from "~/lib/ui-kit/Pagination/Pagination";
 import { getPageCount } from "~/lib/pagination/getPageCount";
 import { scrollToTopIfAbove } from "~/lib/screen/scrollToTopIfAbove";
+import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { useSearchStore } from "~/stores/useSearchStore";
 import { changePage } from "./_tasks/changePage";
 import { formatShownRange } from "./formatShownRange";
@@ -20,11 +25,14 @@ export const usePresenter = (): PaginationProps | null => {
         return null;
     }
 
-    // The pages are switched below the cards: when the cards start above the screen, bring them into view.
+    // The pages are switched below the cards: when the cards start above the screen, bring them into view. The grid
+    // slides by the direction from the page on screen at the press: not the one of this render, nor one still loading.
     const handlePageChange = async (next: number): Promise<void> => {
         scrollToTopIfAbove(document.getElementById(RESULTS_GRID_ID));
+        const shown = useSearchStore.getState().answer?.data?.page ?? 1;
+        const type = next > shown ? PAGE_FORWARD_TRANSITION : PAGE_BACK_TRANSITION;
         try {
-            await changePage(next);
+            await changePage(next, withViewTransition(type));
         } catch {
             showPageNotLoadedToast(next);
         }
