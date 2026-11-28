@@ -1,4 +1,4 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { useAnswer } from "~/stores/searchStore";
 import type { GenreFilterChipProps } from "../GenreFilterChip/GenreFilterChip";
 
 type ChipItem = { key: string; props: GenreFilterChipProps };
@@ -9,7 +9,7 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const answer = useSearchStore((state) => state.answer);
+    const answer = useAnswer();
     const data = answer?.data ?? null;
 
     const all: ChipItem = { key: "", props: { genre: null, count: data?.found ?? 0 } };

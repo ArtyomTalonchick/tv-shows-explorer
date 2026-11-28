@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import {
     PAGE_BACK_TRANSITION,
@@ -22,7 +22,7 @@ const present = async (): Promise<void> => {};
 const PAGE: ShowsPage = { shows: [], genres: [], found: 7, genre: null, total: 7, page: 1, perPage: 3 };
 
 const renderList = (state: { query: string; page: number }, data: ShowsPage = PAGE) => {
-    useSearchStore.setState({ value: state.query, ...state, answer: { query: "dark", data, failed: false } });
+    searchStore.setState({ value: state.query, ...state, answer: { query: "dark", data, failed: false } });
     return renderHook(() => usePresenter()).result;
 };
 

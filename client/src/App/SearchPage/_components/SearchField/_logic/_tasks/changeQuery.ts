@@ -1,4 +1,11 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import {
+    dropAnswerInStore,
+    forgetSearchInStore,
+    getAnswer,
+    getAskedQuery,
+    getRequest,
+    setValueInStore,
+} from "~/stores/searchStore";
 import { hasShows } from "~/tasks/search/hasShows";
 
 // Keeps what the field holds. A field emptied, or left with spaces only, stops the search at once: the request on its
@@ -6,17 +13,16 @@ import { hasShows } from "~/tasks/search/hasShows";
 // Another query drops an empty or a failed answer at once: the results load until typing stops and the query is
 // asked. Found shows stay, dimmed, until the new answer.
 export const changeQuery = (value: string): void => {
-    const { request, query, answer, forgetSearch } = useSearchStore.getState();
     const typed = value.trim();
-    useSearchStore.setState({ value });
+    setValueInStore(value);
 
     if (typed === "") {
-        request?.abort();
-        forgetSearch();
+        getRequest()?.abort();
+        forgetSearchInStore();
         return;
     }
 
-    if (typed !== query && !hasShows(answer)) {
-        useSearchStore.setState({ answer: null });
+    if (typed !== getAskedQuery() && !hasShows(getAnswer())) {
+        dropAnswerInStore();
     }
 };

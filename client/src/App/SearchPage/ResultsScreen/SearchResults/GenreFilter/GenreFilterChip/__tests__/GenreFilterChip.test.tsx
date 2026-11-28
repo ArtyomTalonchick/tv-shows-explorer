@@ -4,7 +4,7 @@ import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { system } from "~/lib/theme/system";
 import { showToast } from "~/lib/toast/showToast";
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import { GenreFilterChip } from "../GenreFilterChip";
@@ -21,7 +21,7 @@ const PAGE: ShowsPage = { shows: [], genres: [], found: 4, genre: null, total: 4
 
 // «All» and «Drama», with `genre` asked for the query `query`; the shown answer is of «dark».
 const renderChips = (genre: string | null, query = "dark"): void => {
-    useSearchStore.setState({ value: query, query, genre, answer: { query: "dark", data: PAGE, failed: false } });
+    searchStore.setState({ value: query, query, genre, answer: { query: "dark", data: PAGE, failed: false } });
     render(
         <ChakraProvider value={system}>
             <GenreFilterChip genre={null} count={4} />

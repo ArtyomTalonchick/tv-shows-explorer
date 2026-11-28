@@ -1,15 +1,15 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "../clearSearch";
 
 describe("clearSearch", () => {
     it("empties the field, cancels the request on its way and forgets the search", () => {
         const request = new AbortController();
-        useSearchStore.setState({ value: "dark", query: "dark", genre: "Drama", page: 2, request });
+        searchStore.setState({ value: "dark", query: "dark", genre: "Drama", page: 2, request });
 
         clearSearch();
 
         expect(request.signal.aborted).toBe(true);
-        expect(useSearchStore.getState()).toMatchObject({
+        expect(searchStore.getState()).toMatchObject({
             value: "",
             query: "",
             genre: null,

@@ -2,7 +2,7 @@ import { ChakraProvider } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { system } from "~/lib/theme/system";
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { GenreFilter } from "../GenreFilter";
 
@@ -25,7 +25,7 @@ describe("GenreFilter", () => {
     });
 
     it("shows «All» first, then the genres of the shown answer, each with its count", () => {
-        useSearchStore.setState({ value: "dark", query: "dark", answer: { query: "dark", data: PAGE, failed: false } });
+        searchStore.setState({ value: "dark", query: "dark", answer: { query: "dark", data: PAGE, failed: false } });
         render(
             <ChakraProvider value={system}>
                 <GenreFilter />

@@ -1,4 +1,4 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { useAnswer, useIsLoading, useAskedQuery, useSearchValue } from "~/stores/searchStore";
 import { getSearchStatus } from "./getSearchStatus";
 
 type UsePresenterResult = {
@@ -17,10 +17,10 @@ type UsePresenterResult = {
 
 // The results area only chooses which state to show; each state reads the search store itself.
 export const usePresenter = (): UsePresenterResult => {
-    const value = useSearchStore((state) => state.value);
-    const query = useSearchStore((state) => state.query);
-    const isLoading = useSearchStore((state) => state.isLoading);
-    const answer = useSearchStore((state) => state.answer);
+    const value = useSearchValue();
+    const query = useAskedQuery();
+    const isLoading = useIsLoading();
+    const answer = useAnswer();
     const status = getSearchStatus(value, answer);
     const hasList = status === "results";
     // Typing has not stopped yet, or the request is on its way.

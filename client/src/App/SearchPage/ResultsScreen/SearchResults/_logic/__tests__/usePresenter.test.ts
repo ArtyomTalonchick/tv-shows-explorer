@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { usePresenter } from "../usePresenter";
 
@@ -28,7 +28,7 @@ describe("SearchResults usePresenter", () => {
     });
 
     it("shows the heading, the chips and the list of the found shows", () => {
-        useSearchStore.setState({ value: "dark", query: "dark", answer: FOUND });
+        searchStore.setState({ value: "dark", query: "dark", answer: FOUND });
 
         const { result } = renderHook(() => usePresenter());
 
@@ -36,7 +36,7 @@ describe("SearchResults usePresenter", () => {
     });
 
     it("hides the chips when no found show has a genre", () => {
-        useSearchStore.setState({ value: "dark", query: "dark", answer: { ...FOUND, data: pageOf(3, []) } });
+        searchStore.setState({ value: "dark", query: "dark", answer: { ...FOUND, data: pageOf(3, []) } });
 
         const { result } = renderHook(() => usePresenter());
 
@@ -47,7 +47,7 @@ describe("SearchResults usePresenter", () => {
         ["typing has not stopped", { value: "dark s" }],
         ["the request is on its way", { isLoading: true }],
     ])("keeps the found shows busy while %s", (_, state) => {
-        useSearchStore.setState({ value: "dark", query: "dark", answer: FOUND, ...state });
+        searchStore.setState({ value: "dark", query: "dark", answer: FOUND, ...state });
 
         const { result } = renderHook(() => usePresenter());
 
@@ -55,13 +55,13 @@ describe("SearchResults usePresenter", () => {
     });
 
     it("shows the loading, empty and error states with the heading", () => {
-        useSearchStore.setState({ value: "dark", query: "dark", isLoading: true });
+        searchStore.setState({ value: "dark", query: "dark", isLoading: true });
         expect(renderHook(() => usePresenter()).result.current).toMatchObject({ isLoading: true, hasHead: true });
 
-        useSearchStore.setState({ isLoading: false, answer: { ...FOUND, data: pageOf(0) } });
+        searchStore.setState({ isLoading: false, answer: { ...FOUND, data: pageOf(0) } });
         expect(renderHook(() => usePresenter()).result.current).toMatchObject({ isEmpty: true, hasList: false });
 
-        useSearchStore.setState({ answer: { query: "dark", data: null, failed: true } });
+        searchStore.setState({ answer: { query: "dark", data: null, failed: true } });
         expect(renderHook(() => usePresenter()).result.current).toMatchObject({ isError: true, hasList: false });
     });
 });

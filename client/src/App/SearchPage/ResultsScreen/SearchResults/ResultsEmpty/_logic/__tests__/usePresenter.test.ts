@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { SEARCH_FIELD_ID } from "~/App/SearchPage/constants";
 import { usePresenter } from "../usePresenter";
 
 describe("ResultsEmpty usePresenter", () => {
     beforeEach(() => {
-        useSearchStore.setState({
+        searchStore.setState({
             value: "darkk",
             query: "darkk",
             genre: null,
@@ -30,7 +30,7 @@ describe("ResultsEmpty usePresenter", () => {
 
         act(() => result.current.onClear());
 
-        expect(useSearchStore.getState()).toMatchObject({ value: "", query: "", answer: null });
+        expect(searchStore.getState()).toMatchObject({ value: "", query: "", answer: null });
         expect(document.activeElement).toBe(field);
         field.remove();
     });

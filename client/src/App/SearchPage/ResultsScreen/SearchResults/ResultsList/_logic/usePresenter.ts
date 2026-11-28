@@ -1,5 +1,5 @@
 import type { Show } from "@tv-shows-explorer/shared";
-import { useSearchStore } from "~/stores/useSearchStore";
+import { useAnswer } from "~/stores/searchStore";
 
 type UsePresenterResult = {
     // One page of the shown answer.
@@ -7,7 +7,7 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const answer = useSearchStore((state) => state.answer);
+    const answer = useAnswer();
 
     return { shows: answer?.data?.shows ?? [] };
 };

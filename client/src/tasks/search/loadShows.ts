@@ -1,4 +1,13 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import {
+    finishRequestInStore,
+    getAnswer,
+    getAskedGenre,
+    getAskedPage,
+    getAskedQuery,
+    getRequest,
+    keepShownInStore,
+    startRequestInStore,
+} from "~/stores/searchStore";
 import type { PresentChange } from "~/types/PresentChange";
 import { hasShows } from "./hasShows";
 import { searchShows } from "./searchShows";
@@ -17,21 +26,24 @@ type LoadShowsOptions = {
 // call wins: it cancels the request on its way, and an answer to a request no longer current is dropped. Found shows
 // stay on screen while it loads; an empty or failed answer does not.
 export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions = {}): Promise<void> => {
-    const { query, genre, page, request, answer } = useSearchStore.getState();
-    request?.abort();
+    const query = getAskedQuery();
+    const genre = getAskedGenre();
+    const page = getAskedPage();
+    getRequest()?.abort();
 
     const controller = new AbortController();
+    const answer = getAnswer();
     const kept = hasShows(answer) ? answer : null;
-    useSearchStore.setState({ request: controller, isLoading: true, answer: kept });
+    startRequestInStore(controller, kept);
 
-    const isCurrent = (): boolean => useSearchStore.getState().request === controller;
+    const isCurrent = (): boolean => getRequest() === controller;
 
     try {
         const data = await searchShows({ query, genre, page }, controller.signal);
         // Asked inside: `present` may run it later (a view transition, a frame later), when a later call has started.
         const show = (): void => {
             if (isCurrent()) {
-                useSearchStore.setState({ request: null, isLoading: false, answer: { query, data, failed: false } });
+                finishRequestInStore({ query, data, failed: false });
             }
         };
         if (present === undefined) {
@@ -44,14 +56,9 @@ export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions
             return;
         }
         if (keepShown && kept) {
-            useSearchStore.setState({
-                request: null,
-                isLoading: false,
-                genre: kept.data.genre,
-                page: kept.data.page,
-            });
+            keepShownInStore(kept.data);
             throw error;
         }
-        useSearchStore.setState({ request: null, isLoading: false, answer: { query, data: null, failed: true } });
+        finishRequestInStore({ query, data: null, failed: true });
     }
 };

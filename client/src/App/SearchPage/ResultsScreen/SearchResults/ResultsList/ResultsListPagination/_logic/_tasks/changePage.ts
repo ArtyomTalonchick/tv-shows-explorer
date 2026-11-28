@@ -1,4 +1,4 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { askPageInStore } from "~/stores/searchStore";
 import { loadShows } from "~/tasks/search/loadShows";
 import type { PresentChange } from "~/types/PresentChange";
 
@@ -6,6 +6,6 @@ import type { PresentChange } from "~/types/PresentChange";
 // through `present`, the UI side's way to show it. If the page fails to load, the shown page comes back, and the task
 // rejects as `loadShows` does.
 export const changePage = async (page: number, present: PresentChange): Promise<void> => {
-    useSearchStore.setState({ page });
+    askPageInStore(page);
     await loadShows({ keepShown: true, present });
 };

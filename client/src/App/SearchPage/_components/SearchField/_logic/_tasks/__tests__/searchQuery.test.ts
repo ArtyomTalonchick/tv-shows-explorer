@@ -1,4 +1,4 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { loadShows } from "~/tasks/search/loadShows";
 import { searchQuery } from "../searchQuery";
@@ -12,11 +12,11 @@ describe("searchQuery", () => {
     });
 
     it("searches for the trimmed field from all its shows on page 1", async () => {
-        useSearchStore.setState({ value: " dark ", query: "dar", genre: "Drama", page: 2 });
+        searchStore.setState({ value: " dark ", query: "dar", genre: "Drama", page: 2 });
 
         await searchQuery();
 
-        expect(useSearchStore.getState()).toMatchObject({ query: "dark", genre: null, page: 1 });
+        expect(searchStore.getState()).toMatchObject({ query: "dark", genre: null, page: 1 });
         expect(loadShows).toHaveBeenCalledTimes(1);
     });
 
@@ -24,16 +24,16 @@ describe("searchQuery", () => {
         ["an empty field", "  ", ""],
         ["the query already searched for", "dark ", "dark"],
     ])("asks nothing for %s", async (_, value, query) => {
-        useSearchStore.setState({ value, query, genre: "Drama", answer: { query, data: null, failed: true } });
+        searchStore.setState({ value, query, genre: "Drama", answer: { query, data: null, failed: true } });
 
         await searchQuery();
 
-        expect(useSearchStore.getState()).toMatchObject({ query, genre: "Drama" });
+        expect(searchStore.getState()).toMatchObject({ query, genre: "Drama" });
         expect(loadShows).not.toHaveBeenCalled();
     });
 
     it("asks again for the query already searched for when its answer was dropped while typing", async () => {
-        useSearchStore.setState({ value: "dark", query: "dark", answer: null, isLoading: false });
+        searchStore.setState({ value: "dark", query: "dark", answer: null, isLoading: false });
 
         await searchQuery();
 
@@ -41,7 +41,7 @@ describe("searchQuery", () => {
     });
 
     it("asks nothing for the query already on its way", async () => {
-        useSearchStore.setState({ value: "dark", query: "dark", answer: null, isLoading: true });
+        searchStore.setState({ value: "dark", query: "dark", answer: null, isLoading: true });
 
         await searchQuery();
 

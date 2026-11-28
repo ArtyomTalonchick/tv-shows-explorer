@@ -1,4 +1,4 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { useAnswer, useSearchValue } from "~/stores/searchStore";
 import { formatShowCount } from "./formatShowCount";
 
 type UsePresenterResult = {
@@ -9,8 +9,8 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const value = useSearchStore((state) => state.value);
-    const answer = useSearchStore((state) => state.answer);
+    const value = useSearchValue();
+    const answer = useAnswer();
     const data = answer?.data ?? null;
 
     return {

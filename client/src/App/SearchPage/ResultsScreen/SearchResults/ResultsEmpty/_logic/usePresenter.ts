@@ -1,4 +1,4 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { useAnswer } from "~/stores/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { SEARCH_FIELD_ID } from "~/App/SearchPage/constants";
 
@@ -10,7 +10,7 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const query = useSearchStore((state) => state.answer?.query ?? "");
+    const query = useAnswer()?.query ?? "";
 
     const handleClear = (): void => {
         clearSearch();

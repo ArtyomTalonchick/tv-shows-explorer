@@ -1,4 +1,4 @@
-import { useSearchStore } from "~/stores/useSearchStore";
+import { searchStore } from "~/stores/searchStore/searchStore";
 import { loadShows } from "~/tasks/search/loadShows";
 import { changePage } from "../changePage";
 
@@ -8,11 +8,11 @@ const present = async (show: () => void): Promise<void> => show();
 
 describe("changePage", () => {
     it("loads another page of the genre, shown through present", async () => {
-        useSearchStore.setState({ query: "dark", genre: "Drama", page: 1 });
+        searchStore.setState({ query: "dark", genre: "Drama", page: 1 });
 
         await changePage(2, present);
 
-        expect(useSearchStore.getState()).toMatchObject({ genre: "Drama", page: 2 });
+        expect(searchStore.getState()).toMatchObject({ genre: "Drama", page: 2 });
         expect(loadShows).toHaveBeenCalledExactlyOnceWith({ keepShown: true, present });
     });
 });

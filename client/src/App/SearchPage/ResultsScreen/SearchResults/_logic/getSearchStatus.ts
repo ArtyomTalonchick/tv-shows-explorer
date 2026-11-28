@@ -1,4 +1,4 @@
-import type { SearchAnswer } from "~/stores/useSearchStore";
+import type { SearchAnswer } from "~/types/SearchAnswer";
 import { hasShows } from "~/tasks/search/hasShows";
 
 export type SearchStatus = "idle" | "loading" | "results" | "empty" | "error";
