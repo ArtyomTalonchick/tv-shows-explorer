@@ -1,5 +1,5 @@
 import type { Show } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { useFavoriteById } from "~/stores/favoritesStore";
 import { toggle, type FavoriteTogglePlace } from "./toggle/toggle";
 
 export type FavoriteToggleProps = {
@@ -22,7 +22,7 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = ({ show, place = "card" }: FavoriteToggleProps): UsePresenterResult => {
-    const saved = useFavoritesStore((state) => state.findFavorite(show.id));
+    const saved = useFavoriteById(show.id);
 
     const label = ((): string => {
         if (saved !== null) {

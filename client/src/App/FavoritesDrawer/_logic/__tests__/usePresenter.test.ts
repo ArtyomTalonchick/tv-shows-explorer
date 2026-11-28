@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { usePresenter } from "../usePresenter";
 
@@ -29,7 +29,7 @@ describe("FavoritesDrawer usePresenter", () => {
         ["the list while it keeps the row of the last show removed in it", SESSION, [], [DARK], "list"],
     ])("shows %s", (_, session, favorites, removed, content) => {
         useSessionStore.setState({ session });
-        useFavoritesStore.setState({ favorites, removed });
+        favoritesStore.setState({ favorites, removed });
 
         const { result } = renderHook(() => usePresenter());
 

@@ -1,5 +1,5 @@
 import type { Show } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavoriteById } from "~/stores/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { addFavorite } from "~/tasks/favorites/addFavorite";
 import { removeFavorite } from "./removeFavorite";
@@ -19,7 +19,7 @@ export const toggleFavorite = (show: Omit<Show, "rating">): Toggling => {
     if (useSessionStore.getState().session === null) {
         return { isGuest: true, request: Promise.resolve() };
     }
-    const saved = useFavoritesStore.getState().findFavorite(show.id);
+    const saved = getFavoriteById(show.id);
     if (saved === null) {
         return { isGuest: false, request: addFavorite(show) };
     }

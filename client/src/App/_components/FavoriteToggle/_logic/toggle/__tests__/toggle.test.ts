@@ -1,6 +1,7 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { toaster } from "~/lib/toast/toaster";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavoriteById, getFavorites } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { toggle } from "../toggle";
 
@@ -29,7 +30,7 @@ const lastToast = () => vi.mocked(toaster.create).mock.lastCall?.[0];
 
 describe("toggle", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [] });
+        favoritesStore.setState({ favorites: [] });
         useSessionStore.setState({ session: SESSION });
         vi.spyOn(toaster, "create").mockReturnValue("toast");
     });
@@ -44,24 +45,24 @@ describe("toggle", () => {
 
         const press = toggle(DARK);
 
-        expect(useFavoritesStore.getState().favorites).toHaveLength(1);
+        expect(getFavorites()).toHaveLength(1);
         expect(lastToast()).toMatchObject({ meta: { icon: "bookmark", tone: "accent" }, action: undefined });
         await press;
         expect(toaster.create).toHaveBeenCalledTimes(1);
     });
 
     it("removes a show at once, and says so with no Undo", async () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
 
         await toggle(DARK);
 
-        expect(useFavoritesStore.getState().findFavorite(DARK.id)).toBeNull();
+        expect(getFavoriteById(DARK.id)).toBeNull();
         expect(lastToast()).toMatchObject({ meta: { icon: "bookmark", tone: "muted" }, action: undefined });
     });
 
     it("in the open list, says nothing on success", async () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
 
         await toggle(DARK, "list");
@@ -70,22 +71,22 @@ describe("toggle", () => {
     });
 
     it("in the open list, says so when the request fails", async () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         vi.stubGlobal("fetch", respond({ error: "busy" }, 502));
 
         await toggle(DARK, "list");
 
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK]);
+        expect(getFavorites()).toEqual([DARK]);
         expect(lastToast()).toMatchObject({ type: "error", meta: { icon: "alert" } });
     });
 
     it("says so when the request fails, once the bookmark is back", async () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         vi.stubGlobal("fetch", respond({ error: "busy" }, 502));
 
         await toggle(DARK);
 
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK]);
+        expect(getFavorites()).toEqual([DARK]);
         expect(lastToast()).toMatchObject({ type: "error", meta: { icon: "alert" } });
     });
 
@@ -97,7 +98,7 @@ describe("toggle", () => {
         await toggle(DARK);
 
         expect(fetchMock).not.toHaveBeenCalled();
-        expect(useFavoritesStore.getState().favorites).toEqual([]);
+        expect(getFavorites()).toEqual([]);
         expect(toaster.create).toHaveBeenCalledTimes(1);
         expect(lastToast()).toMatchObject({
             type: "info",

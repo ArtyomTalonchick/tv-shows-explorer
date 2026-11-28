@@ -5,13 +5,17 @@
             "lib": "client/src/lib",
             "tasks": "client/src/tasks",
             "stores": "client/src/stores",
-            "stack": ["react", "zustand"]
+            "types": "client/src/types",
+            "stack": ["react", "zustand"],
+            "storeAccess": "closed"
         },
         "server": {
             "root": "server/src",
             "tasks": "server/src/tasks",
             "stores": "server/src/stores",
-            "stack": []
+            "types": "server/src/types",
+            "stack": [],
+            "storeAccess": "direct"
         }
     },
     "shared": "shared/src",

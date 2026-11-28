@@ -1,4 +1,4 @@
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { useFavoritesCount } from "~/stores/favoritesStore";
 import { useIsSignedIn } from "~/stores/useSessionStore";
 
 // The tone of the badge: grey for no favourites, the accent for some.
@@ -14,7 +14,7 @@ type UsePresenterResult = {
 
 export const usePresenter = (): UsePresenterResult => {
     const isShown = useIsSignedIn();
-    const count = useFavoritesStore((state) => state.favorites.length);
+    const count = useFavoritesCount();
 
     return { isShown, count, tone: count === 0 ? "zero" : "some" };
 };

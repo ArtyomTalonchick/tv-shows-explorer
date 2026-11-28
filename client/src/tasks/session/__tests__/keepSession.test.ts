@@ -1,5 +1,6 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavorites } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { keepSession } from "../keepSession";
 
@@ -23,7 +24,7 @@ const DARK: Favorite = {
 describe("keepSession", () => {
     beforeEach(() => {
         useSessionStore.setState({ session: null });
-        useFavoritesStore.setState({ favorites: [], removed: [] });
+        favoritesStore.setState({ favorites: [], removed: [] });
     });
 
     afterEach(() => {
@@ -41,7 +42,7 @@ describe("keepSession", () => {
         expect(url).toBe("/api/favorites");
         expect(new Headers(init.headers).get("Authorization")).toBe("Bearer access");
         expect(useSessionStore.getState().session).toEqual(SESSION);
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK]);
+        expect(getFavorites()).toEqual([DARK]);
     });
 
     it("keeps the session with no favourites, and does not reject, when the load fails", async () => {
@@ -49,7 +50,7 @@ describe("keepSession", () => {
 
         await expect(keepSession(SESSION, DARK)).resolves.toBeUndefined();
         expect(useSessionStore.getState().session).toEqual(SESSION);
-        expect(useFavoritesStore.getState().favorites).toEqual([]);
+        expect(getFavorites()).toEqual([]);
     });
 
     it("adds the show bookmarked as a guest once the list is loaded", async () => {
@@ -63,7 +64,7 @@ describe("keepSession", () => {
 
         await keepSession(SESSION, DARK);
 
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK, older]);
+        expect(getFavorites()).toEqual([DARK, older]);
         expect(fetchMock.mock.calls.map(([, init]) => (init as RequestInit).method)).toEqual(["GET", "PUT"]);
     });
 
@@ -75,6 +76,6 @@ describe("keepSession", () => {
         vi.stubGlobal("fetch", fetchMock);
 
         await expect(keepSession(SESSION, DARK)).resolves.toBeUndefined();
-        expect(useFavoritesStore.getState().favorites).toEqual([]);
+        expect(getFavorites()).toEqual([]);
     });
 });

@@ -1,7 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { toaster } from "~/lib/toast/toaster";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavorites, getRemoved } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { usePresenter } from "../usePresenter";
 
@@ -24,7 +25,7 @@ const SESSION: SessionResponse = {
 
 describe("FavoriteToggle usePresenter", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [], removed: [] });
+        favoritesStore.setState({ favorites: [], removed: [] });
         useSessionStore.setState({ session: SESSION });
         vi.spyOn(toaster, "create").mockReturnValue("toast");
         vi.stubGlobal(
@@ -45,7 +46,7 @@ describe("FavoriteToggle usePresenter", () => {
     });
 
     it("follows the store, and a press changes it at once", () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         const { result } = renderHook(() => usePresenter({ show: DARK, place: "list" }));
 
         expect(result.current).toMatchObject({ pressed: true, label: "Remove Dark from favourites", place: "list" });
@@ -56,14 +57,14 @@ describe("FavoriteToggle usePresenter", () => {
     });
 
     it("in the list, removes the show with no toast and keeps it as removed", () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         const { result } = renderHook(() => usePresenter({ show: DARK, place: "list" }));
 
         act(() => result.current.handleClick());
 
         expect(result.current.pressed).toBe(false);
-        expect(useFavoritesStore.getState().favorites).toEqual([]);
-        expect(useFavoritesStore.getState().removed).toEqual([DARK]);
+        expect(getFavorites()).toEqual([]);
+        expect(getRemoved()).toEqual([DARK]);
         expect(toaster.create).not.toHaveBeenCalled();
     });
 

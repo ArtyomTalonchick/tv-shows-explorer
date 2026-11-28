@@ -1,5 +1,5 @@
 import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { clearRemovedInStore } from "~/stores/favoritesStore";
 
 type UsePresenterResult = {
     // Opens the list without the rows removed in it last time.
@@ -8,11 +8,10 @@ type UsePresenterResult = {
 
 export const usePresenter = (): UsePresenterResult => {
     const setIsOpen = useFavoritesDrawerStore((state) => state.setIsOpen);
-    const clearRemoved = useFavoritesStore((state) => state.clearRemoved);
 
     return {
         open: () => {
-            clearRemoved();
+            clearRemovedInStore();
             setIsOpen(true);
         },
     };

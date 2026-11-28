@@ -1,5 +1,5 @@
 import type { Favorite } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { useFavoriteById } from "~/stores/favoritesStore";
 
 export type FavoriteRowProps = {
     favorite: Favorite;
@@ -19,7 +19,7 @@ type UsePresenterResult = FavoriteRowProps & {
 };
 
 export const usePresenter = ({ favorite }: FavoriteRowProps): UsePresenterResult => {
-    const saved = useFavoritesStore((state) => state.findFavorite(favorite.id));
+    const saved = useFavoriteById(favorite.id);
 
     return {
         favorite,

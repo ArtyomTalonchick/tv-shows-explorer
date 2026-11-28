@@ -1,5 +1,6 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavorites } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { loadFavorites } from "../loadFavorites";
 
@@ -22,7 +23,7 @@ const DARK: Favorite = {
 
 describe("loadFavorites", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [] });
+        favoritesStore.setState({ favorites: [] });
     });
 
     afterEach(() => {
@@ -39,27 +40,27 @@ describe("loadFavorites", () => {
         const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         expect(url).toBe("/api/favorites");
         expect(new Headers(init.headers).get("Authorization")).toBe("Bearer access");
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK]);
+        expect(getFavorites()).toEqual([DARK]);
     });
 
     it("gives a guest no favourites and asks nothing", async () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
         useSessionStore.setState({ session: null });
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
 
         await loadFavorites();
 
         expect(fetchMock).not.toHaveBeenCalled();
-        expect(useFavoritesStore.getState().favorites).toEqual([]);
+        expect(getFavorites()).toEqual([]);
     });
 
     it("rejects and keeps the store as it was when the server fails", async () => {
         vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: "busy" }), { status: 502 }));
         useSessionStore.setState({ session: SESSION });
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
 
         await expect(loadFavorites()).rejects.toThrow();
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK]);
+        expect(getFavorites()).toEqual([DARK]);
     });
 });

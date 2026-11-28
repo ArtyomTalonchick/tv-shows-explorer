@@ -1,6 +1,6 @@
 import { favoriteSchema } from "@tv-shows-explorer/shared";
 import { z } from "zod";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { setFavoritesInStore } from "~/stores/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { sendFavoritesRequest } from "./sendFavoritesRequest";
 
@@ -8,10 +8,10 @@ import { sendFavoritesRequest } from "./sendFavoritesRequest";
 // `sendFavoritesRequest` does, and when `signal` aborts; the store then stays as it was.
 export const loadFavorites = async (signal?: AbortSignal): Promise<void> => {
     if (useSessionStore.getState().session === null) {
-        useFavoritesStore.setState({ favorites: [] });
+        setFavoritesInStore([]);
         return;
     }
 
     const favorites = await sendFavoritesRequest({ method: "GET", signal }, z.array(favoriteSchema));
-    useFavoritesStore.setState({ favorites });
+    setFavoritesInStore(favorites);
 };

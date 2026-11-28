@@ -2,7 +2,7 @@ import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { system } from "~/lib/theme/system";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { FavoriteToggle } from "../FavoriteToggle";
 
@@ -32,7 +32,7 @@ const renderToggle = () =>
 
 describe("FavoriteToggle", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [] });
+        favoritesStore.setState({ favorites: [] });
         useSessionStore.setState({ session: SESSION });
     });
 
@@ -41,7 +41,7 @@ describe("FavoriteToggle", () => {
     });
 
     it("is a toggle button named by what a press does", () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         const fetchMock = vi.fn(() => new Promise<Response>(() => {}));
         vi.stubGlobal("fetch", fetchMock);
         renderToggle();

@@ -1,5 +1,6 @@
 import type { Favorite, SessionResponse, Show } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavoriteById, getFavorites, getRemoved } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { toggleFavorite } from "../toggleFavorite";
 
@@ -44,12 +45,12 @@ const ok = (body: unknown) => new Response(JSON.stringify(body));
 const removed = () => new Response(null, { status: 204 });
 const failed = () => new Response(JSON.stringify({ error: "busy" }), { status: 502 });
 
-const favorites = () => useFavoritesStore.getState().favorites;
-const isSaved = () => useFavoritesStore.getState().findFavorite(DARK.id) !== null;
+const favorites = () => getFavorites();
+const isSaved = () => getFavoriteById(DARK.id) !== null;
 
 describe("toggleFavorite", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [], removed: [] });
+        favoritesStore.setState({ favorites: [], removed: [] });
         useSessionStore.setState({ session: SESSION });
         vi.spyOn(Date, "now").mockReturnValue(1763300000000);
     });
@@ -94,18 +95,18 @@ describe("toggleFavorite", () => {
 
     it("removes a show at once, and puts it back in its place when removing fails", async () => {
         const older = { ...DARK, id: 1, addedAt: 1 };
-        useFavoritesStore.setState({ favorites: [DARK, older] });
+        favoritesStore.setState({ favorites: [DARK, older] });
         const answer = deferred();
         vi.stubGlobal("fetch", vi.fn().mockReturnValue(answer.promise));
 
         const { request: toggle } = toggleFavorite(DARK);
 
         expect(favorites()).toEqual([older]);
-        expect(useFavoritesStore.getState().removed).toEqual([DARK]);
+        expect(getRemoved()).toEqual([DARK]);
         answer.respond(failed());
         await expect(toggle).rejects.toThrow();
         expect(favorites()).toEqual([DARK, older]);
-        expect(useFavoritesStore.getState().removed).toEqual([]);
+        expect(getRemoved()).toEqual([]);
     });
 
     it("keeps the second of two quick presses when the first one fails", async () => {
@@ -154,7 +155,7 @@ describe("toggleFavorite", () => {
     it("puts a removed show back in its place with its old addedAt", async () => {
         const older = { ...DARK, id: 1, addedAt: 1 };
         const newer = { ...DARK, id: 2, addedAt: 1763400000000 };
-        useFavoritesStore.setState({ favorites: [newer, older], removed: [{ ...DARK, addedAt: 1000 }] });
+        favoritesStore.setState({ favorites: [newer, older], removed: [{ ...DARK, addedAt: 1000 }] });
         const fetchMock = vi.fn().mockResolvedValue(ok(DARK));
         vi.stubGlobal("fetch", fetchMock);
 

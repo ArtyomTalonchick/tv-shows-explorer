@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Favorite } from "@tv-shows-explorer/shared";
 import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
 import { toaster } from "~/lib/toast/toaster";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { App } from "../App";
@@ -71,7 +71,7 @@ const searchbox = (): HTMLElement => screen.getByRole("searchbox", { name: "Sear
 
 describe("App", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [] });
+        favoritesStore.setState({ favorites: [] });
         useFavoritesDrawerStore.setState({ isOpen: false });
         useSessionStore.setState({ session: null });
         clearSearch();

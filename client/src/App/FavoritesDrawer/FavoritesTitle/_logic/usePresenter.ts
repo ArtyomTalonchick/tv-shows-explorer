@@ -1,4 +1,4 @@
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { useFavoritesCount } from "~/stores/favoritesStore";
 import { useIsSignedIn } from "~/stores/useSessionStore";
 
 type UsePresenterResult = {
@@ -10,7 +10,7 @@ type UsePresenterResult = {
 
 export const usePresenter = (): UsePresenterResult => {
     const hasCount = useIsSignedIn();
-    const count = useFavoritesStore((state) => state.favorites.length);
+    const count = useFavoritesCount();
 
     return { hasCount, count };
 };

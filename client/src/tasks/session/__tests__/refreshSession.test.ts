@@ -1,5 +1,6 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavorites } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { refreshSession } from "../refreshSession";
 
@@ -27,7 +28,7 @@ const answer = (status: number, body: unknown): Response => new Response(JSON.st
 describe("refreshSession", () => {
     beforeEach(() => {
         useSessionStore.setState({ session: KEPT });
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
     });
 
     afterEach(() => {
@@ -64,7 +65,7 @@ describe("refreshSession", () => {
         await refreshSession(new AbortController().signal);
 
         expect(useSessionStore.getState().session).toBeNull();
-        expect(useFavoritesStore.getState().favorites).toEqual([]);
+        expect(getFavorites()).toEqual([]);
     });
 
     it("keeps the session when there is no answer or the server fails", async () => {
@@ -77,7 +78,7 @@ describe("refreshSession", () => {
         await refreshSession(new AbortController().signal);
 
         expect(useSessionStore.getState().session).toEqual(KEPT);
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK]);
+        expect(getFavorites()).toEqual([DARK]);
     });
 
     it.each([

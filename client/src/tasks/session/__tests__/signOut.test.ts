@@ -1,5 +1,6 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavorites } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { signOut } from "../signOut";
 
@@ -29,12 +30,12 @@ describe("signOut", () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
         useSessionStore.setState({ session: SESSION });
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
 
         signOut();
 
         expect(useSessionStore.getState().session).toBeNull();
-        expect(useFavoritesStore.getState().favorites).toEqual([]);
+        expect(getFavorites()).toEqual([]);
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });

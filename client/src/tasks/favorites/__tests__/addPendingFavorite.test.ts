@@ -1,5 +1,6 @@
 import type { Favorite } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavorites } from "~/stores/favoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { useSessionStore } from "~/stores/useSessionStore";
 import { addPendingFavorite } from "../addPendingFavorite";
 
@@ -16,7 +17,7 @@ const DARK: Favorite = {
 
 describe("addPendingFavorite", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [], removed: [] });
+        favoritesStore.setState({ favorites: [], removed: [] });
         useSessionStore.setState({
             session: { accessToken: "access", refreshToken: "refresh", user: { id: "u1", email: "anna@example.com" } },
         });
@@ -34,7 +35,7 @@ describe("addPendingFavorite", () => {
 
         await addPendingFavorite(DARK);
 
-        expect(useFavoritesStore.getState().favorites).toEqual([DARK]);
+        expect(getFavorites()).toEqual([DARK]);
         expect(fetchMock.mock.lastCall?.[1]).toMatchObject({ method: "PUT" });
     });
 
@@ -43,13 +44,13 @@ describe("addPendingFavorite", () => {
         ["a show already saved", { ...DARK, addedAt: 1 }],
     ])("changes nothing and sends nothing for %s", async (_, pending) => {
         const saved = { ...DARK, addedAt: 1 };
-        useFavoritesStore.setState({ favorites: [saved] });
+        favoritesStore.setState({ favorites: [saved] });
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
 
         await addPendingFavorite(pending);
 
-        expect(useFavoritesStore.getState().favorites).toEqual([saved]);
+        expect(getFavorites()).toEqual([saved]);
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });

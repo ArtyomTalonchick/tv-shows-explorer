@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import type { Favorite } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { usePresenter } from "../usePresenter";
 
 const DARK: Favorite = {
@@ -16,11 +16,11 @@ const DARK: Favorite = {
 
 describe("FavoriteRow usePresenter", () => {
     beforeEach(() => {
-        useFavoritesStore.setState({ favorites: [] });
+        favoritesStore.setState({ favorites: [] });
     });
 
     it("shows a favourite as saved", () => {
-        useFavoritesStore.setState({ favorites: [DARK] });
+        favoritesStore.setState({ favorites: [DARK] });
         const { result } = renderHook(() => usePresenter({ favorite: DARK }));
 
         expect(result.current).toMatchObject({

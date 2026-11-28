@@ -1,5 +1,5 @@
 import type { Show } from "@tv-shows-explorer/shared";
-import { useFavoritesStore } from "~/stores/useFavoritesStore";
+import { getFavoriteById } from "~/stores/favoritesStore";
 import { toggleFavorite } from "../_tasks/toggleFavorite";
 import { showFavoriteToast } from "./showFavoriteToast";
 
@@ -12,7 +12,7 @@ export type FavoriteTogglePlace = "card" | "list";
 // the two agree. In the favourites list the row itself says what was done, so only a failure has a toast. A guest's
 // press changes nothing, and the toast offers to sign in.
 export const toggle = async (show: Omit<Show, "rating">, place: FavoriteTogglePlace = "card"): Promise<void> => {
-    const saved = useFavoritesStore.getState().findFavorite(show.id);
+    const saved = getFavoriteById(show.id);
     const { isGuest, request } = toggleFavorite(show);
     if (isGuest) {
         showFavoriteToast({ change: "signInFirst", show });
