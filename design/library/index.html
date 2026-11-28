@@ -36,6 +36,8 @@
   .drawer-demo { position: relative; height: 34rem; overflow: hidden; border: 1px solid var(--colors-border); border-radius: var(--radii-lg); }
   .drawer-demo .drawer-layer { position: absolute; }
   .menu-demo .cell { width: min(var(--sizes-menuMax), 100%); height: 15rem; align-content: start; justify-items: end; }
+  .scroll-demo { height: 12rem; overflow-y: auto; padding: var(--spacing-4); border: 1px solid var(--colors-border); border-radius: var(--radii-md); color: var(--colors-fg-muted); font-size: var(--fontSizes-sm); }
+  .scroll-demo p + p { margin-top: var(--spacing-3); }
   .cell--form { width: 100%; max-width: var(--sizes-form); justify-items: stretch; }
   @media (max-width: 760px) {
     .page { padding: var(--spacing-10) var(--spacing-4); }
@@ -340,6 +342,25 @@
     </div>
     <div class="cards">
       <div class="cell" style="justify-items: stretch"><small>card</small><div><div class="skeleton skeleton--poster"></div><div class="skeleton skeleton--line"></div><div class="skeleton skeleton--line-short"></div></div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Scrollbar</h2>
+    <p>Base: a slim pill in fg.subtle on no track, fg.muted on hover, fg while dragged; the page keeps its gutter, so nothing moves when the scrollbar appears. Inner scrollers look the same. Firefox: a thin native one in the same colour.</p>
+    <div class="row">
+      <div class="cell cell--wide"><small>inner scroller</small>
+        <div class="scroll-demo">
+          <p>Breaking Bad. A chemistry teacher diagnosed with cancer turns to making methamphetamine.</p>
+          <p>The Wire. Baltimore through the eyes of the police, the dealers, the docks, the schools and the press.</p>
+          <p>Fargo. Crime in the snow of the Midwest, a new story and a new cast every season.</p>
+          <p>Severance. Workers whose memories of the office and of home are surgically split.</p>
+          <p>Dark. Four families of a German town and a time loop that holds them for generations.</p>
+          <p>Better Call Saul. How a small-time lawyer becomes the lawyer of a cartel.</p>
+          <p>The Bear. A fine-dining chef comes home to run his late brother's sandwich shop.</p>
+          <p>Chernobyl. The disaster of 1986 and the people who paid to put it out.</p>
+        </div>
+      </div>
     </div>
   </section>
 

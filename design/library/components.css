@@ -7,6 +7,20 @@
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; margin: 0; }
+/* Scrollbar: a slim pill on no track, the same for the page and every inner scroller. The page keeps its space (the
+   gutter), so nothing moves when the scrollbar appears. The pill is a thumb inset by a transparent border.
+   Chrome, Edge and Safari draw ::-webkit-scrollbar; Chrome ignores it on an element with scrollbar-width or
+   scrollbar-color, so those two are set only where ::-webkit-scrollbar is unknown (Firefox): a thin one in the
+   same colour. */
+html { scrollbar-gutter: stable; }
+::-webkit-scrollbar { width: var(--spacing-3); height: var(--spacing-3); background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--colors-fg-subtle); background-clip: padding-box; border: var(--spacing-1) solid transparent; border-radius: var(--radii-full); }
+::-webkit-scrollbar-thumb:hover { background-color: var(--colors-fg-muted); }
+::-webkit-scrollbar-thumb:active { background-color: var(--colors-fg); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--colors-fg-subtle) transparent; }
+}
 body { background: var(--colors-bg); color: var(--colors-fg); font-family: var(--fonts-body); font-size: var(--fontSizes-md); line-height: var(--lineHeights-normal); -webkit-font-smoothing: antialiased; }
 body.tokens-pending { visibility: hidden; }
 :focus-visible, .is-focus { outline: 3px solid var(--colors-accent-solid); outline-offset: 3px; }
