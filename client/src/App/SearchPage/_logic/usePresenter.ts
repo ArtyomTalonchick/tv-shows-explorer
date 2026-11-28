@@ -1,4 +1,4 @@
-import { useScreenStore } from "../_stores/useScreenStore";
+import { useIsStart } from "../_stores/screenStore";
 
 type UsePresenterResult = {
     isStart: boolean;
@@ -6,7 +6,7 @@ type UsePresenterResult = {
 
 // The screens read the search state from the stores themselves; the page only chooses which one to show.
 export const usePresenter = (): UsePresenterResult => {
-    const isStart = useScreenStore((state) => state.isStart);
+    const isStart = useIsStart();
 
     return { isStart };
 };

@@ -1,5 +1,5 @@
 import { withViewTransition } from "~/lib/screen/withViewTransition";
-import { useScreenStore } from "~/App/SearchPage/_stores/useScreenStore";
+import { showStartInStore } from "~/App/SearchPage/_stores/screenStore";
 import { SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 import { clearSearch } from "~/tasks/search/clearSearch";
 
@@ -13,7 +13,7 @@ export const usePresenter = (): UsePresenterResult => {
     const handleHome = (): void => {
         void withViewTransition(SCREEN_SWAP_TRANSITION)(() => {
             clearSearch();
-            useScreenStore.setState({ isStart: true });
+            showStartInStore();
         });
     };
 

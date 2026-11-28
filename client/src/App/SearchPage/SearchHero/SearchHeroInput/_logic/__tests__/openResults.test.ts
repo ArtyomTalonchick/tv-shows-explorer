@@ -2,7 +2,8 @@ import { redrawCaret } from "~/lib/screen/redrawCaret";
 import { waitForKeyboard } from "~/lib/screen/waitForKeyboard";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { FOCUS_KEEPER_ID, SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
-import { useScreenStore } from "~/App/SearchPage/_stores/useScreenStore";
+import { getIsStart, getIsSwapping } from "~/App/SearchPage/_stores/screenStore";
+import { screenStore } from "~/App/SearchPage/_stores/screenStore/screenStore";
 import { openResults } from "../openResults";
 
 vi.mock("~/lib/screen/withViewTransition", () => ({
@@ -21,7 +22,7 @@ const addKeeper = (): HTMLInputElement => {
 
 describe("openResults", () => {
     beforeEach(() => {
-        useScreenStore.setState({ isStart: true, isSwapping: false });
+        screenStore.setState({ isStart: true, isSwapping: false });
         vi.mocked(withViewTransition).mockClear();
         vi.mocked(redrawCaret).mockClear();
         vi.mocked(waitForKeyboard).mockClear();
@@ -31,19 +32,19 @@ describe("openResults", () => {
         await openResults({ fromTap: false });
 
         expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(SCREEN_SWAP_TRANSITION);
-        expect(useScreenStore.getState()).toMatchObject({ isStart: false, isSwapping: false });
+        expect(screenStore.getState()).toMatchObject({ isStart: false, isSwapping: false });
         expect(redrawCaret).toHaveBeenCalledTimes(1);
     });
 
     it("hides the caret while the screens swap", async () => {
         vi.mocked(withViewTransition).mockImplementationOnce(() => async (update: () => void) => {
             update();
-            expect(useScreenStore.getState().isSwapping).toBe(true);
+            expect(getIsSwapping()).toBe(true);
         });
 
         await openResults({ fromTap: false });
 
-        expect(useScreenStore.getState().isSwapping).toBe(false);
+        expect(getIsSwapping()).toBe(false);
     });
 
     it("on a tap, focuses the keeper and swaps the screens only once the keyboard is open", async () => {
@@ -57,7 +58,7 @@ describe("openResults", () => {
 
         expect(waitForKeyboard).toHaveBeenCalledTimes(1);
         expect(withViewTransition).toHaveBeenCalledTimes(1);
-        expect(useScreenStore.getState().isStart).toBe(false);
+        expect(getIsStart()).toBe(false);
         keeper.remove();
     });
 

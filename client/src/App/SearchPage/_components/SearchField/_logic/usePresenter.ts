@@ -3,7 +3,7 @@ import { debounce } from "~/lib/debounce/debounce";
 import type { SearchInputProps } from "~/lib/ui-kit/SearchInput/SearchInput";
 import { useSearchValue } from "~/stores/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
-import { useScreenStore } from "~/App/SearchPage/_stores/useScreenStore";
+import { useIsSwapping } from "~/App/SearchPage/_stores/screenStore";
 import { SEARCH_FIELD_ID } from "~/App/SearchPage/constants";
 import { changeQuery } from "./_tasks/changeQuery";
 import { searchQuery } from "./_tasks/searchQuery";
@@ -34,7 +34,7 @@ export const usePresenter = ({ clearable = false, ...inputProps }: SearchFieldPr
     const ref = useRef<HTMLInputElement>(null);
     const value = useSearchValue();
     // While the screens swap, iOS would draw the caret flying over the animation.
-    const isSwapping = useScreenStore((state) => state.isSwapping);
+    const isSwapping = useIsSwapping();
     // Made once: each keystroke restarts its wait.
     const search = useMemo(() => debounce(() => void searchQuery(), SEARCH_DEBOUNCE_MS), []);
 
