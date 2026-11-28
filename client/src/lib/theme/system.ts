@@ -5,6 +5,7 @@ import { iconRecipe } from "./recipes/icon";
 import { linkRecipe } from "./recipes/link";
 import { skeletonRecipe } from "./recipes/skeleton";
 import { spinnerRecipe } from "./recipes/spinner";
+import { scrollbarCss } from "./scrollbar";
 import { textStyles } from "./textStyles";
 import { viewTransitionCss } from "./viewTransitions";
 
@@ -30,6 +31,7 @@ const config = defineConfig({
             color: "fg",
             fontFamily: "body",
         },
+        ...scrollbarCss,
         ...viewTransitionCss,
     },
 });

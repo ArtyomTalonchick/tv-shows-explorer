@@ -64,6 +64,8 @@ The user finds TV shows by typing a query. TVmaze does the search
   when TVmaze fails or answers a list of a wrong shape; the app shows the error state for both, and for an answer of
   the server of a wrong shape. (#31)
 - A show without a rating or a poster comes through with `null` in that field.
+- The page does not move sideways when the results grow taller than the screen and its scrollbar appears: the
+  header and the content stay where they were on the empty search. (#80)
 
 ## Decisions
 
@@ -142,3 +144,7 @@ The user finds TV shows by typing a query. TVmaze does the search
   `loadShows({ keepShown: true })`, which on a failure of the current request keeps the shown answer, puts back its
   genre and page, and rejects; the chip or the pages show the toast. A request a later one cancelled rolls nothing
   back. A new query and Retry show the error state. (#41, #46)
+- The page keeps the space of its scrollbar at all times (`scrollbar-gutter: stable` on `html`, in the theme's global
+  CSS), rather than measuring it or hiding the scrollbar. Chakra's drawer sees the stable gutter and adds no padding
+  of its own when it locks the scroll, so the page does not move under it either. The scrollbar itself is the
+  library's: a custom one by `::-webkit-scrollbar`, and a thin native one in Firefox. (#80)

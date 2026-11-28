@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The sign-up page asks for the password twice and sends nothing while the two differ.
 - A move between the search and the sign-in and sign-up pages is animated; between sign-in and sign-up the card
   changes its height smoothly.
+- The scrollbar fits the dark theme, and the header no longer shifts to the left when the results bring it in.
 
 ## 0.3.1 — 2026-11-27
 
