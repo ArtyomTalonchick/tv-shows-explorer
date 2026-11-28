@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
 import { SignUpPage } from "../SignUpPage";
 
@@ -24,7 +24,7 @@ const fillAndSubmit = (): void => {
 
 describe("SignUpPage", () => {
     beforeEach(() => {
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         render(
             <Provider>
                 <SignUpPage />
@@ -71,7 +71,7 @@ describe("SignUpPage", () => {
 
         fillAndSubmit();
 
-        await vi.waitFor(() => expect(useSessionStore.getState().session).toEqual(SESSION));
+        await vi.waitFor(() => expect(sessionStore.getState()).toEqual(SESSION));
         const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         expect(JSON.parse(String(init.body))).toEqual({ email: "anna@example.com", password: "severance" });
     });
@@ -127,6 +127,6 @@ describe("SignUpPage", () => {
         fireEvent.click(submit());
 
         await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-        expect(useSessionStore.getState().session).toBeNull();
+        expect(sessionStore.getState()).toEqual(NO_SESSION);
     });
 });

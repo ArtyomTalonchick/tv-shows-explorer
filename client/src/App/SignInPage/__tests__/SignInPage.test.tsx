@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
 import { SignInPage } from "../SignInPage";
 
@@ -30,7 +30,7 @@ const fillAndSubmit = (): void => {
 
 describe("SignInPage", () => {
     beforeEach(() => {
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         render(
             <Provider>
                 <SignInPage />
@@ -75,7 +75,7 @@ describe("SignInPage", () => {
 
         answer.respond(new Response(JSON.stringify(SESSION)));
 
-        await vi.waitFor(() => expect(useSessionStore.getState().session).toEqual(SESSION));
+        await vi.waitFor(() => expect(sessionStore.getState()).toEqual(SESSION));
     });
 
     it.each([
@@ -95,6 +95,6 @@ describe("SignInPage", () => {
         fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
         await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-        expect(useSessionStore.getState().session).toBeNull();
+        expect(sessionStore.getState()).toEqual(NO_SESSION);
     });
 });

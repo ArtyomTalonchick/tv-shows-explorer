@@ -1,7 +1,7 @@
 import type { Favorite } from "@tv-shows-explorer/shared";
 import { getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { sessionStore } from "~/stores/sessionStore/sessionStore";
 import { addPendingFavorite } from "../addPendingFavorite";
 
 const DARK: Favorite = {
@@ -18,8 +18,10 @@ const DARK: Favorite = {
 describe("addPendingFavorite", () => {
     beforeEach(() => {
         favoritesStore.setState({ favorites: [], removed: [] });
-        useSessionStore.setState({
-            session: { accessToken: "access", refreshToken: "refresh", user: { id: "u1", email: "anna@example.com" } },
+        sessionStore.setState({
+            accessToken: "access",
+            refreshToken: "refresh",
+            user: { id: "u1", email: "anna@example.com" },
         });
         vi.spyOn(Date, "now").mockReturnValue(DARK.addedAt);
     });

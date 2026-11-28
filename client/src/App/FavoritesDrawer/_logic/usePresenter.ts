@@ -1,7 +1,7 @@
 import type { DrawerProps } from "~/lib/ui-kit/Drawer/Drawer";
 import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
 import { useFavoritesCount, useRemovedCount } from "~/stores/favoritesStore";
-import { useIsSignedIn } from "~/stores/useSessionStore";
+import { useIsSignedIn } from "~/stores/sessionStore";
 
 // A guest is asked to sign in; a user sees the list, or while nothing is saved how to add a show.
 export type FavoritesContent = "guest" | "empty" | "list";

@@ -1,4 +1,4 @@
-import { useIsSignedIn } from "~/stores/useSessionStore";
+import { useIsSignedIn } from "~/stores/sessionStore";
 import { useLoadFavoritesOnStart } from "./useLoadFavoritesOnStart";
 import { useRestoreSessionOnStart } from "./useRestoreSessionOnStart";
 import { useWakeServerOnStart } from "./useWakeServerOnStart";

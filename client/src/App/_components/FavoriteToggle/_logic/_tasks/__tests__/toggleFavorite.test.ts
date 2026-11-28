@@ -1,7 +1,7 @@
 import type { Favorite, SessionResponse, Show } from "@tv-shows-explorer/shared";
 import { getFavoriteById, getFavorites, getRemoved } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { toggleFavorite } from "../toggleFavorite";
 
 const DARK_SHOW: Show = {
@@ -51,7 +51,7 @@ const isSaved = () => getFavoriteById(DARK.id) !== null;
 describe("toggleFavorite", () => {
     beforeEach(() => {
         favoritesStore.setState({ favorites: [], removed: [] });
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         vi.spyOn(Date, "now").mockReturnValue(1763300000000);
     });
 
@@ -73,7 +73,7 @@ describe("toggleFavorite", () => {
     });
 
     it("changes nothing and sends nothing for a guest", async () => {
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
 

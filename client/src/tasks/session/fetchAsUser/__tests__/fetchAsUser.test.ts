@@ -1,6 +1,6 @@
 import { HttpError, type SessionResponse } from "@tv-shows-explorer/shared";
 import { z } from "zod";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { fetchAsUser } from "../fetchAsUser";
 
 const KEPT: SessionResponse = {
@@ -25,7 +25,7 @@ const sent = (fetchMock: ReturnType<typeof vi.fn>): [string, string | null][] =>
 
 describe("fetchAsUser", () => {
     beforeEach(() => {
-        useSessionStore.setState({ session: KEPT });
+        sessionStore.setState(KEPT);
     });
 
     afterEach(() => {
@@ -44,7 +44,7 @@ describe("fetchAsUser", () => {
     });
 
     it("sends no token for a guest", async () => {
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         const fetchMock = vi.fn(async () => answer(200, []));
         vi.stubGlobal("fetch", fetchMock);
 
@@ -68,7 +68,7 @@ describe("fetchAsUser", () => {
             ["/api/session/refresh", null],
             ["/api/favorites", "Bearer new-access"],
         ]);
-        expect(useSessionStore.getState().session).toEqual(FRESH);
+        expect(sessionStore.getState()).toEqual(FRESH);
     });
 
     it("leaves the 401 to the caller and makes the user a guest when the refresh is refused", async () => {
@@ -78,7 +78,7 @@ describe("fetchAsUser", () => {
         await expect(fetchAsUser("/api/favorites", NUMBERS)).rejects.toEqual(new HttpError(401));
 
         expect(fetchMock).toHaveBeenCalledTimes(2);
-        expect(useSessionStore.getState().session).toBeNull();
+        expect(sessionStore.getState()).toEqual(NO_SESSION);
     });
 
     it("does not repeat a request when the refresh fails", async () => {
@@ -88,7 +88,7 @@ describe("fetchAsUser", () => {
         await expect(fetchAsUser("/api/favorites", NUMBERS)).rejects.toEqual(new HttpError(401));
 
         expect(fetchMock).toHaveBeenCalledTimes(2);
-        expect(useSessionStore.getState().session).toEqual(KEPT);
+        expect(sessionStore.getState()).toEqual(KEPT);
     });
 
     it("rejects any other error at once, with no refresh", async () => {

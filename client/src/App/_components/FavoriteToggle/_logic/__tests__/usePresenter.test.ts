@@ -3,7 +3,7 @@ import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { toaster } from "~/lib/toast/toaster";
 import { getFavorites, getRemoved } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { sessionStore } from "~/stores/sessionStore/sessionStore";
 import { usePresenter } from "../usePresenter";
 
 const DARK: Favorite = {
@@ -26,7 +26,7 @@ const SESSION: SessionResponse = {
 describe("FavoriteToggle usePresenter", () => {
     beforeEach(() => {
         favoritesStore.setState({ favorites: [], removed: [] });
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         vi.spyOn(toaster, "create").mockReturnValue("toast");
         vi.stubGlobal(
             "fetch",

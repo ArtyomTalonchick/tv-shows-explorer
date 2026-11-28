@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
 import { UserMenu } from "../UserMenu";
 
@@ -14,7 +14,7 @@ const trigger = (): HTMLElement => screen.getByRole("button", { name: "anna@exam
 
 describe("UserMenu", () => {
     beforeEach(() => {
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         render(
             <Provider>
                 <UserMenu />
@@ -37,7 +37,7 @@ describe("UserMenu", () => {
 
         fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
 
-        await vi.waitFor(() => expect(useSessionStore.getState().session).toBeNull());
+        await vi.waitFor(() => expect(sessionStore.getState()).toEqual(NO_SESSION));
     });
 
     it("closes on Escape", async () => {
@@ -47,6 +47,6 @@ describe("UserMenu", () => {
         fireEvent.keyDown(menu, { key: "Escape" });
 
         await vi.waitFor(() => expect(trigger()).toHaveAttribute("aria-expanded", "false"));
-        expect(useSessionStore.getState().session).toEqual(SESSION);
+        expect(sessionStore.getState()).toEqual(SESSION);
     });
 });

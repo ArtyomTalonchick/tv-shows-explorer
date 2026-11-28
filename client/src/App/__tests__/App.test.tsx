@@ -3,7 +3,7 @@ import type { Favorite } from "@tv-shows-explorer/shared";
 import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
 import { toaster } from "~/lib/toast/toaster";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { App } from "../App";
 import { Provider } from "../Provider/Provider";
@@ -73,7 +73,7 @@ describe("App", () => {
     beforeEach(() => {
         favoritesStore.setState({ favorites: [] });
         useFavoritesDrawerStore.setState({ isOpen: false });
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         clearSearch();
     });
 
@@ -84,7 +84,7 @@ describe("App", () => {
 
     it("starts with the search field and the favourites button, and sends no search", async () => {
         const fetchMock = stubServer([DARK]);
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
 
         renderApp();
 
@@ -179,7 +179,7 @@ describe("App", () => {
 
     it.each(["/sign-in", "/sign-up"])("leads a signed-in user from %s to the search page", (path) => {
         stubServer();
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
 
         renderApp(path);
 
@@ -218,7 +218,7 @@ describe("App", () => {
 
     it("shows a signed-in user in the header, and signing out makes the page a guest's", async () => {
         stubServer();
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         renderApp();
 
         expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
@@ -241,7 +241,7 @@ describe("App", () => {
 
     it("lists the favourites in a drawer, keeps a show removed there in its place and puts it back", async () => {
         stubServer([DARK]);
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         renderApp();
 
         fireEvent.click(await screen.findByRole("button", { name: "Favourites 1" }));

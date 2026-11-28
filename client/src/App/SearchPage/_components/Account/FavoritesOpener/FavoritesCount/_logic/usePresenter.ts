@@ -1,5 +1,5 @@
 import { useFavoritesCount } from "~/stores/favoritesStore";
-import { useIsSignedIn } from "~/stores/useSessionStore";
+import { useIsSignedIn } from "~/stores/sessionStore";
 
 // The tone of the badge: grey for no favourites, the accent for some.
 export type FavoritesCountTone = "zero" | "some";

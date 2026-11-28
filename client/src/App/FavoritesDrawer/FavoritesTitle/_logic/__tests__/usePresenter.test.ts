@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { usePresenter } from "../usePresenter";
 
 const SESSION: SessionResponse = {
@@ -27,7 +27,7 @@ describe("FavoritesTitle usePresenter", () => {
         ["a user 0 for an empty list", SESSION, [], { hasCount: true, count: 0 }],
         ["a user the number of favourites", SESSION, [DARK], { hasCount: true, count: 1 }],
     ])("gives %s", (_, session, favorites, expected) => {
-        useSessionStore.setState({ session });
+        sessionStore.setState(session ?? NO_SESSION);
         favoritesStore.setState({ favorites });
 
         const { result } = renderHook(() => usePresenter());

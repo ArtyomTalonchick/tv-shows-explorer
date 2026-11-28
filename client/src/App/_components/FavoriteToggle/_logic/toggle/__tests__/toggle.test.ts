@@ -2,7 +2,7 @@ import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { toaster } from "~/lib/toast/toaster";
 import { getFavoriteById, getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { toggle } from "../toggle";
 
 const DARK: Favorite = {
@@ -31,7 +31,7 @@ const lastToast = () => vi.mocked(toaster.create).mock.lastCall?.[0];
 describe("toggle", () => {
     beforeEach(() => {
         favoritesStore.setState({ favorites: [] });
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         vi.spyOn(toaster, "create").mockReturnValue("toast");
     });
 
@@ -91,7 +91,7 @@ describe("toggle", () => {
     });
 
     it("sends nothing for a guest, and offers to sign in", async () => {
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
 

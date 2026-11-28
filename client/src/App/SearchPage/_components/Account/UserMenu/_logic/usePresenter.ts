@@ -1,4 +1,4 @@
-import { useSessionStore } from "~/stores/useSessionStore";
+import { useEmail } from "~/stores/sessionStore";
 import { signOut } from "~/tasks/session/signOut";
 
 type UsePresenterResult = {
@@ -10,7 +10,7 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const email = useSessionStore(({ session }) => session?.user.email ?? "");
+    const email = useEmail() ?? "";
 
     return { email, initial: email.charAt(0), onSignOut: signOut };
 };

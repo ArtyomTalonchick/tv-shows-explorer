@@ -1,5 +1,5 @@
 import { useFavoritesCount } from "~/stores/favoritesStore";
-import { useIsSignedIn } from "~/stores/useSessionStore";
+import { useIsSignedIn } from "~/stores/sessionStore";
 
 type UsePresenterResult = {
     // A guest has no list, so no number.

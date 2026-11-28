@@ -1,6 +1,6 @@
 import type { Show } from "@tv-shows-explorer/shared";
 import { getFavoriteById } from "~/stores/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { getIsSignedIn } from "~/stores/sessionStore";
 import { addFavorite } from "~/tasks/favorites/addFavorite";
 import { removeFavorite } from "./removeFavorite";
 
@@ -16,7 +16,7 @@ export type Toggling = {
 // Removes the show from the favorites when it is there, and adds it otherwise; the store changes at once. A guest's
 // press changes nothing.
 export const toggleFavorite = (show: Omit<Show, "rating">): Toggling => {
-    if (useSessionStore.getState().session === null) {
+    if (!getIsSignedIn()) {
         return { isGuest: true, request: Promise.resolve() };
     }
     const saved = getFavoriteById(show.id);

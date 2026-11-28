@@ -1,4 +1,4 @@
-import { useIsSignedIn } from "~/stores/useSessionStore";
+import { useIsSignedIn } from "~/stores/sessionStore";
 
 type UsePresenterResult = {
     // A signed-in user gets their menu next to the favourites; a guest gets the link to the sign-in page.

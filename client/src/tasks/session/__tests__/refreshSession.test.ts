@@ -1,7 +1,7 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { refreshSession } from "../refreshSession";
 
 const KEPT: SessionResponse = {
@@ -27,7 +27,7 @@ const answer = (status: number, body: unknown): Response => new Response(JSON.st
 
 describe("refreshSession", () => {
     beforeEach(() => {
-        useSessionStore.setState({ session: KEPT });
+        sessionStore.setState(KEPT);
         favoritesStore.setState({ favorites: [DARK] });
     });
 
@@ -45,18 +45,18 @@ describe("refreshSession", () => {
         expect(url).toBe("/api/session/refresh");
         expect(init.method).toBe("POST");
         expect(init.body).toBe(JSON.stringify({ refreshToken: "old-refresh" }));
-        expect(useSessionStore.getState().session).toEqual(FRESH);
+        expect(sessionStore.getState()).toEqual(FRESH);
     });
 
     it("sends nothing for a guest", async () => {
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
 
         await refreshSession(new AbortController().signal);
 
         expect(fetchMock).not.toHaveBeenCalled();
-        expect(useSessionStore.getState().session).toBeNull();
+        expect(sessionStore.getState()).toEqual(NO_SESSION);
     });
 
     it.each([401, 400])("signs the user out when the server refuses the token with %i", async (status) => {
@@ -64,7 +64,7 @@ describe("refreshSession", () => {
 
         await refreshSession(new AbortController().signal);
 
-        expect(useSessionStore.getState().session).toBeNull();
+        expect(sessionStore.getState()).toEqual(NO_SESSION);
         expect(getFavorites()).toEqual([]);
     });
 
@@ -77,21 +77,21 @@ describe("refreshSession", () => {
         await refreshSession(new AbortController().signal);
         await refreshSession(new AbortController().signal);
 
-        expect(useSessionStore.getState().session).toEqual(KEPT);
+        expect(sessionStore.getState()).toEqual(KEPT);
         expect(getFavorites()).toEqual([DARK]);
     });
 
     it.each([
-        { during: "a sign-out", now: null, status: 200, body: FRESH },
+        { during: "a sign-out", now: NO_SESSION, status: 200, body: FRESH },
         { during: "another sign-in", now: { ...FRESH, refreshToken: "other-refresh" }, status: 401, body: {} },
     ])("drops an answer that comes after $during", async ({ now, status, body }) => {
         vi.stubGlobal("fetch", async () => {
-            useSessionStore.setState({ session: now });
+            sessionStore.setState(now);
             return answer(status, body);
         });
 
         await refreshSession(new AbortController().signal);
 
-        expect(useSessionStore.getState().session).toEqual(now);
+        expect(sessionStore.getState()).toEqual(now);
     });
 });

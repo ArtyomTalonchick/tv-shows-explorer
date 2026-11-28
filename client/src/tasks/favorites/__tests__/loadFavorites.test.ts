@@ -1,7 +1,7 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { loadFavorites } from "../loadFavorites";
 
 const SESSION: SessionResponse = {
@@ -33,7 +33,7 @@ describe("loadFavorites", () => {
     it("loads the signed-in user's favourites with their access token", async () => {
         const fetchMock = vi.fn(async () => new Response(JSON.stringify([DARK])));
         vi.stubGlobal("fetch", fetchMock);
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
 
         await loadFavorites();
 
@@ -46,7 +46,7 @@ describe("loadFavorites", () => {
     it("gives a guest no favourites and asks nothing", async () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         favoritesStore.setState({ favorites: [DARK] });
 
         await loadFavorites();
@@ -57,7 +57,7 @@ describe("loadFavorites", () => {
 
     it("rejects and keeps the store as it was when the server fails", async () => {
         vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: "busy" }), { status: 502 }));
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         favoritesStore.setState({ favorites: [DARK] });
 
         await expect(loadFavorites()).rejects.toThrow();

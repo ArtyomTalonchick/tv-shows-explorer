@@ -1,7 +1,7 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { signOut } from "../signOut";
 
 const SESSION: SessionResponse = {
@@ -29,12 +29,12 @@ describe("signOut", () => {
     it("forgets the session and the user's favourites, and sends no request", () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
         favoritesStore.setState({ favorites: [DARK] });
 
         signOut();
 
-        expect(useSessionStore.getState().session).toBeNull();
+        expect(sessionStore.getState()).toEqual(NO_SESSION);
         expect(getFavorites()).toEqual([]);
         expect(fetchMock).not.toHaveBeenCalled();
     });

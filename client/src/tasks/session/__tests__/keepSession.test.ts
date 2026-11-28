@@ -1,7 +1,7 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { keepSession } from "../keepSession";
 
 const SESSION: SessionResponse = {
@@ -23,7 +23,7 @@ const DARK: Favorite = {
 
 describe("keepSession", () => {
     beforeEach(() => {
-        useSessionStore.setState({ session: null });
+        sessionStore.setState(NO_SESSION);
         favoritesStore.setState({ favorites: [], removed: [] });
     });
 
@@ -41,7 +41,7 @@ describe("keepSession", () => {
         const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         expect(url).toBe("/api/favorites");
         expect(new Headers(init.headers).get("Authorization")).toBe("Bearer access");
-        expect(useSessionStore.getState().session).toEqual(SESSION);
+        expect(sessionStore.getState()).toEqual(SESSION);
         expect(getFavorites()).toEqual([DARK]);
     });
 
@@ -49,7 +49,7 @@ describe("keepSession", () => {
         vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: "busy" }), { status: 502 }));
 
         await expect(keepSession(SESSION, DARK)).resolves.toBeUndefined();
-        expect(useSessionStore.getState().session).toEqual(SESSION);
+        expect(sessionStore.getState()).toEqual(SESSION);
         expect(getFavorites()).toEqual([]);
     });
 

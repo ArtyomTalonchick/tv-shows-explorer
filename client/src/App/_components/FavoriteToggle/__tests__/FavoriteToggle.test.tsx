@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { system } from "~/lib/theme/system";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { sessionStore } from "~/stores/sessionStore/sessionStore";
 import { FavoriteToggle } from "../FavoriteToggle";
 
 const DARK: Favorite = {
@@ -33,7 +33,7 @@ const renderToggle = () =>
 describe("FavoriteToggle", () => {
     beforeEach(() => {
         favoritesStore.setState({ favorites: [] });
-        useSessionStore.setState({ session: SESSION });
+        sessionStore.setState(SESSION);
     });
 
     afterEach(() => {

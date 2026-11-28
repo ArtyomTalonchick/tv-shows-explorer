@@ -1,5 +1,5 @@
 import type { SessionResponse, Show } from "@tv-shows-explorer/shared";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { setSessionInStore } from "~/stores/sessionStore";
 import { addPendingFavorite } from "~/tasks/favorites/addPendingFavorite";
 import { loadFavorites } from "~/tasks/favorites/loadFavorites";
 
@@ -7,7 +7,7 @@ import { loadFavorites } from "~/tasks/favorites/loadFavorites";
 // the show they bookmarked as a guest, if any (`addPendingFavorite`): after the load, which would otherwise replace
 // it. Never rejects: a load or an add that fails says nothing, and the show is not added.
 export const keepSession = async (session: SessionResponse, pending: Omit<Show, "rating"> | null): Promise<void> => {
-    useSessionStore.setState({ session });
+    setSessionInStore(session);
     try {
         await loadFavorites();
         await addPendingFavorite(pending);

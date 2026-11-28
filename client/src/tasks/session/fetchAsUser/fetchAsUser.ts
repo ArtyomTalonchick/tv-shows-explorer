@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { fetchJson, HttpError, type JsonRequestInit } from "@tv-shows-explorer/shared";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { getAccessToken } from "~/stores/sessionStore";
 import { refreshSession } from "~/tasks/session/refreshSession";
 import { withToken } from "./withToken";
 
@@ -12,9 +12,9 @@ export const fetchAsUser = async <S extends z.ZodType>(
     schema: S,
     init: JsonRequestInit = {},
 ): Promise<z.output<S>> => {
-    const sent = useSessionStore.getState().session?.accessToken;
+    const sent = getAccessToken();
 
-    const requestWith = (accessToken: string | undefined): Promise<z.output<S>> =>
+    const requestWith = (accessToken: string | null): Promise<z.output<S>> =>
         fetchJson(url, schema, withToken(init, accessToken));
 
     try {
@@ -24,8 +24,8 @@ export const fetchAsUser = async <S extends z.ZodType>(
             throw error;
         }
         await refreshSession(init.signal ?? undefined);
-        const fresh = useSessionStore.getState().session?.accessToken;
-        if (fresh === undefined || fresh === sent) {
+        const fresh = getAccessToken();
+        if (fresh === null || fresh === sent) {
             throw error;
         }
         return await requestWith(fresh);

@@ -1,5 +1,5 @@
 import { fetchJson, HttpError, sessionResponseSchema, type RefreshBody } from "@tv-shows-explorer/shared";
-import { useSessionStore } from "~/stores/useSessionStore";
+import { getRefreshToken, setSessionInStore } from "~/stores/sessionStore";
 import { API_URL } from "~/tasks/constants";
 import { signOut } from "./signOut";
 
@@ -9,11 +9,11 @@ import { signOut } from "./signOut";
 // rejects. An answer that comes after a sign-out or another sign-in is dropped: the store no longer holds the token
 // it was asked for.
 export const refreshSession = async (signal?: AbortSignal): Promise<void> => {
-    const refreshToken = useSessionStore.getState().session?.refreshToken;
-    if (refreshToken === undefined) {
+    const refreshToken = getRefreshToken();
+    if (refreshToken === null) {
         return;
     }
-    const isAsked = (): boolean => useSessionStore.getState().session?.refreshToken === refreshToken;
+    const isAsked = (): boolean => getRefreshToken() === refreshToken;
 
     try {
         const body: RefreshBody = { refreshToken };
@@ -23,7 +23,7 @@ export const refreshSession = async (signal?: AbortSignal): Promise<void> => {
             signal,
         });
         if (isAsked()) {
-            useSessionStore.setState({ session });
+            setSessionInStore(session);
         }
     } catch (error) {
         const isRefused = error instanceof HttpError && (error.status === 401 || error.status === 400);
