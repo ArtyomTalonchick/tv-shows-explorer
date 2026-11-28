@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { ViewTransition } from "react";
 import { Outlet } from "react-router";
+import { AuthCardTransition } from "./AuthCardTransition/AuthCardTransition";
 import { RouteChangeTransition } from "./RouteChangeTransition/RouteChangeTransition";
 import { ROUTE_CHANGE_TRANSITION } from "./constants";
 
@@ -14,6 +15,7 @@ export const RouterTransition: FC = () => {
                 <Outlet />
             </ViewTransition>
             <RouteChangeTransition />
+            <AuthCardTransition />
         </>
     );
 };

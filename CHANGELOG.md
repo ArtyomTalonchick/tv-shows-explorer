@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On a page change the show cards slide in by the direction: the next page from the right, the previous one from
   the left.
 - The sign-up page asks for the password twice and sends nothing while the two differ.
+- A move between the search and the sign-in and sign-up pages is animated; between sign-in and sign-up the card
+  changes its height smoothly.
 
 ## 0.3.1 — 2026-11-27
 

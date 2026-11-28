@@ -57,6 +57,12 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
     get «Enter the same password again» under the confirmation, and no request goes; a change of the password checks
     the confirmation again. The confirmation is the form's alone (`signUpFormSchema` of the page): the request sends
     only the `Credentials`. (#81)
+17. **A move between the search and the sign-in and sign-up pages** is animated: the old page goes at once, the new
+    one fades in from slightly below, while the logo and the backdrop stay in place. Between sign-in and sign-up the
+    card is one: it changes its height, and its new content fades in as the card nearly reaches it; the old content
+    goes at once, so the two texts never lie on top of each other. Back and forward in the browser, the move after a
+    sign-in or a sign-up (#82), a browser without view transitions and a user who asks for reduced motion change the
+    page at once. (#78)
 
 ## States
 
@@ -147,3 +153,8 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
   no password reset to put it right. The two are compared only once both pass the password rule, so a short
   password shows one error, its own. The server takes no confirmation: it is a check of the typing, not of the
   account. (#81)
+- A page change is animated by React's `<ViewTransition>` around the pages, in a layout route
+  (`App/RouterTransition`): the router's own `viewTransition` and `useViewTransitionState` are deprecated. React does
+  not animate a back or forward of the browser, and that is accepted. A named element inside the pages (the
+  backdrop, the card) is drawn above the page's picture, so the page's group is raised above the backdrop and the
+  card's groups above the page. (#78)
