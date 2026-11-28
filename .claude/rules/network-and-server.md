@@ -1,0 +1,45 @@
+# Network and server
+
+The owner's preferences for tasks and requests, the schemas of what crosses the network, the shared package and the
+server's routes. How the preferences are collected: `code-style.md`.
+
+## Tasks and requests
+
+- Cancelling a request, dropping a late answer and Retry live in the task that makes the request
+  (`tasks/search/loadShows`): Retry calls the task again. The transport (`fetch`, the non-2xx check, `json()`) is
+  `fetchJson` of the shared package (`shared/src/http/`), one for both apps: generic I/O, which by the architecture
+  rules only a task calls. (#16, #30, #35, #42, #73)
+- A request sends the value always (`PUT` with `{ addedAt }`, the old one or now), rather than branching on whether
+  there is one to send. (#56)
+- The app's tasks folder is grouped by subject, a subject inside a wider one where it belongs to it:
+  `tasks/session/startSession`, `tasks/session/jwt/verifyToken`, not `tasks/jwt/` next to `tasks/startSession`. (#69)
+
+## Schemas
+
+- Data that crosses the network is checked by a Zod schema on both sides. (#31)
+  - The server checks a request by `withValid({ json | query | param: schema }, handler)`, not a `zValidator`
+    repeated in each route.
+  - The client reads an answer by `fetchJson(url, schema)`, where the schema is always given, with no default, so a
+    forgotten one is a type error.
+  - A form is checked by `zodResolver` with the same schema, and its texts stay on the client.
+- A schema lies in `shared/` when both apps need it or the type it gives; one only the server uses, with no type the
+  client needs (the path of a favorite, `favoriteParamsSchema`), lies on the server. (#73)
+- A schema is not a constant: it lies in the folder of its subject (`tasks/tvmaze/tvmazeShowSchema.ts`), not in
+  a constants file, and not in a root `schemas/` folder. (#31) Its file is named as the schema it holds, in `shared/`
+  as in the apps: `shows/showSchema.ts` holds `showSchema`, not `shows/show.ts`. (#75)
+
+## Shared package
+
+- Everything the client and the server share lives in `shared/`, in a folder per subject (`credentials/`,
+  `favorites/`, `session/`, `shows/`), one thing per file; `shared/src/index.ts` re-exports them. Not a flat heap of
+  files in `src/`. (#61)
+  - The index re-exports each subject file whole, with `export *`. (#31)
+  - A pattern several schemas repeat is one schema in `shared/src/primitives/` (`wholeNumberTextSchema.ts`), a
+    folder named by what it is, not by a subject such as `url/`. (#31)
+
+## Server routes
+
+- A route handler is a folder named by its method and path (`getFavorites`, `putFavoritesById`); the path itself is
+  written only in the table of its level (`favorites.ts`). (#27)
+- A Hono route table puts each call on its own line, under `// prettier-ignore`, so adding a route changes one
+  line. (#27)

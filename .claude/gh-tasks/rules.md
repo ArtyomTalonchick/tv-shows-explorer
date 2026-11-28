@@ -27,10 +27,8 @@ site after it, or «refactor».
 - A design task changes only files under `design/`.
 - An implementation task first reads the mockup in `design/vX.Y/` (X.Y = the milestone version) and the
   `requirements/` files the issue names, then follows the `simple-architecture` skill.
-- Tests live in a `__tests__/` folder next to the code they test
-  (`client/src/App/SearchPage/_logic/__tests__/useSearchQuery.test.ts`), never beside the source files. Code of the
-  folder that holds `__tests__/` is imported relatively (`../useSearchQuery`); anything else through the `~/`
-  alias.
+- Tests live in a `__tests__/` folder next to the code they test: see `## Imports and files` in
+  `.claude/rules/code-style.md`.
 - `requirements/` is the source of truth. When the issue, the mockup or the code contradicts it, stop and ask
   the user; record the decision under `## Decisions` in that requirements file.
 
@@ -76,7 +74,8 @@ These go into the task's commit — its last one, when it has several — not a 
   feedback issue. Feedback is: a gap in the rules, two rules in conflict, a case the reviewer decided differently
   on different runs, and a reviewer warning or note that does not fit the case (left unfixed because the rule
   does not suit it). The task report always says what was filed, or «no plugin feedback».
-- A code preference the owner stated during the task goes to `.claude/rules/code-style.md`, with the issue number.
+- A code preference the owner stated during the task goes to the file of its subject in `.claude/rules/`, with the
+  issue number; `code-style.md` there lists the files.
 
 ## Triage
 <!-- triage, while rewriting a body: markers to keep, comment conventions, extra line semantics -->

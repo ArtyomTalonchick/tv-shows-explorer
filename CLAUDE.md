@@ -11,4 +11,4 @@ Code structure follows the simple-architecture plugin (the `simple-architecture`
 `architecture-reviewer` agent). Its config — the declared stack and the folder names — is
 `.claude/simple-architecture/config.json`.
 
-The owner's code preferences: `.claude/rules/code-style.md`.
+The owner's code preferences: `.claude/rules/`, a file per subject; `code-style.md` there lists them.
