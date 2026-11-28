@@ -190,6 +190,10 @@ followed by hand. A new preference the owner states during a task is added here 
 - A view transition animates only what changes, and as briefly as it reads: while it runs, the page takes no clicks.
   The rest of the page stays in place with no animation (`animation: none` on its groups), and two pictures of one
   place never lie on top of each other: the old one goes at once, or before the new one comes. (#79)
+- A transition is short, and an empty moment in it — a frame with no content between the old and the new — is as
+  short as can be: the new content starts to come while the frame still moves, as soon as it no longer sticks out of
+  the frame, not after the frame stops. `AuthCardTransition`: the card changes its height in `normal`, its content
+  fades in from `fast / 3`. A step with nothing to show is cut, not waited out. (#78)
 
 ## Imports and files
 
