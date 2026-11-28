@@ -21,7 +21,7 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
 - **Cache.** The server keeps the answer of TVmaze for 5 minutes: the same search — with any genre or page — is
   answered without asking TVmaze again.
 - **Accounts.** A visitor signs up and signs in with an email and a password, on pages of their own
-  (`/sign-up`, `/sign-in`); the header shows the user and Sign out. The session is a short access token and a
+  (`/sign-up`, `/sign-in`); sign-up asks for the password twice. The header shows the user and Sign out. The session is a short access token and a
   30-day refresh token, and it survives a reload. What the app does not do:
   - the email is not verified;
   - there is no password reset: a lost password means a new account;
@@ -37,6 +37,10 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
 - **Checked data.** The requests, the answers and the sign-in and sign-up forms are checked by one set of schemas,
   shared by the client and the server: a request the server does not accept is refused, and an answer the client
   does not expect shows as an error.
+- **Animated changes.** The changes on the screen are animated with the browser's View Transitions API: the cards
+  move to their new places on a genre change, the grid slides by the direction of a page change, and the move
+  between the search and the sign-in and sign-up pages keeps the logo in place. With reduced motion turned on, the
+  changes come at once.
 - **Quick first search.** The app wakes its server as soon as it opens, so the first search after a pause does not
   wait for a cold start.
 - **Installable.** The app has its own icon and can be installed on a phone or a desktop.
@@ -48,7 +52,7 @@ What each feature does is described in [`requirements/`](requirements/README.md)
 The architecture rules live in their own repository, a Claude Code plugin:
 [`claude-simple-architecture`](https://github.com/ArtyomTalonchick/claude-simple-architecture).
 This version is built by the rules of
-[`v0.3.3`](https://github.com/ArtyomTalonchick/claude-simple-architecture/tree/v0.3.3). The client and the server
+[`v0.3.4`](https://github.com/ArtyomTalonchick/claude-simple-architecture/tree/v0.3.4). The client and the server
 both follow them: the same levels, tasks and stores on each side.
 
 In this repository:
