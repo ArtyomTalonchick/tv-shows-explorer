@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Favorite } from "@tv-shows-explorer/shared";
-import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
+import { getIsDrawerOpen } from "~/App/_stores/favoritesDrawerStore";
+import { favoritesDrawerStore } from "~/App/_stores/favoritesDrawerStore/favoritesDrawerStore";
 import { toaster } from "~/lib/toast/toaster";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
@@ -72,7 +73,7 @@ const searchbox = (): HTMLElement => screen.getByRole("searchbox", { name: "Sear
 describe("App", () => {
     beforeEach(() => {
         favoritesStore.setState({ favorites: [] });
-        useFavoritesDrawerStore.setState({ isOpen: false });
+        favoritesDrawerStore.setState({ isOpen: false });
         sessionStore.setState(NO_SESSION);
         clearSearch();
     });
@@ -213,7 +214,7 @@ describe("App", () => {
         fireEvent.click(within(drawer).getByRole("link", { name: "Sign in" }));
 
         expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
-        expect(useFavoritesDrawerStore.getState().isOpen).toBe(false);
+        expect(getIsDrawerOpen()).toBe(false);
     });
 
     it("shows a signed-in user in the header, and signing out makes the page a guest's", async () => {

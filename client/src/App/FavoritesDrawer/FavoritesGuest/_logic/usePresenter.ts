@@ -1,4 +1,4 @@
-import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
+import { closeDrawerInStore } from "~/App/_stores/favoritesDrawerStore";
 
 type UsePresenterResult = {
     // Both links leave the page under the drawer, so they close it.
@@ -6,9 +6,7 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const setIsOpen = useFavoritesDrawerStore((state) => state.setIsOpen);
-
     return {
-        close: () => setIsOpen(false),
+        close: closeDrawerInStore,
     };
 };

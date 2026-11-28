@@ -1,5 +1,5 @@
 import type { DrawerProps } from "~/lib/ui-kit/Drawer/Drawer";
-import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
+import { closeDrawerInStore, useIsDrawerOpen } from "~/App/_stores/favoritesDrawerStore";
 import { useFavoritesCount, useRemovedCount } from "~/stores/favoritesStore";
 import { useIsSignedIn } from "~/stores/sessionStore";
 
@@ -14,8 +14,7 @@ type UsePresenterResult = {
 
 export const usePresenter = (): UsePresenterResult => {
     const isSignedIn = useIsSignedIn();
-    const isOpen = useFavoritesDrawerStore((state) => state.isOpen);
-    const setIsOpen = useFavoritesDrawerStore((state) => state.setIsOpen);
+    const isOpen = useIsDrawerOpen();
     const count = useFavoritesCount();
     // A show removed inside the open list keeps its row: the list stays until it opens again.
     const removedCount = useRemovedCount();
@@ -33,7 +32,7 @@ export const usePresenter = (): UsePresenterResult => {
     return {
         drawer: {
             open: isOpen,
-            onClose: () => setIsOpen(false),
+            onClose: closeDrawerInStore,
             eyebrow: "Your list",
             closeLabel: "Close favourites",
         },

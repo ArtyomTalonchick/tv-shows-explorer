@@ -1,4 +1,4 @@
-import { useFavoritesDrawerStore } from "~/App/_stores/useFavoritesDrawerStore";
+import { openDrawerInStore } from "~/App/_stores/favoritesDrawerStore";
 import { clearRemovedInStore } from "~/stores/favoritesStore";
 
 type UsePresenterResult = {
@@ -7,12 +7,10 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const setIsOpen = useFavoritesDrawerStore((state) => state.setIsOpen);
-
     return {
         open: () => {
             clearRemovedInStore();
-            setIsOpen(true);
+            openDrawerInStore();
         },
     };
 };
