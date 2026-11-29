@@ -55,8 +55,9 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
     a refused one signs the user out, as in 13. (#63)
 16. **The sign-up form asks for the password twice**: «Confirm password» under «Password». Two passwords that differ
     get «Enter the same password again» under the confirmation, and no request goes; a change of the password checks
-    the confirmation again. The confirmation is the form's alone (`signUpFormSchema` of the page): the request sends
-    only the `Credentials`. (#81)
+    the confirmation again. The confirmation shows its error only once it was left or «Create account» was pressed:
+    leaving the password before the confirmation is reached shows nothing under it. (#85) The confirmation is the
+    form's alone (`signUpFormSchema` of the page): the request sends only the `Credentials`. (#81)
 17. **A move between the search and the sign-in and sign-up pages** is animated: the old page goes at once, the new
     one fades in from slightly below, while the logo and the backdrop stay in place. Between sign-in and sign-up the
     card is one: it changes its height, and its new content fades in as the card nearly reaches it; the old content

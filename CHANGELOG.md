@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+- On the sign-up page, the password confirmation shows no error before the user reaches it.
+
 ## 0.3.2 — 2026-11-28
 
 - On a genre change the show cards move to their new places: a card that leaves fades out, a new one fades in.

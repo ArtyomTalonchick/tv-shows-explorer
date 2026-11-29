@@ -33,7 +33,8 @@ type UsePresenterResult = {
 
 // The sign-up form, checked by `signUpFormSchema`: the shared rule and the password typed again. A field is checked
 // when it is left and on «Create account», and from then on as it changes, so an error goes once its value is right;
-// a change of the password checks its confirmation again. A request goes only with all of them right, else the first
+// a change of the password checks its confirmation again, whose error shows only once the confirmation was left or
+// «Create account» pressed. A request goes only with all of them right, else the first
 // wrong field takes the focus. A taken email stands under the email field until the email changes. The values stay
 // after a failure, for a fix or a retry.
 export const usePresenter = (): UsePresenterResult => {
@@ -51,6 +52,11 @@ export const usePresenter = (): UsePresenterResult => {
     // The show a guest bookmarked, when they came by the «Sign in» of its toast and then the sign-in page.
     const pending = toPendingFavorite(useLocation().state);
     const emailFieldError = email.fieldState.error;
+    // Read before the condition below: a field state subscribes to what is read of it, and an error left unread
+    // would not render the page when it comes.
+    const confirmationError = passwordConfirmation.fieldState.error?.message;
+    // The user has reached the confirmation: left it, or pressed «Create account».
+    const confirmationReached = passwordConfirmation.fieldState.isTouched || formState.isSubmitted;
 
     // Only the credentials go to the server: the confirmation is the form's.
     const submit = async (form: SignUpForm): Promise<void> => {
@@ -88,7 +94,7 @@ export const usePresenter = (): UsePresenterResult => {
             ...passwordConfirmation.field,
             label: "Confirm password",
             autoComplete: "new-password",
-            error: passwordConfirmation.fieldState.error?.message,
+            error: confirmationReached ? confirmationError : undefined,
             disabled: isLoading,
         },
         isLoading,

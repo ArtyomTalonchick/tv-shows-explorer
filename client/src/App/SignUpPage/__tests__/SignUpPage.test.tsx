@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
@@ -89,6 +89,31 @@ describe("SignUpPage", () => {
         expect(confirmation()).toBeInvalid();
         expect(confirmation()).toHaveFocus();
         expect(fetchMock).not.toHaveBeenCalled();
+
+        fireEvent.change(password(), { target: { value: "severence" } });
+
+        await vi.waitFor(() => expect(confirmation()).not.toHaveAccessibleDescription());
+        expect(confirmation()).toBeValid();
+    });
+
+    it("shows no confirmation error when the password is left before the confirmation is reached", async () => {
+        fireEvent.change(password(), { target: { value: "severance" } });
+        fireEvent.blur(password());
+        // The check of a left field is async: let it finish, as nothing on the screen tells it has.
+        await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+        expect(password()).toHaveAccessibleDescription("At least 8 characters");
+        expect(confirmation()).not.toHaveAccessibleDescription();
+        expect(confirmation()).toBeValid();
+    });
+
+    it("checks a left confirmation again as the password changes", async () => {
+        fireEvent.change(password(), { target: { value: "severance" } });
+        fireEvent.blur(password());
+        fireEvent.change(confirmation(), { target: { value: "severence" } });
+        fireEvent.blur(confirmation());
+
+        await vi.waitFor(() => expect(confirmation()).toHaveAccessibleDescription("Enter the same password again"));
 
         fireEvent.change(password(), { target: { value: "severence" } });
 
