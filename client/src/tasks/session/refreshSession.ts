@@ -3,8 +3,8 @@ import { getRefreshToken, setSessionInStore } from "~/stores/sessionStore";
 import { API_URL } from "~/tasks/constants";
 import { signOut } from "./signOut";
 
-// Exchanges the kept refresh token for a new session: on start, so a user who comes back stays signed in for another
-// 30 days, and when the access token has run out (`fetchAsUser`). A token the server refuses (401, 400) signs the
+// Exchanges the kept refresh token for a new session when the access token has run out (`fetchAsUser`), so an
+// active user stays signed in for another 30 days. A token the server refuses (401, 400) signs the
 // user out (`signOut`); with no answer (a network error, 5xx, `signal` aborts) the session stays as it was. Never
 // rejects. An answer that comes after a sign-out or another sign-in is dropped: the store no longer holds the token
 // it was asked for.

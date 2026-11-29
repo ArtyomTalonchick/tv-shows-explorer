@@ -1,6 +1,7 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
 import { getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
+import { getIsSignedIn } from "~/stores/sessionStore";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { loadFavorites } from "../loadFavorites";
 
@@ -62,5 +63,16 @@ describe("loadFavorites", () => {
 
         await expect(loadFavorites()).rejects.toThrow();
         expect(getFavorites()).toEqual([DARK]);
+    });
+
+    it("resolves with a guest and no favourites when the refresh token is refused", async () => {
+        vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ error: "expired" }), { status: 401 }));
+        sessionStore.setState(SESSION);
+        favoritesStore.setState({ favorites: [DARK] });
+
+        await loadFavorites();
+
+        expect(getIsSignedIn()).toBe(false);
+        expect(getFavorites()).toEqual([]);
     });
 });

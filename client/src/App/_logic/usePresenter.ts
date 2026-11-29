@@ -1,6 +1,5 @@
 import { useIsSignedIn } from "~/stores/sessionStore";
 import { useLoadFavoritesOnStart } from "./useLoadFavoritesOnStart";
-import { useRestoreSessionOnStart } from "./useRestoreSessionOnStart";
 import { useWakeServerOnStart } from "./useWakeServerOnStart";
 
 type UsePresenterResult = {
@@ -8,11 +7,10 @@ type UsePresenterResult = {
     isSignedIn: boolean;
 };
 
-// The app on start: it wakes the server, refreshes the kept session and loads the favorites, and it knows whether the
-// user is signed in.
+// The app on start: it wakes the server and loads the favorites, and it knows whether the user is signed in. The kept
+// session is refreshed by its first request answered 401 (`fetchAsUser`), not on start.
 export const usePresenter = (): UsePresenterResult => {
     useWakeServerOnStart();
-    useRestoreSessionOnStart();
     useLoadFavoritesOnStart();
     const isSignedIn = useIsSignedIn();
 

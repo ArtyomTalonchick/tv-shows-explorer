@@ -97,6 +97,16 @@ describe("App", () => {
         expect(searchRequests(fetchMock)).toHaveLength(0);
     });
 
+    it("keeps the session of a reload with no refresh of its own while its access token works", async () => {
+        const fetchMock = stubServer([DARK]);
+        sessionStore.setState(SESSION);
+
+        renderApp();
+
+        expect(await screen.findByRole("button", { name: "Favourites 1" })).toBeInTheDocument();
+        expect(fetchMock.mock.calls.filter(([url]) => url === "/api/session/refresh")).toHaveLength(0);
+    });
+
     it("wakes the server once on start", () => {
         const fetchMock = stubServer();
 

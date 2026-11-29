@@ -46,9 +46,9 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 12. **Sign out** drops the session and the user's favourites at once, with no request: the page is a guest's.
     (#62, #63)
 13. **After a reload** the user is shown signed in at once, from the session the browser keeps
-    (`tv-shows-explorer:session` in `localStorage`); the app then exchanges the refresh token once
-    (`POST /api/session/refresh`) and keeps the new pair. A refused token (`401`, `400`) signs the user out, as
-    Sign out does. (#62, #63)
+    (`tv-shows-explorer:session` in `localStorage`), and nothing is refreshed of its own: the favourites, loaded on
+    every start, are the first request, and a `401` to them exchanges the refresh token as in 15. A refused token
+    (`401`, `400`) signs the user out there, as Sign out does, and the page is a guest's with no toast. (#62, #63, #86)
 14. **A signed-in user** who opens `/sign-in` or `/sign-up` is taken to the search. (#62)
 15. **A request of the user** answered `401` — the access token has run out — exchanges the refresh token once and
     is sent again with the new access token. A refresh that brings no new token leaves the `401` to the request;
@@ -103,8 +103,9 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 - A refresh token stays valid for its 30 days after a sign-out on the client, after its exchange for a new pair, and
   after any change of the account: the server keeps no list of tokens and cannot take one back (see Decisions). (#69)
 - An active user stays signed in: each refresh gives a refresh token for another 30 days. (#69)
-- A reload with no answer to the refresh (offline, `5xx`) keeps the user signed in with the old pair, with no
-  toast: the next reload, or the next request answered `401` (15), exchanges it. (#62, #63)
+- A refresh with no answer (offline, `5xx`) keeps the user signed in with the old pair: the request that asked for
+  it fails as it would with no session problem (the favourites of a reload show their toast with Retry), and the
+  next request answered `401` (15) exchanges it. (#62, #63, #86)
 - An answer to the refresh that comes after a sign-out or another sign-in is dropped, so it never brings the old
   session back. (#62)
 - The secret differs between the local server (`server/.env`) and production (a Firebase secret), so a token made
@@ -128,7 +129,14 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
   have accounts. The answer time still may: an unknown email skips the `scrypt` check. Accepted; no dummy hash. (#61)
 - A pair of tokens: the access token travels with every request, so it lives
   1 minute; the refresh token travels only on sign-in and on refresh, so it is harder to steal, and lives 30 days.
-  1 minute is the owner's choice: a refresh a minute costs nothing at this scale. (#69)
+  1 minute is the owner's choice: a refresh a minute costs nothing at this scale. (#69) It stays 1 minute without
+  the refresh on start, though the first request after any pause is then answered `401` and sent twice. (#86)
+- The session is refreshed only by a request answered `401` (15), not on start as well: the two did not know of each
+  other, and a reload sent four requests where two are enough. The favourites load on every start, so their request
+  refreshes the session, and extends its 30 days, all the same. A refresh token refused there signs the user out
+  with no «Couldn’t load your favourites»: a guest has no favourites to load (`loadFavorites` resolves). (#86) That
+  check is the favourites' own, a hotfix: a press on the star still shows «Couldn’t add …» to a user signed out by
+  it. One handling of a session that ends during any request, in place of the hotfix, is #105.
 - Nothing of the tokens is stored on the server, and no cookie holds them: the client keeps both, the simplest
   scheme. Its cost: a stolen refresh token works for its 30 days, a sign-out cannot revoke it, and it is not
   one-time — a one-time token needs the server to remember that it was used. A refresh cookie (`__session`, the only
