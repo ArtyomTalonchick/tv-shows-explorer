@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On the sign-up page, the password confirmation shows no error before the user reaches it.
 - A reload sends fewer requests: the session is refreshed only when a request needs it. A user whose session has
   run out comes back as a guest with no «Couldn’t load your favourites».
+- The results no longer dim while a genre, a page or a new query loads, so they do not flicker when the answer
+  comes; they still cannot be pressed until then.
+- On a genre change a card that leaves fades out instead of staying under the new one until the end.
 
 ## 0.3.2 — 2026-11-28
 

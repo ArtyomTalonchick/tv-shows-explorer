@@ -1,4 +1,3 @@
-import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
@@ -6,9 +5,9 @@ import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchRe
 import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 
 // A card on screen before and after the change moves to its new place. One that leaves fades out first; one that
-// comes fades in once the others have moved, so it does not land on a card still on its way.
-const fadeOut = keyframes({ to: { opacity: 0 } });
-const fadeIn = keyframes({ from: { opacity: 0 } });
+// comes fades in once the others have moved, so it does not land on a card still on its way. The fades are the
+// theme's keyframes, not Emotion's `keyframes`: a `<Global>` skips all its keyframes when the last one is on the page
+// already, and `from { opacity: 0 }` is, by `AuthCardTransition`, so a leaving card stayed until the end.
 
 const fade = {
     animationDuration: system.token.var("durations.fast"),
@@ -33,13 +32,13 @@ const genreChangeStyles = {
         },
         "&::view-transition-old(.show-card):only-child": {
             ...fade,
-            animationName: fadeOut,
+            animationName: "fade-out",
             animationFillMode: "forwards",
             opacity: 1,
         },
         "&::view-transition-new(.show-card):only-child": {
             ...fade,
-            animationName: fadeIn,
+            animationName: "fade-in",
             // As long as the others move.
             animationDelay: system.token.var("durations.fast"),
             animationFillMode: "backwards",

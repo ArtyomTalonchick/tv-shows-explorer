@@ -15,7 +15,7 @@ The shows TVmaze finds are shown as cards, three per page, so the user can look 
 5. When the user switches the page and the start of the cards is above the screen (the pagination is at the
    bottom of a long page on mobile), the page scrolls to the top, so the new cards are seen from the first one.
    The scroll is smooth, or instant with reduced motion.
-6. A page is asked from the server; the shown cards stay, dimmed, until its answer (see `search.md`). A page that
+6. A page is asked from the server; the shown cards stay, not pressable, until its answer (see `search.md`). A page that
    fails to load keeps the shown cards and marks their page again, and a toast says so. (#41)
 7. The answer of another page slides the grid in by the direction of the move: the next page (or any later one)
    comes in from the right, the previous one (or any earlier one) from the left. The shown cards and the rest of the
@@ -56,7 +56,7 @@ The loading, no-results and error states belong to the search: see `search.md`.
 
 - Paging is done on the server: the client sends the page, and the server answers three shows of it with the totals
   the pagination needs; a page past the last one gives the last. The page button is marked at once; the cards come
-  with the answer and, until then, the shown ones stay dimmed and not pressable (see `search.md`). (#9, #25)
+  with the answer and, until then, the shown ones stay, not pressable (see `search.md`). (#9, #25)
 - Every page gets a button; the «…» gap of the design library is not used, as 10 results make at most 4 pages. (#9)
 - A card links to the show's page on TVmaze, in a new tab, until the app has a show page of its own. (#9)
 - Switching the page scrolls to the top when the start of the cards is above the screen. (#9)

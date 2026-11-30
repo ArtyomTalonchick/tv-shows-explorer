@@ -24,7 +24,7 @@ The user finds TV shows by typing a query. TVmaze does the search
 4. A new query cancels the request that is still running. An answer that arrives for an older query is never
    shown.
 5. While the next query waits for the debounce and loads, the found shows on screen stay, with their genre and
-   page, dimmed (see 10), and the heading keeps naming the query of the shown results.
+   page, and cannot be pressed (see 10), and the heading keeps naming the query of the shown results.
    The new answer replaces them and opens page 1 with no genre selected.
 6. When the answer comes, the results area shows the count («10 shows», «1 show») and the found shows as cards
    by pages (see `results-list.md`), with the genre chips above them (see `genre-filter.md`).
@@ -37,8 +37,8 @@ The user finds TV shows by typing a query. TVmaze does the search
    page, cancels the request on its way, and plays the change of 2 backwards. Only the logo brings back the start screen; `Esc` and the browser's
    Back do not.
 10. While the shown results wait for an answer — to a new query, another genre or another page — nothing in them
-    can be pressed or focused, and after 150 ms they dim to half their opacity (at once with reduced motion), so a
-    quick answer does not flash. The field stays as it is: the user keeps typing.
+    can be pressed or focused; they keep their look, and the wait is told by the chip or page marked at once (see
+    `genre-filter.md`, `results-list.md`). The field stays as it is: the user keeps typing. (#84)
 
 ## States
 
@@ -46,7 +46,7 @@ The user finds TV shows by typing a query. TVmaze does the search
 |---|---|
 | Start | The start hero with the search field; no results area |
 | Idle | The results screen with an empty field: «Search for a show» and «Type a title — results appear as you type.»; no heading, no count |
-| Loading | The field keeps its × button. With no found shows on screen (the first request, or after an empty or failed one): five chip skeletons and three card skeletons in the list. With found shows on screen: they stay, dimmed, and cannot be pressed |
+| Loading | The field keeps its × button. With no found shows on screen (the first request, or after an empty or failed one): five chip skeletons and three card skeletons in the list. With found shows on screen: they stay as they are, and cannot be pressed |
 | Results | The count and the found shows |
 | No results | «0 shows» and «Nothing found for “<query>”» with «Clear search» |
 | Error | «Could not load shows» with Retry |
@@ -93,10 +93,17 @@ The user finds TV shows by typing a query. TVmaze does the search
   lasting `durations.slow` (400 ms), a token added for it. (#8)
 - Skeletons only when there are no found shows to keep on screen; otherwise the shown results stay until the
   answer to the next query arrives, and the heading names the query of the shown results, not the one in the
-  field. While they wait they are dimmed and cannot be pressed (`inert`, `aria-busy`): the dimming comes after
-  150 ms, so a quick answer does not flash. (#17, #25)
-- The field shows no spinner: it would turn for a change of the genre or the page too, far from the field, and the
-  dimmed results already show the wait. The × button stays while a request runs. (#25)
+  field. While they wait they cannot be pressed (`inert`, `aria-busy`). (#17, #25)
+- The waiting results are not dimmed: the answer of a genre or a page comes in a view transition, and the browser
+  takes its pictures of the cards without the dim of the area around them, so the dim flickered against the
+  transition — the cards bright while they moved, dim again after it, then bright. The chip or page marked at once
+  tells the wait. (#84)
+- The local server holds back every answer by a random 100–250 ms: the middleware
+  `server/src/_logic/_tasks/delayAnswers`, mounted around the app by the local start only, as the deployed server
+  answers in 150–200 ms and the local one in a few: without it the waits and the transitions never meet locally. Tests
+  and the deployed function have no delay. (#84)
+- The field shows no spinner: it would turn for a change of the genre or the page too, far from the field. The ×
+  button stays while a request runs. (#25)
 - An emptied field stops the search at once, so the request in flight is cancelled and the same query typed back
   within 400 ms is sent again instead of waiting for the old answer forever. (#20)
 - The results screen opens on the focus of the hero field, not on the first letter, and an empty field keeps it:

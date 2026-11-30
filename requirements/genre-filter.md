@@ -17,7 +17,7 @@ the mood for.
 4. One genre is selected at a time: a click on another genre switches to it.
 5. «All» resets the filter, and so does a click on the selected chip; «All» is filled while no genre is selected.
    The pressed chip is filled at once; the shows of the genre, the count and the pages come with the server’s answer,
-   and until then the shown results stay, dimmed and not pressable (see `search.md`). If they fail to load, the
+   and until then the shown results stay, not pressable (see `search.md`). If they fail to load, the
    shown results stay and their chip and page are marked again, and a toast says «Couldn’t change the genre»; the
    error state is not shown. (#41)
 6. When the shows of the genre come, the cards move to their new places: a card that stays slides there, a card
@@ -31,7 +31,7 @@ the mood for.
 | State | What the user sees |
 |---|---|
 | Loading | Five chip skeletons above the card skeletons |
-| A genre asked, no answer yet | The asked chip filled; the shown results dimmed and not pressable |
+| A genre asked, no answer yet | The asked chip filled; the shown results not pressable |
 | A genre failed to load | The shown results and their chip again; «Couldn’t change the genre» in a toast (#41) |
 | Results, no genre selected | The chips with «All» filled; all the shows |
 | A genre selected | That chip filled; its shows; «N of M shows · Genre» in the heading |
@@ -71,6 +71,9 @@ the mood for.
   built per show. A card fades in after the moving ones (150 ms, then 150 ms), so it does not land on a card still on
   its way; the cards move in 150 ms. A task does not start the transition: `loadShows` takes a `present` callback of
   the UI side and runs its store change through it. (#77)
+- The fades of the cards are the theme's `fade-in` and `fade-out` keyframes, not Emotion's `keyframes`: a `<Global>`
+  of Emotion skips all its keyframes when the last of them is on the page already, and the same `from { opacity: 0 }`
+  is, so a leaving card stayed on screen until the transition ended and then went at once. (#84)
 - The page takes no clicks while a view transition runs, so a transition is as short as its animation: only what
   changes is animated, and the rest of the page, the header with its logo and field included, stays in place with
   none. The header is named and raised by the scenario itself, so the cards pass under it on a phone. (#79)
