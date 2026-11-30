@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The results no longer dim while a genre, a page or a new query loads, so they do not flicker when the answer
   comes; they still cannot be pressed until then.
 - On a genre change a card that leaves fades out instead of staying under the new one until the end.
+- The start screen fades out upwards on the way to the results also after a visit to the sign-in page.
 
 ## 0.3.2 — 2026-11-28
 

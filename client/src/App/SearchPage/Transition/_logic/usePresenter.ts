@@ -1,4 +1,3 @@
-import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
@@ -6,8 +5,10 @@ import { SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 
 // The page itself in the swap of the start hero and the results screen: the old page fades out upwards, and the
 // new one fades in from slightly below. The named search field and logo move on their own (lib/theme).
-const pageOut = keyframes({ to: { opacity: 0, transform: "translateY(-1.5rem)" } });
-const pageIn = keyframes({ from: { opacity: 0, transform: "translateY(1.5rem)" } });
+// The keyframes are named here, not built by Emotion's `keyframes`: a `<Global>` skips all its keyframes when the
+// last one is on the page already, and the same `pageIn` is, by `RouteChangeTransition` after a sign-in page.
+const PAGE_OUT = "screen-swap-page-out";
+const PAGE_IN = "screen-swap-page-in";
 
 const pageAnimation = {
     animationDuration: system.token.var("durations.slow"),
@@ -15,15 +16,21 @@ const pageAnimation = {
 } satisfies CSSObject;
 
 const screenSwapStyles = {
+    [`@keyframes ${PAGE_OUT}`]: {
+        to: { opacity: 0, transform: "translateY(-1.5rem)" },
+    },
+    [`@keyframes ${PAGE_IN}`]: {
+        from: { opacity: 0, transform: "translateY(1.5rem)" },
+    },
     [viewTransitionTypeSelector(SCREEN_SWAP_TRANSITION)]: {
         "&::view-transition-old(root)": {
             ...pageAnimation,
             opacity: 1,
-            animationName: pageOut,
+            animationName: PAGE_OUT,
         },
         "&::view-transition-new(root)": {
             ...pageAnimation,
-            animationName: pageIn,
+            animationName: PAGE_IN,
         },
         // The theme's own reduced-motion rule loses to these: they are more specific, and outside its layer.
         "@media (prefers-reduced-motion: reduce)": {

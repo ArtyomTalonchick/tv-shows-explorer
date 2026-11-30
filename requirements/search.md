@@ -91,6 +91,9 @@ The user finds TV shows by typing a query. TVmaze does the search
   sleeps; that is accepted. (#26)
 - The hero and the header swap with a view transition (the browser's View Transitions API, no animation library)
   lasting `durations.slow` (400 ms), a token added for it. (#8)
+- The keyframes of the swap are named in its own styles (`SearchPage/Transition`), not built by Emotion's
+  `keyframes`: a `<Global>` of Emotion skips all its keyframes when the last of them is on the page already, and
+  after a sign-in page the same fade-in is, so the hero did not fade out. (#84)
 - Skeletons only when there are no found shows to keep on screen; otherwise the shown results stay until the
   answer to the next query arrives, and the heading names the query of the shown results, not the one in the
   field. While they wait they cannot be pressed (`inert`, `aria-busy`). (#17, #25)
