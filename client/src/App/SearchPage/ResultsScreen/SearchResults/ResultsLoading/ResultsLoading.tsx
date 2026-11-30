@@ -1,12 +1,9 @@
 import { Box, Skeleton } from "@chakra-ui/react";
 import type { FC } from "react";
-import { SkeletonCard } from "./SkeletonCard/SkeletonCard";
+import { CardSkeletons } from "../_components/CardSkeletons/CardSkeletons";
 
 // Placeholders for a row of genre chips.
 const CHIP_SKELETONS = [1, 2, 3, 4, 5];
-
-// One placeholder per card of a page.
-const CARD_SKELETONS = [1, 2, 3];
 
 // Loading: chip and card skeletons while the request runs.
 export const ResultsLoading: FC = () => {
@@ -25,16 +22,7 @@ export const ResultsLoading: FC = () => {
                     <Skeleton key={n} shape="chip" />
                 ))}
             </Box>
-            <Box
-                aria-busy="true"
-                display="grid"
-                gridTemplateColumns={{ base: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" }}
-                gap="8"
-            >
-                {CARD_SKELETONS.map((n) => (
-                    <SkeletonCard key={n} />
-                ))}
-            </Box>
+            <CardSkeletons />
         </Box>
     );
 };
