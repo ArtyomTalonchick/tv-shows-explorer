@@ -31,8 +31,13 @@ const isLoading = (state: SearchState): boolean => state.isLoading;
 export const getIsLoading = (): boolean => isLoading(searchStore.getState());
 export const useIsLoading = (): boolean => useStore(searchStore, isLoading);
 
-// The answer on screen. Found shows stay here while the next query waits and loads; an empty or failed answer goes as
-// soon as the field changes or the next request starts.
+// The answer of another genre or page is late: the shown cards turn into card skeletons until it comes.
+const isLate = (state: SearchState): boolean => state.isLate;
+export const getIsLate = (): boolean => isLate(searchStore.getState());
+export const useIsLate = (): boolean => useStore(searchStore, isLate);
+
+// The answer on screen. Found shows stay here while the next query waits and loads, until its answer is late; an
+// empty or failed answer goes as soon as the field changes or the next request starts.
 const answer = (state: SearchState): SearchAnswer | null => state.answer;
 export const getAnswer = (): SearchAnswer | null => answer(searchStore.getState());
 export const useAnswer = (): SearchAnswer | null => useStore(searchStore, answer);

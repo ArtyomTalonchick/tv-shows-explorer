@@ -25,7 +25,8 @@ The user finds TV shows by typing a query. TVmaze does the search
    shown.
 5. While the next query waits for the debounce and loads, the found shows on screen stay, with their genre and
    page, and cannot be pressed (see 10), and the heading keeps naming the query of the shown results.
-   The new answer replaces them and opens page 1 with no genre selected.
+   The new answer replaces them and opens page 1 with no genre selected. An answer that is late (see 11) replaces
+   them with the loading state first.
 6. When the answer comes, the results area shows the count («10 shows», «1 show») and the found shows as cards
    by pages (see `results-list.md`), with the genre chips above them (see `genre-filter.md`).
 7. The × button in the field and the «Clear search» button empty the field and give it the focus back; the results
@@ -39,6 +40,10 @@ The user finds TV shows by typing a query. TVmaze does the search
 10. While the shown results wait for an answer — to a new query, another genre or another page — nothing in them
     can be pressed or focused; they keep their look, and the wait is told by the chip or page marked at once (see
     `genre-filter.md`, `results-list.md`). The field stays as it is: the user keeps typing. (#84)
+11. An answer that has not come 200 ms after its request started is late, and the wait is shown by skeletons: for
+    a new query the shown results give way to the loading state (chip and card skeletons, no count); for another
+    genre or page only the cards turn into card skeletons, and the heading, the chips and the pages stay. An answer
+    that comes in time replaces the results with no skeletons between. (#107)
 
 ## States
 
@@ -46,7 +51,7 @@ The user finds TV shows by typing a query. TVmaze does the search
 |---|---|
 | Start | The start hero with the search field; no results area |
 | Idle | The results screen with an empty field: «Search for a show» and «Type a title — results appear as you type.»; no heading, no count |
-| Loading | The field keeps its × button. With no found shows on screen (the first request, or after an empty or failed one): five chip skeletons and three card skeletons in the list. With found shows on screen: they stay as they are, and cannot be pressed |
+| Loading | The field keeps its × button. With no found shows on screen (the first request, or after an empty or failed one): five chip skeletons and three card skeletons in the list. With found shows on screen: they stay as they are and cannot be pressed, and give way to the skeletons once the answer is late (see 11) |
 | Results | The count and the found shows |
 | No results | «0 shows» and «Nothing found for “<query>”» with «Clear search» |
 | Error | «Could not load shows» with Retry |
@@ -94,9 +99,16 @@ The user finds TV shows by typing a query. TVmaze does the search
 - The keyframes of the swap are named in its own styles (`SearchPage/Transition`), not built by Emotion's
   `keyframes`: a `<Global>` of Emotion skips all its keyframes when the last of them is on the page already, and
   after a sign-in page the same fade-in is, so the hero did not fade out. (#84)
-- Skeletons only when there are no found shows to keep on screen; otherwise the shown results stay until the
-  answer to the next query arrives, and the heading names the query of the shown results, not the one in the
-  field. While they wait they cannot be pressed (`inert`, `aria-busy`). (#17, #25)
+- The shown results stay while the answer to the next query, genre or page is on its way, until it is late; the
+  heading names the query of the shown results, not the one in the field, and while they wait they cannot be
+  pressed (`inert`, `aria-busy`). A late answer shows skeletons: nothing else told the wait for a new query, and a
+  dim flickered against the view transition (see below). The delay keeps a fast answer — 100–250 ms locally,
+  150–200 ms deployed — with no skeletons, so the genre move and the page slide still run from card to card. It is
+  `LATE_ANSWER_DELAY` in `tasks/search/loadShows`, tuned by hand with the network throttled; `loadShows` stops it
+  as soon as the answer is here, before the answer waits for its transition. The store write `markLateInStore`
+  knows what late means: the answer of another query goes, so the loading state shows; the answer of the query
+  stays, marked `isLate`, under card skeletons, so a genre or a page that fails brings it back. This replaces
+  «skeletons only when there are no found shows to keep on screen». (#17, #25, #107)
 - The waiting results are not dimmed: the answer of a genre or a page comes in a view transition, and the browser
   takes its pictures of the cards without the dim of the area around them, so the dim flickered against the
   transition — the cards bright while they moved, dim again after it, then bright. The chip or page marked at once

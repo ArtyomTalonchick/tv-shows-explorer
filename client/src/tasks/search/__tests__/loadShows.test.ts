@@ -201,5 +201,20 @@ describe("loadShows", () => {
 
             expect(getAnswer()).toEqual({ query: "dark", data: pageOf(4), failed: false });
         });
+
+        it("keeps the found shows of the query under skeletons, and brings them back if the genre fails", async () => {
+            const shown = { query: "dark", data: { ...pageOf(4), genre: "Comedy", page: 1 }, failed: false };
+            searchStore.setState({ answer: shown });
+            const pending = deferred();
+            vi.mocked(searchShows).mockReturnValue(pending.promise);
+
+            const load = loadShows({ keepShown: true });
+            await vi.advanceTimersByTimeAsync(200);
+            expect(searchStore.getState()).toMatchObject({ answer: shown, isLate: true });
+            pending.reject(new Error("502"));
+
+            await expect(load).rejects.toThrow("502");
+            expect(searchStore.getState()).toMatchObject({ answer: shown, isLate: false, genre: "Comedy", page: 1 });
+        });
     });
 });

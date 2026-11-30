@@ -31,23 +31,21 @@ export const askPageInStore = (page: number): void => {
 
 // A request is on its way, with the answer kept on screen while it loads (`null` for none).
 export const startRequestInStore = (request: AbortController, answer: SearchAnswer | null): void => {
-    searchStore.setState({ request, isLoading: true, answer });
+    searchStore.setState({ request, isLoading: true, isLate: false, answer });
 };
 
-// The answer is late: found shows of another query go, so the results show the loading state.
+// The answer is late. Found shows of another query go, so the results show the loading state; those of the query,
+// waiting for another genre or page, stay under card skeletons, to come back if it fails.
 export const markLateInStore = (): void => {
-    const { answer, query } = searchStore.getState();
-    if (answer?.query !== query) {
-        searchStore.setState({ answer: null });
-    }
+    searchStore.setState((state) => (state.answer?.query === state.query ? { isLate: true } : { answer: null }));
 };
 
 // The request has answered: its answer is on screen.
 export const finishRequestInStore = (answer: SearchAnswer): void => {
-    searchStore.setState({ request: null, isLoading: false, answer });
+    searchStore.setState({ request: null, isLoading: false, isLate: false, answer });
 };
 
 // The request has failed, and the shown page stays on screen: its genre and its page are asked again.
 export const keepShownInStore = (shown: ShowsPage): void => {
-    searchStore.setState({ request: null, isLoading: false, genre: shown.genre, page: shown.page });
+    searchStore.setState({ request: null, isLoading: false, isLate: false, genre: shown.genre, page: shown.page });
 };

@@ -17,7 +17,8 @@ the mood for.
 4. One genre is selected at a time: a click on another genre switches to it.
 5. «All» resets the filter, and so does a click on the selected chip; «All» is filled while no genre is selected.
    The pressed chip is filled at once; the shows of the genre, the count and the pages come with the server’s answer,
-   and until then the shown results stay, not pressable (see `search.md`). If they fail to load, the
+   and until then the shown results stay, not pressable, and their cards turn into card skeletons once the answer
+   is late (see `search.md`). If they fail to load, the
    shown results stay and their chip and page are marked again, and a toast says «Couldn’t change the genre»; the
    error state is not shown. (#41)
 6. When the shows of the genre come, the cards move to their new places: a card that stays slides there, a card
@@ -32,6 +33,7 @@ the mood for.
 |---|---|
 | Loading | Five chip skeletons above the card skeletons |
 | A genre asked, no answer yet | The asked chip filled; the shown results not pressable |
+| A genre asked, the answer late | The heading and the chips stay, the asked chip filled; card skeletons in place of the cards (#107) |
 | A genre failed to load | The shown results and their chip again; «Couldn’t change the genre» in a toast (#41) |
 | Results, no genre selected | The chips with «All» filled; all the shows |
 | A genre selected | That chip filled; its shows; «N of M shows · Genre» in the heading |

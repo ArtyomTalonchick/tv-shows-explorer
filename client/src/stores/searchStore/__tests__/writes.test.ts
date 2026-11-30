@@ -1,6 +1,12 @@
 import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { searchStore } from "../searchStore";
-import { forgetSearchInStore, keepShownInStore, markLateInStore } from "../writes";
+import {
+    finishRequestInStore,
+    forgetSearchInStore,
+    keepShownInStore,
+    markLateInStore,
+    startRequestInStore,
+} from "../writes";
 
 const PAGE: ShowsPage = { shows: [], genres: [], genre: "Drama", found: 12, total: 4, page: 2, perPage: 2 };
 
@@ -33,5 +39,26 @@ describe("searchStore writes", () => {
         markLateInStore();
 
         expect(searchStore.getState().answer).toBeNull();
+    });
+
+    it("keeps found shows of the query when another genre or page is late, marking them late", () => {
+        const shown = { query: "dark", data: PAGE, failed: false };
+        searchStore.setState({ query: "dark", answer: shown, isLate: false });
+
+        markLateInStore();
+
+        expect(searchStore.getState()).toMatchObject({ answer: shown, isLate: true });
+    });
+
+    it.each([
+        ["a new request starts", () => startRequestInStore(new AbortController(), null)],
+        ["the request answers", () => finishRequestInStore({ query: "dark", data: PAGE, failed: false })],
+        ["the shown page is kept after a failure", () => keepShownInStore(PAGE)],
+    ])("ends the late wait when %s", (_, write) => {
+        searchStore.setState({ isLate: true });
+
+        write();
+
+        expect(searchStore.getState().isLate).toBe(false);
     });
 });

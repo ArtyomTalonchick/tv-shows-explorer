@@ -8,6 +8,7 @@ export type SearchState = {
     page: number;
     request: AbortController | null;
     isLoading: boolean;
+    isLate: boolean;
     answer: SearchAnswer | null;
 };
 
@@ -18,6 +19,7 @@ export const NO_SEARCH = {
     page: 1,
     request: null,
     isLoading: false,
+    isLate: false,
     answer: null,
 } satisfies Omit<SearchState, "value">;
 
