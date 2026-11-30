@@ -1,5 +1,7 @@
 import { serve } from "@hono/node-server";
+import { Hono } from "hono";
 import { checkGoogleCredentials } from "./_logic/_tasks/checkGoogleCredentials";
+import { delayAnswers } from "./_logic/_tasks/delayAnswers";
 import { createApp } from "./createApp";
 
 const PORT = Number(process.env.PORT ?? 4310);
@@ -11,6 +13,9 @@ if (problem !== null) {
     process.exit(1);
 }
 
-serve({ fetch: createApp().fetch, port: PORT }, (info) => {
+// Locally the answers wait as long as the deployed server takes; tests and the function on Firebase answer at once.
+const app = new Hono().use(delayAnswers).route("/", createApp());
+
+serve({ fetch: app.fetch, port: PORT }, (info) => {
     console.log(`Server listening on http://localhost:${info.port}`);
 });
