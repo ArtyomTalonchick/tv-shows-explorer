@@ -161,4 +161,45 @@ describe("loadShows", () => {
         second.resolve({ ...pageOf(4), page: 3 });
         await secondLoad;
     });
+
+    describe("a late answer", () => {
+        const kept = { query: "dar", data: pageOf(2), failed: false };
+
+        beforeEach(() => {
+            vi.useFakeTimers();
+            searchStore.setState({ answer: kept });
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it("turns the found shows of another query into the loading state", async () => {
+            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+
+            void loadShows();
+            await vi.advanceTimersByTimeAsync(199);
+            expect(getAnswer()).toBe(kept);
+            await vi.advanceTimersByTimeAsync(1);
+
+            expect(getAnswer()).toBeNull();
+        });
+
+        it("is not marked once the answer is here, even while present still waits to show it", async () => {
+            vi.mocked(searchShows).mockResolvedValue(pageOf(4));
+            const shown = deferred();
+            const present = async (show: () => void): Promise<void> => {
+                await shown.promise;
+                show();
+            };
+
+            const load = loadShows({ present });
+            await vi.advanceTimersByTimeAsync(300);
+            expect(getAnswer()).toBe(kept);
+            shown.resolve(pageOf(4));
+            await load;
+
+            expect(getAnswer()).toEqual({ query: "dark", data: pageOf(4), failed: false });
+        });
+    });
 });

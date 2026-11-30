@@ -1,6 +1,6 @@
 import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { searchStore } from "../searchStore";
-import { forgetSearchInStore, keepShownInStore } from "../writes";
+import { forgetSearchInStore, keepShownInStore, markLateInStore } from "../writes";
 
 const PAGE: ShowsPage = { shows: [], genres: [], genre: "Drama", found: 12, total: 4, page: 2, perPage: 2 };
 
@@ -25,5 +25,13 @@ describe("searchStore writes", () => {
         keepShownInStore(PAGE);
 
         expect(searchStore.getState()).toMatchObject({ genre: "Drama", page: 2, request: null, isLoading: false });
+    });
+
+    it("drops found shows of another query when the answer is late, so the results show the loading state", () => {
+        searchStore.setState({ query: "dark matter", answer: { query: "dark", data: PAGE, failed: false } });
+
+        markLateInStore();
+
+        expect(searchStore.getState().answer).toBeNull();
     });
 });

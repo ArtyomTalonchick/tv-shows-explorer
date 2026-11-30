@@ -34,6 +34,14 @@ export const startRequestInStore = (request: AbortController, answer: SearchAnsw
     searchStore.setState({ request, isLoading: true, answer });
 };
 
+// The answer is late: found shows of another query go, so the results show the loading state.
+export const markLateInStore = (): void => {
+    const { answer, query } = searchStore.getState();
+    if (answer?.query !== query) {
+        searchStore.setState({ answer: null });
+    }
+};
+
 // The request has answered: its answer is on screen.
 export const finishRequestInStore = (answer: SearchAnswer): void => {
     searchStore.setState({ request: null, isLoading: false, answer });
