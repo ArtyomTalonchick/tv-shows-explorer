@@ -7,7 +7,7 @@ type UsePresenterResult = {
     // Hidden when no found show has a genre.
     hasGenres: boolean;
     hasList: boolean;
-    // The shown results wait for the next answer: dimmed, and nothing in them can be pressed.
+    // The shown results wait for the next answer: nothing in them can be pressed.
     isBusy: boolean;
     isIdle: boolean;
     isLoading: boolean;

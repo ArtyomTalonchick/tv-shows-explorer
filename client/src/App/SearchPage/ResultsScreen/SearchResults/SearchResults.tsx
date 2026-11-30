@@ -10,8 +10,8 @@ import { ResultsLoading } from "./ResultsLoading/ResultsLoading";
 import { usePresenter } from "./_logic/usePresenter";
 
 // The results area: the heading and the genre chips, then the component of the current state. An empty field
-// shows only the idle message. While the shown results wait for the next answer they cannot be pressed, and they
-// dim unless the answer comes within a moment.
+// shows only the idle message. While the shown results wait for the next answer they cannot be pressed; they are not
+// dimmed, as the answer comes in a view transition, whose pictures of the cards are taken without a dim around them.
 export const SearchResults: FC = () => {
     const { hasHead, hasGenres, hasList, isBusy, isIdle, isLoading, isEmpty, isError } = usePresenter();
 
@@ -27,13 +27,7 @@ export const SearchResults: FC = () => {
             display="flex"
             flexDirection="column"
         >
-            <Box
-                aria-busy={isBusy}
-                inert={isBusy}
-                transition="opacity {durations.normal} {easings.standard}"
-                _loading={{ opacity: "0.5", transitionDelay: "{durations.fast}" }}
-                _motionReduce={{ transitionDuration: "0s" }}
-            >
+            <Box aria-busy={isBusy} inert={isBusy}>
                 {hasHead && <ResultsHead />}
                 {hasGenres && <GenreFilter />}
                 {hasList && <ResultsList />}
