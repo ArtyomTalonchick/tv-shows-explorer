@@ -27,3 +27,6 @@ collected: `code-style.md`.
   short as can be: the new content starts to come while the frame still moves, as soon as it no longer sticks out of
   the frame, not after the frame stops. `AuthCardTransition`: the card changes its height in `normal`, its content
   fades in from `fast / 3`. A step with nothing to show is cut, not waited out. (#78)
+- A transition is never cut by the next one: a change that comes while a transition runs (an answer while the
+  skeletons are still coming) waits until it has finished, then plays its own, rather than the browser skipping the
+  running one to its end. The wait is accepted: the answer shows a little later. (#107)
