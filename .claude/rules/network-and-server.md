@@ -43,3 +43,7 @@ server's routes. How the preferences are collected: `code-style.md`.
   written only in the table of its level (`favorites.ts`). (#27)
 - A Hono route table puts each call on its own line, under `// prettier-ignore`, so adding a route changes one
   line. (#27)
+- What the server does around every request is a plain Hono middleware, not a wrapper of `fetch`, and it holds its
+  own setting as constants rather than taking it from the caller: `delayAnswers` waits a random 100–250 ms. What only
+  the local run needs is mounted by the local start around the app (`new Hono().use(delayAnswers).route("/",
+  createApp())` in `index.ts`), not a flag or an option of `createApp`. (#84)
