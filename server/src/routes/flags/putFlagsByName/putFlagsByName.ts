@@ -3,7 +3,7 @@ import { featureFlags } from "@tv-shows-explorer/shared";
 import { withValid } from "~/lib/validation/withValid";
 import { setFeatureFlag } from "~/tasks/flags/setFeatureFlag";
 import { flagParamsSchema } from "../flagParamsSchema";
-import { flagBodySchema } from "./_logic/flagBodySchema";
+import { flagBodySchema } from "./flagBodySchema";
 
 // `PUT /api/flags/:name` with `{ value }`: sets the value of one flag and answers 204 with no body. The value is
 // checked by the schema of that flag, with no default, so a missing value is refused rather than read as a reset:
