@@ -33,6 +33,10 @@ release. A flag is a named setting with a default that both the client and the s
    - `GET /api/flags/token` answers whether a token is valid, so a page opened by a link can tell before it writes.
 
    A write and the token check answer `204` with no body; the next `GET /api/flags` reads the change.
+7. Whoever holds the flags token also changes a flag by opening a link, `GET /api/flags/:name/set?value=…&token=…`:
+   with a `value` it sets the flag, with none it puts the flag back to its default. The token travels in the query,
+   since an address bar sends no headers. The answer is the values of every flag after the change, for the one who
+   opened the link to see. (#93)
 
 ## States
 
@@ -55,6 +59,11 @@ release. A flag is a named setting with a default that both the client and the s
 - A write or a token check with a missing or wrong token is `403`, and nothing is written.
 - With no `FLAGS_TOKEN` on the server, every write and every token check is `403`: the writes are closed.
 - Resetting a flag that was never set changes nothing and is not an error.
+- In a link, the value is read first as a text by the schema of the flag, then as JSON: `?value=backdrop` stays a
+  text, `?value=false` becomes `false`. A text flag takes the text as it is, so `announcement` with `?value=false`
+  shows «false»; a link with no `value` removes the banner.
+- A link with a missing or wrong `token` is `403`, and the link does not read the token from `X-Flags-Token`; the
+  other writes do not read it from the query.
 
 ## Decisions
 
@@ -88,3 +97,11 @@ release. A flag is a named setting with a default that both the client and the s
   elsewhere. (#92)
 - A write answers `204`, not the flags: the admin page reads them by its poll, and an answer per write would be a
   second read of the store. (#92)
+- A flag can also be changed by a link, a `GET` that writes, though a `GET` should change nothing: the owner changes
+  a flag from the address bar, with no tool and no page. It is an alias of `PUT` and `DELETE`, with no logic of its
+  own beyond reading the value from a text. The token in the URL stays in the browser history and in the logs of the
+  requests: the price of a link, for the token of a test stand. (#93)
+- The link answers `Cache-Control: no-store`, the one route with a cache header of its own: not as caching, but so
+  that no cache answers in place of the write and every opening of the link reaches the server. (#93)
+- A route takes the token from one place, which its line of the route table names (`requireFlagsToken("query")`):
+  the link only from the query, the other writes only from `X-Flags-Token`. (#93)
