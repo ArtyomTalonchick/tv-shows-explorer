@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { featureFlags } from "@tv-shows-explorer/shared";
 import { withValid } from "~/lib/validation/withValid";
+import { setFeatureFlag } from "~/tasks/flags/setFeatureFlag";
 import { flagParamsSchema } from "../flagParamsSchema";
-import { setFeatureFlag } from "./_logic/_tasks/setFeatureFlag";
 import { flagBodySchema } from "./_logic/flagBodySchema";
 
 // `PUT /api/flags/:name` with `{ value }`: sets the value of one flag and answers 204 with no body. The value is

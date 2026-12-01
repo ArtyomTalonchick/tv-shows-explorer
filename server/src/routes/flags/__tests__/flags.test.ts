@@ -1,7 +1,7 @@
-import { featureFlagsStore } from "~/routes/_stores/featureFlagsStore/featureFlagsStore";
+import { featureFlagsStore } from "~/stores/featureFlagsStore/featureFlagsStore";
 import { flags } from "../flags";
 
-vi.mock("~/routes/_stores/featureFlagsStore/featureFlagsStore", () => {
+vi.mock("~/stores/featureFlagsStore/featureFlagsStore", () => {
     return { featureFlagsStore: { read: vi.fn(), set: vi.fn(), reset: vi.fn() } };
 });
 
