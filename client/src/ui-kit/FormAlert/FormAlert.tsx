@@ -1,6 +1,6 @@
 import { Box, Text } from "@chakra-ui/react";
 import type { FC, ReactNode } from "react";
-import { Icon } from "~/lib/ui-kit/Icon/Icon";
+import { Icon } from "~/ui-kit/Icon/Icon";
 
 type FormAlertProps = {
     children: ReactNode;

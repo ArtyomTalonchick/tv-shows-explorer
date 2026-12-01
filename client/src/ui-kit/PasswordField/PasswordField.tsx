@@ -1,7 +1,7 @@
 import { chakra } from "@chakra-ui/react";
 import type { FC } from "react";
-import { Field } from "~/lib/ui-kit/Field/Field";
-import { Icon } from "~/lib/ui-kit/Icon/Icon";
+import { Field } from "~/ui-kit/Field/Field";
+import { Icon } from "~/ui-kit/Icon/Icon";
 import { usePresenter, type PasswordFieldProps } from "./_logic/usePresenter";
 
 export type { PasswordFieldProps } from "./_logic/usePresenter";

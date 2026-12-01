@@ -2,10 +2,13 @@
     "apps": {
         "client": {
             "root": "client/src/App",
+            "utils": "client/src/utils",
+            "uiKit": "client/src/ui-kit",
             "lib": "client/src/lib",
-            "tasks": "client/src/tasks",
-            "stores": "client/src/stores",
             "types": "client/src/types",
+            "logic": "client/src/logic",
+            "stores": "client/src/stores",
+            "tasks": "client/src/tasks",
             "stack": ["react", "zustand"],
             "storeAccess": "closed"
         },
@@ -20,8 +23,6 @@
     },
     "shared": "shared/src",
     "folders": {
-        "lib": "lib",
-        "uiKit": "lib/ui-kit",
         "components": "_components",
         "stores": "_stores",
         "tasks": "_tasks",

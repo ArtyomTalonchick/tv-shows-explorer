@@ -1,9 +1,9 @@
 import { Button, chakra } from "@chakra-ui/react";
 import type { FC } from "react";
 import { AuthPage } from "~/App/_components/AuthPage/AuthPage";
-import { Field } from "~/lib/ui-kit/Field/Field";
-import { FormAlert } from "~/lib/ui-kit/FormAlert/FormAlert";
-import { PasswordField } from "~/lib/ui-kit/PasswordField/PasswordField";
+import { Field } from "~/ui-kit/Field/Field";
+import { FormAlert } from "~/ui-kit/FormAlert/FormAlert";
+import { PasswordField } from "~/ui-kit/PasswordField/PasswordField";
 import { usePresenter } from "./_logic/usePresenter";
 
 // The sign-in page at /sign-in: .auth-card__form of design/v0.3 with the alert of the last request, the fields and

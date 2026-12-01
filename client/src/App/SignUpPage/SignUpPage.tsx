@@ -1,9 +1,9 @@
 import { Button, chakra } from "@chakra-ui/react";
 import type { FC } from "react";
 import { AuthPage } from "~/App/_components/AuthPage/AuthPage";
-import { Field } from "~/lib/ui-kit/Field/Field";
-import { FormAlert } from "~/lib/ui-kit/FormAlert/FormAlert";
-import { PasswordField } from "~/lib/ui-kit/PasswordField/PasswordField";
+import { Field } from "~/ui-kit/Field/Field";
+import { FormAlert } from "~/ui-kit/FormAlert/FormAlert";
+import { PasswordField } from "~/ui-kit/PasswordField/PasswordField";
 import { EmailError } from "./EmailError/EmailError";
 import { usePresenter } from "./_logic/usePresenter";
 

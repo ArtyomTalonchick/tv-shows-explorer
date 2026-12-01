@@ -1,7 +1,7 @@
 import { Box, Button, Link, Text } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
-import { StateMessage } from "~/lib/ui-kit/StateMessage/StateMessage";
+import { StateMessage } from "~/ui-kit/StateMessage/StateMessage";
 import { usePresenter } from "./_logic/usePresenter";
 
 // A guest has no list: what favourites need, «Sign in» and the way to sign up. Both lead off the page and close the

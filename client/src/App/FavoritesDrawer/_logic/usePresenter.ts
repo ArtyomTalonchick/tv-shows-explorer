@@ -1,4 +1,4 @@
-import type { DrawerProps } from "~/lib/ui-kit/Drawer/Drawer";
+import type { DrawerProps } from "~/ui-kit/Drawer/Drawer";
 import { closeDrawerInStore, useIsDrawerOpen } from "~/App/_stores/favoritesDrawerStore";
 import { useFavoritesCount, useRemovedCount } from "~/stores/favoritesStore";
 import { useIsSignedIn } from "~/stores/sessionStore";

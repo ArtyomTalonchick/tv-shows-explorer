@@ -1,6 +1,6 @@
 import { chakra } from "@chakra-ui/react";
 import type { FC } from "react";
-import { Icon } from "~/lib/ui-kit/Icon/Icon";
+import { Icon } from "~/ui-kit/Icon/Icon";
 import { usePresenter } from "./_logic/usePresenter";
 import { FavoritesCount } from "./FavoritesCount/FavoritesCount";
 

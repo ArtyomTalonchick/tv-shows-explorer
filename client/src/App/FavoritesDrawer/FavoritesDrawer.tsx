@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { Drawer } from "~/lib/ui-kit/Drawer/Drawer";
+import { Drawer } from "~/ui-kit/Drawer/Drawer";
 import { FavoritesEmpty } from "./FavoritesEmpty/FavoritesEmpty";
 import { FavoritesGuest } from "./FavoritesGuest/FavoritesGuest";
 import { FavoritesList } from "./FavoritesList/FavoritesList";

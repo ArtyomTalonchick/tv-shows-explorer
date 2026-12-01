@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { FieldProps } from "~/lib/ui-kit/Field/Field";
+import type { FieldProps } from "~/ui-kit/Field/Field";
 
 // The props of a field, but its type and its end: a password field chooses them itself.
 export type PasswordFieldProps = Omit<FieldProps, "type" | "endElement">;

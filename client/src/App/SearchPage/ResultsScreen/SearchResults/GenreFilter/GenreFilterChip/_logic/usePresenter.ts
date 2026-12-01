@@ -1,4 +1,4 @@
-import type { ChipProps } from "~/lib/ui-kit/Chip/Chip";
+import type { ChipProps } from "~/ui-kit/Chip/Chip";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { showToast } from "~/lib/toast/showToast";
 import { useAnswer, useAskedGenre, useIsAnswerCurrent } from "~/stores/searchStore";

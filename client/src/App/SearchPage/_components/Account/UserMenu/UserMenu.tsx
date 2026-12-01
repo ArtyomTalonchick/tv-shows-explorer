@@ -1,6 +1,6 @@
 import { chakra, Menu, Portal, Text } from "@chakra-ui/react";
 import type { FC } from "react";
-import { Icon } from "~/lib/ui-kit/Icon/Icon";
+import { Icon } from "~/ui-kit/Icon/Icon";
 import { usePresenter } from "./_logic/usePresenter";
 
 // .user-menu of design/library: the signed-in user in the header, an avatar with the first letter on every screen. A

@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { Navigate, Route, Routes } from "react-router";
-import { Toaster } from "~/lib/ui-kit/Toaster/Toaster";
+import { Toaster } from "~/ui-kit/Toaster/Toaster";
 import { FavoritesDrawer } from "./FavoritesDrawer/FavoritesDrawer";
 import { RouterTransition } from "./RouterTransition/RouterTransition";
 import { SearchPage } from "./SearchPage/SearchPage";
