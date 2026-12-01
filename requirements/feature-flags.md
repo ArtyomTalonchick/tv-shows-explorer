@@ -26,6 +26,13 @@ release. A flag is a named setting with a default that both the client and the s
    The server reads the document on every request, so every instance answers the latest values. (#90)
 5. Anyone reads the values of every flag with `GET /api/flags`. The clients poll it while their tab is visible, so a
    change reaches them without a reload. (#91)
+6. Whoever holds the flags token changes a flag through the API, with the token in the `X-Flags-Token` header
+   (#92):
+   - `PUT /api/flags/:name` with `{ value }` sets the value of one flag;
+   - `DELETE /api/flags/:name` puts it back to its default;
+   - `GET /api/flags/token` answers whether a token is valid, so a page opened by a link can tell before it writes.
+
+   A write and the token check answer `204` with no body; the next `GET /api/flags` reads the change.
 
 ## States
 
@@ -42,6 +49,12 @@ release. A flag is a named setting with a default that both the client and the s
 - A text is trimmed; a blank text reads as none, so «no banner» has one form.
 - A stored document that fails the schema (edited by hand in the console) fails the read: the server answers an
   error, not the defaults.
+- A write with a name the registry does not list, or a value of the wrong kind, is `400`, and the answer says what
+  is allowed: the names of the flags, or the values of that flag.
+- A `PUT` with no `value` is `400`, not a reset: a reset is `DELETE`.
+- A write or a token check with a missing or wrong token is `403`, and nothing is written.
+- With no `FLAGS_TOKEN` on the server, every write and every token check is `403`: the writes are closed.
+- Resetting a flag that was never set changes nothing and is not an error.
 
 ## Decisions
 
@@ -61,3 +74,17 @@ release. A flag is a named setting with a default that both the client and the s
   tab is open. On a test stand of a few users the fastest reaction matters more than the load. (#91)
 - The answer sets no cache header of its own: no route of the API is cached, and this one is no exception. Caching,
   if it ever comes, is a task of its own that goes over every route. (#91)
+- The token is the access to the writes while there are no admin accounts: one secret, `FLAGS_TOKEN`, a Firebase
+  secret in production and `server/.env` locally, as `JWT_SECRET`. Its check, `requireFlagsToken`, is the one place
+  a real role takes later. (#92)
+- The token travels in `X-Flags-Token`, not `Authorization`: `Authorization: Bearer` carries the user's session, and
+  the two must not be taken for each other. (#92)
+- The token is compared in constant time, as SHA-256 hashes of one length, so neither the time of the answer nor
+  the length of the token tells how much of it matched. (#92)
+- With no `FLAGS_TOKEN` set the writes answer `403`, not `500` as a missing `JWT_SECRET` does: a server without the
+  token is a server whose flags no one may change, not a broken one. (#92)
+- Each closed route names `requireFlagsToken` in its own line of the route table, not a `.use` over the table: the
+  reading stays open, and a route is closed only where it says so, not by whether its path matches a pattern written
+  elsewhere. (#92)
+- A write answers `204`, not the flags: the admin page reads them by its poll, and an answer per write would be a
+  second read of the store. (#92)

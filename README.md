@@ -99,11 +99,13 @@ development changes the real data**. Set it up once, with the [Google Cloud CLI]
 
 ```sh
 gcloud auth application-default login   # the Google credentials the Firebase Admin SDK reads
-cp server/.env.example server/.env      # GOOGLE_CLOUD_PROJECT, and JWT_SECRET to fill in
+cp server/.env.example server/.env      # GOOGLE_CLOUD_PROJECT, and JWT_SECRET and FLAGS_TOKEN to fill in
 ```
 
 Without the credentials the server stops at the start and says what to run; without `JWT_SECRET` sign-up and
-sign-in answer `500`. The tests mock the store: they need no
+sign-in answer `500`; without `FLAGS_TOKEN` the flags cannot be changed (`403`). In production both are Firebase
+secrets, set with `firebase functions:secrets:set <NAME>` before the first deploy that needs them. The tests mock
+the store: they need no
 credentials and no network.
 
 ```sh
