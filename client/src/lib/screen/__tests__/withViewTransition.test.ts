@@ -48,4 +48,49 @@ describe("withViewTransition", () => {
         expect(start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ types: ["screen-swap"] }));
         expect(update).toHaveBeenCalledTimes(1);
     });
+    it("starts a transition only once the running one has finished", async () => {
+        const finishes: (() => void)[] = [];
+        const start = vi.fn((options: StartViewTransitionOptions) => {
+            void options.update?.();
+            return { finished: new Promise<void>((resolve) => finishes.push(resolve)) };
+        });
+        addApi(start);
+        addTypes();
+        const first = vi.fn();
+        const second = vi.fn();
+
+        const firstDone = withViewTransition("genre-change")(first);
+        const secondDone = withViewTransition("results-change")(second);
+        await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(1));
+        await Promise.resolve();
+
+        expect(first).toHaveBeenCalledTimes(1);
+        expect(second).not.toHaveBeenCalled();
+
+        finishes[0]?.();
+        await firstDone;
+        await vi.waitFor(() => expect(second).toHaveBeenCalledTimes(1));
+        expect(start).toHaveBeenLastCalledWith(expect.objectContaining({ types: ["results-change"] }));
+
+        finishes[1]?.();
+        await secondDone;
+    });
+
+    it("starts the next transition when the running one has failed", async () => {
+        const start = vi.fn((options: StartViewTransitionOptions) => {
+            void options.update?.();
+            return {
+                finished:
+                    start.mock.calls.length === 1 ? Promise.reject(new Error("update failed")) : Promise.resolve(),
+            };
+        });
+        addApi(start);
+        addTypes();
+        const next = vi.fn();
+
+        await expect(withViewTransition("genre-change")(vi.fn())).rejects.toThrow("update failed");
+        await withViewTransition("genre-change")(next);
+
+        expect(next).toHaveBeenCalledTimes(1);
+    });
 });
