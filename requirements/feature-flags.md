@@ -24,6 +24,8 @@ release. A flag is a named setting with a default that both the client and the s
 
 4. The server keeps the values in one Firestore document, `settings/featureFlags`, a field per flag that was set.
    The server reads the document on every request, so every instance answers the latest values. (#90)
+5. Anyone reads the values of every flag with `GET /api/flags`. The clients poll it while their tab is visible, so a
+   change reaches them without a reload. (#91)
 
 ## States
 
@@ -54,3 +56,8 @@ release. A flag is a named setting with a default that both the client and the s
   reads ever near the limit. (#90)
 - A document that fails the schema fails the read, not answers the defaults: a hand edit with a typo must not open
   the sign-up or drop the banner on its own. (#90)
+- The clients poll `GET /api/flags`, not a server-sent event stream: Firebase Hosting buffers a streamed answer and
+  cuts it at 60 s (#88), and a stream straight from the function would need CORS and keep an instance billed while a
+  tab is open. On a test stand of a few users the fastest reaction matters more than the load. (#91)
+- The answer sets no cache header of its own: no route of the API is cached, and this one is no exception. Caching,
+  if it ever comes, is a task of its own that goes over every route. (#91)

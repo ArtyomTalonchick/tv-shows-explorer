@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { favorites } from "./favorites/favorites";
+import { flags } from "./flags/flags";
 import { health } from "./health/health";
 import { session } from "./session/session";
 import { shows } from "./shows/shows";
@@ -14,4 +15,5 @@ export const routes = new Hono()
     .route("/shows", shows)
     .route("/favorites", favorites)
     .route("/users", users)
-    .route("/session", session);
+    .route("/session", session)
+    .route("/flags", flags);
