@@ -1,8 +1,7 @@
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
-import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
-import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
+import { GENRE_CHANGE_TRANSITION, RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 
 // A card on screen before and after the change moves to its new place. One that leaves fades out first; one that
 // comes fades in once the others have moved, so it does not land on a card still on its way. The fades are the

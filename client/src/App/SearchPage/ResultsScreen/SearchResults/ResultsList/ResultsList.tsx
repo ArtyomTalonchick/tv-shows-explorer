@@ -1,7 +1,7 @@
 import { Box } from "@chakra-ui/react";
 import type { FC } from "react";
+import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import { CardSkeletons } from "../_components/CardSkeletons/CardSkeletons";
-import { RESULTS_GRID_ID } from "./constants";
 import { PageChangeTransition } from "./PageChangeTransition/PageChangeTransition";
 import { ResultsListPagination } from "./ResultsListPagination/ResultsListPagination";
 import { ShowCard } from "./ShowCard/ShowCard";

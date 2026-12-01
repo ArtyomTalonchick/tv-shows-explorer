@@ -2,10 +2,10 @@ import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
+import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import {
     PAGE_BACK_TRANSITION,
     PAGE_FORWARD_TRANSITION,
-    RESULTS_GRID_ID,
 } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 
 // How far the new page slides from.

@@ -1,7 +1,7 @@
+import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import {
     PAGE_BACK_TRANSITION,
     PAGE_FORWARD_TRANSITION,
-    RESULTS_GRID_ID,
 } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 import type { PaginationProps } from "~/lib/ui-kit/Pagination/Pagination";
 import { getPageCount } from "~/lib/pagination/getPageCount";
