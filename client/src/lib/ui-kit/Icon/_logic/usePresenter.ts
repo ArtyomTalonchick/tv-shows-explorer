@@ -17,6 +17,9 @@ export const ICON_NAMES = [
     "eye",
     "eye-off",
     "retry",
+    "megaphone",
+    "lock",
+    "rotate-ccw",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

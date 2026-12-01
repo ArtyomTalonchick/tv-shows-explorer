@@ -38,6 +38,8 @@ Contrast (WCAG AA): primary text 17.7:1, secondary text 7.7:1, accent text 6.8:1
 | `v0.2/screens/*.png` | One screenshot per state, named as in v0.1 |
 | `v0.3/mockup.html` | Accounts: the sign-in and sign-up pages in every state, the user or the guest in the header, what a guest's bookmark and favourites button answer (a toast, a drawer), and a show removed inside the favourites list |
 | `v0.3/screens/*.png` | One screenshot per state, named as in v0.1 |
+| `v0.4/mockup.html` | Feature flags: the backdrop show card and its skeleton (a switch at the top picks the card), the announcement banner, the closed sign-up, and the flags admin page in every state |
+| `v0.4/screens/*.png` | One screenshot per state, named as in v0.1; the results and their loading once per card: `desktop-results-backdrop.png`, `desktop-results-poster.png` |
 | `icon/` | The app icon: `icon.svg`, `icon-maskable.svg` and their PNG exports |
 
 ## Tokens
@@ -96,6 +98,7 @@ component there. A component goes into the code when the first implementation ta
 | SearchInput | `.search-input`, `.search-input--sm`, `__clear` | empty, hover, focus with text and clear (×), loading (spinner), disabled |
 | Chip | `.chip`, `.chip--selected` / `aria-pressed`, `__count` | default, hover, active, focus, selected, disabled |
 | ShowCard | `.show-card`, `__poster`, `__rating`, `__no-poster`, `__name`, `__meta` | default, hover, no rating, no poster |
+| BackdropCard | `.backdrop-card-wrap`, `.backdrop-card`, `__bg`, `__poster`, `__info`, `__rating`, `__name`, `__years`, `__genres`, `__genre`, `.backdrop-card--skeleton` | default, hover, in favourites, focus, no rating, no poster with a long name (two lines, then cut); the skeleton of the same height; a smaller poster below 760px |
 | Pagination | `.pagination`, `__item` / `aria-current`, `__gap`, `__info` | current, hover, disabled arrows, a gap |
 | Skeleton, Spinner | `.skeleton--poster`, `--line`, `--line-short`, `--chip`, `.spinner`, `.spinner--lg` | — |
 | EmptyState, ErrorState | `.state`, `.state--error`, `__icon`, `__title`, `__text` | — |
@@ -108,6 +111,10 @@ component there. A component goes into the code when the first implementation ta
 | FormAlert | `.form-alert`, `__text` | wrong email or password, no answer |
 | AuthCard | `.auth-card`, `__title`, `__text`, `__form`, `__footer` | — |
 | UserMenu | `.user-menu`, `__trigger`, `__avatar`, `__panel`, `__head`, `__item` | closed, hover, focus, open; open with a long email, which widens the panel |
+| Banner | `.banner`, `__text` | a short text, a long one that wraps; no close button: the announcement flag takes it down |
+| Switch | `.switch` (`role="switch"`, `aria-checked`), `__track`, `__thumb` | off, on, hover, focus, disabled |
+| SegmentedControl | `.segments` (`role="radiogroup"`), `__item` (`role="radio"`, `aria-checked`) | chosen, hover, focus, disabled |
+| FlagRow | `.flag-list`, `.flag-row`, `__head`, `__key`, `__badge`, `__badge--changed`, `__title`, `__default`, `__control`, `__reset`, `.flag-row--text` | a choice, a toggle and a text flag; at the default (reset disabled) or changed; the text saved or edited (Save on) |
 | Scrollbar | `::-webkit-scrollbar` (Base), `html` for the gutter | a slim pill in `fg.subtle` on no track; hover `fg.muted`, dragged `fg`; the page's gutter kept; inner scrollers alike; Firefox: a thin native one in the same colour |
 
 Rules:

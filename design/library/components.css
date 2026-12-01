@@ -98,6 +98,44 @@ body.tokens-pending { visibility: hidden; }
 .show-card__name { font-size: var(--fontSizes-lg); font-weight: var(--fontWeights-bold); line-height: var(--lineHeights-tight); margin: var(--spacing-4) 0 var(--spacing-1); transition: color var(--durations-fast) var(--easings-standard); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .show-card__meta { color: var(--colors-fg-muted); font-size: var(--fontSizes-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ---------- BackdropCard ---------- */
+/* The wide show card of the showCard flag (v0.4): the poster, blurred and darkened by bg.veil, is the background;
+   the sharp poster on the left; the rating, the name (up to two lines), the years and the genres on the right.
+   Two columns on desktop, one on a phone; the bookmark sits in the top-right corner (.backdrop-card-wrap).
+   --skeleton is the same frame with skeletons inside, so the grid keeps its height when the results arrive.
+   Below 760px (the mockups' phone width) the poster shrinks to sizes.thumb. */
+.backdrop-card { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--spacing-6); min-width: 0; padding: var(--spacing-4) var(--spacing-16) var(--spacing-4) var(--spacing-4); overflow: hidden; border: 1px solid var(--colors-border); border-radius: var(--radii-lg); background: var(--colors-bg-subtle); color: inherit; text-decoration: none; box-shadow: var(--shadows-poster); transition: border-color var(--durations-fast) var(--easings-standard); }
+.backdrop-card__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: blur(var(--blurs-backdrop)); transform: scale(1.3); transition: transform var(--durations-normal) var(--easings-standard); }
+.backdrop-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--colors-bg-veil); }
+.backdrop-card:hover, .backdrop-card.is-hover { border-color: var(--colors-fg-subtle); }
+.backdrop-card:hover .backdrop-card__bg, .backdrop-card.is-hover .backdrop-card__bg { transform: scale(1.4); }
+.backdrop-card:hover .backdrop-card__name, .backdrop-card.is-hover .backdrop-card__name { color: var(--colors-accent-fg); }
+.backdrop-card__poster { position: relative; width: var(--sizes-cardPoster); aspect-ratio: 2 / 3; flex: none; overflow: hidden; border-radius: var(--radii-md); background: var(--colors-bg-muted); box-shadow: var(--shadows-poster); }
+.backdrop-card__poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.backdrop-card__poster .show-card__no-poster .icon { width: var(--spacing-8); height: var(--spacing-8); }
+.backdrop-card__info { display: grid; justify-items: start; gap: var(--spacing-2); min-width: 0; }
+.backdrop-card__rating { color: var(--colors-accent-fg); font-size: var(--fontSizes-sm); font-weight: var(--fontWeights-extrabold); }
+.backdrop-card__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--fontSizes-xl); font-weight: var(--fontWeights-extrabold); letter-spacing: var(--letterSpacings-tight); line-height: var(--lineHeights-tight); transition: color var(--durations-fast) var(--easings-standard); }
+.backdrop-card__years { color: var(--colors-fg-muted); font-size: var(--fontSizes-sm); }
+.backdrop-card__genres { display: flex; flex-wrap: wrap; gap: var(--spacing-2); margin-top: var(--spacing-2); padding: 0; list-style: none; }
+/* A genre: a chip that only shows, it does not filter. */
+.backdrop-card__genre { padding: var(--spacing-1) var(--spacing-3); border: 1px solid var(--colors-border); border-radius: var(--radii-full); background: var(--colors-bg-glass); color: var(--colors-fg-muted); font-size: var(--fontSizes-xs); font-weight: var(--fontWeights-semibold); white-space: nowrap; }
+.backdrop-card-wrap { position: relative; min-width: 0; }
+.backdrop-card-wrap > .fav-toggle { position: absolute; top: var(--spacing-4); right: var(--spacing-4); }
+.backdrop-card--skeleton { box-shadow: none; }
+.backdrop-card--skeleton .backdrop-card__poster { box-shadow: none; }
+.backdrop-card--skeleton .backdrop-card__info { width: 100%; }
+.backdrop-card--skeleton .skeleton--line { width: 80%; }
+.backdrop-card--skeleton .skeleton--line, .backdrop-card--skeleton .skeleton--line-short { margin-top: 0; }
+.backdrop-card--skeleton .backdrop-card__genres .skeleton { width: var(--spacing-16); height: var(--spacing-6); border-radius: var(--radii-full); }
+@media (max-width: 760px) {
+  .backdrop-card { gap: var(--spacing-4); padding: var(--spacing-3) var(--spacing-12) var(--spacing-3) var(--spacing-3); border-radius: var(--radii-md); }
+  .backdrop-card__poster { width: var(--sizes-thumb); border-radius: var(--radii-sm); }
+  .backdrop-card__name { font-size: var(--fontSizes-lg); }
+  .backdrop-card__genres { margin-top: var(--spacing-1); }
+  .backdrop-card-wrap > .fav-toggle { top: var(--spacing-2); right: var(--spacing-2); }
+}
+
 /* ---------- Pagination ---------- */
 .pagination { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); }
 .pagination__item { display: grid; place-items: center; min-width: var(--spacing-10); height: var(--spacing-10); padding: 0 var(--spacing-3); border: 1px solid var(--colors-border); border-radius: var(--radii-full); background: transparent; color: var(--colors-fg-muted); font: var(--fontWeights-semibold) var(--fontSizes-sm) var(--fonts-body); cursor: pointer; transition: background var(--durations-fast) var(--easings-standard), color var(--durations-fast) var(--easings-standard); }
@@ -249,6 +287,63 @@ body.tokens-pending { visibility: hidden; }
 .user-menu__item { display: flex; align-items: center; gap: var(--spacing-3); width: 100%; padding: var(--spacing-2) var(--spacing-3); border: 0; border-radius: var(--radii-sm); background: transparent; color: var(--colors-fg); font: var(--fontWeights-semibold) var(--fontSizes-sm) var(--fonts-body); text-align: left; cursor: pointer; }
 .user-menu__item:hover, .user-menu__item.is-hover { background: var(--colors-bg-muted); }
 .user-menu__item .icon { width: var(--spacing-4); height: var(--spacing-4); color: var(--colors-fg-muted); }
+
+/* ---------- Banner ---------- */
+/* The announcement flag: a short text to everyone, a strip across the top of every page, above the header. It has no
+   close button: the flag puts it up and takes it down. The text wraps on a phone; it is text, never markup. */
+.banner { display: flex; align-items: center; justify-content: center; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-12); border-bottom: 1px solid var(--colors-border); background: var(--colors-accent-subtle); color: var(--colors-fg); font-size: var(--fontSizes-sm); font-weight: var(--fontWeights-medium); line-height: var(--lineHeights-normal); }
+.banner > .icon { width: var(--spacing-4); height: var(--spacing-4); color: var(--colors-accent-fg); }
+.banner__text { max-width: var(--sizes-hero); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .banner { justify-content: flex-start; padding: var(--spacing-3) var(--spacing-4); }
+}
+
+/* ---------- Switch ---------- */
+/* An on/off control: a button with role="switch" and aria-checked; the label after it says the state. */
+.switch { display: inline-flex; align-items: center; gap: var(--spacing-3); border: 0; border-radius: var(--radii-full); background: none; padding: 0; color: var(--colors-fg-muted); font: var(--fontWeights-semibold) var(--fontSizes-sm) var(--fonts-body); cursor: pointer; }
+.switch__track { display: flex; align-items: center; width: var(--spacing-10); height: var(--spacing-6); flex: none; padding: 0 calc(var(--spacing-1) - 1px); border: 1px solid var(--colors-border); border-radius: var(--radii-full); background: var(--colors-bg-muted); transition: background var(--durations-fast) var(--easings-standard), border-color var(--durations-fast) var(--easings-standard); }
+.switch__thumb { width: var(--spacing-4); height: var(--spacing-4); border-radius: var(--radii-full); background: var(--colors-fg-muted); transition: transform var(--durations-fast) var(--easings-standard), background var(--durations-fast) var(--easings-standard); }
+.switch:hover .switch__track, .switch.is-hover .switch__track { border-color: var(--colors-fg-subtle); }
+.switch[aria-checked="true"] { color: var(--colors-fg); }
+.switch[aria-checked="true"] .switch__track { border-color: var(--colors-accent-solid); background: var(--colors-accent-solid); }
+.switch[aria-checked="true"]:hover .switch__track, .switch[aria-checked="true"].is-hover .switch__track { border-color: var(--colors-accent-hover); background: var(--colors-accent-hover); }
+.switch[aria-checked="true"] .switch__thumb { transform: translateX(var(--spacing-4)); background: var(--colors-accent-contrast); }
+.switch:disabled, .switch.is-disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- SegmentedControl ---------- */
+/* One value of a few: a radiogroup of pills; the chosen one is filled like the current page of the pagination. */
+.segments { display: inline-flex; gap: var(--spacing-1); padding: var(--spacing-1); border: 1px solid var(--colors-border); border-radius: var(--radii-full); background: var(--colors-bg); }
+.segments__item { border: 0; border-radius: var(--radii-full); background: transparent; padding: var(--spacing-2) var(--spacing-4); color: var(--colors-fg-muted); font: var(--fontWeights-semibold) var(--fontSizes-sm) / var(--lineHeights-tight) var(--fonts-body); cursor: pointer; white-space: nowrap; transition: background var(--durations-fast) var(--easings-standard), color var(--durations-fast) var(--easings-standard); }
+.segments__item:hover, .segments__item.is-hover { background: var(--colors-bg-muted); color: var(--colors-fg); }
+.segments__item[aria-checked="true"] { background: var(--colors-fg); color: var(--colors-bg); }
+.segments__item:disabled, .segments__item.is-disabled { color: var(--colors-fg-subtle); background: transparent; cursor: not-allowed; }
+
+/* ---------- FlagRow ---------- */
+/* One feature flag on the admin page: its name and kind, its description, a badge (default or changed), the control
+   of its kind (choice: SegmentedControl, toggle: Switch, text: a field with Clear and Save) and «Reset to default»,
+   disabled while the value is the default. --text puts the control under the head across the row. */
+.flag-list { display: grid; gap: var(--spacing-4); padding: 0; list-style: none; }
+.flag-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-4) var(--spacing-8); padding: var(--spacing-6); border: 1px solid var(--colors-border); border-radius: var(--radii-lg); background: var(--colors-bg-subtle); }
+.flag-row__head { display: grid; gap: var(--spacing-2); min-width: 0; }
+.flag-row__key { display: flex; align-items: center; gap: var(--spacing-3); color: var(--colors-fg-subtle); font-size: var(--fontSizes-xs); font-weight: var(--fontWeights-semibold); letter-spacing: var(--letterSpacings-eyebrow); text-transform: uppercase; }
+.flag-row__badge { padding: var(--spacing-1) var(--spacing-2); border-radius: var(--radii-full); background: var(--colors-bg-muted); color: var(--colors-fg-muted); letter-spacing: var(--letterSpacings-normal); text-transform: none; }
+.flag-row__badge--changed { background: var(--colors-accent-subtle); color: var(--colors-accent-fg); }
+.flag-row__title { font-size: var(--fontSizes-lg); font-weight: var(--fontWeights-bold); line-height: var(--lineHeights-tight); }
+.flag-row__default { color: var(--colors-fg-subtle); font-size: var(--fontSizes-sm); }
+.flag-row__control { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-3); }
+.flag-row__reset { display: inline-flex; align-items: center; gap: var(--spacing-2); border: 0; border-radius: var(--radii-sm); background: transparent; padding: var(--spacing-2); color: var(--colors-fg-muted); font: var(--fontWeights-semibold) var(--fontSizes-sm) var(--fonts-body); cursor: pointer; white-space: nowrap; transition: background var(--durations-fast) var(--easings-standard), color var(--durations-fast) var(--easings-standard); }
+.flag-row__reset .icon { width: var(--spacing-4); height: var(--spacing-4); }
+.flag-row__reset:hover, .flag-row__reset.is-hover { background: var(--colors-bg-muted); color: var(--colors-fg); }
+.flag-row__reset:disabled, .flag-row__reset.is-disabled { background: transparent; color: var(--colors-fg-subtle); opacity: 0.5; cursor: not-allowed; }
+.flag-row--text { grid-template-columns: minmax(0, 1fr); }
+.flag-row--text .flag-row__control { justify-content: stretch; }
+.flag-row--text .field__control { flex: 1; min-width: 0; }
+.flag-row--text .field__control input:placeholder-shown + .field__toggle { visibility: hidden; }
+@media (max-width: 760px) {
+  .flag-row { grid-template-columns: minmax(0, 1fr); padding: var(--spacing-4); }
+  .flag-row__control { justify-content: space-between; flex-wrap: wrap; }
+  .flag-row--text .field__control { flex-basis: 100%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
