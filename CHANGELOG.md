@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+- The owner can close the sign-up with the `signUp` flag: while it is off, the server makes no new accounts. Sign-in
+  works as before.
+
 ## 0.3.3 — 2026-12-01
 
 - On the sign-up page, the password confirmation shows no error before the user reaches it.

@@ -14,7 +14,9 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
    account and answers `201` with a `SessionResponse`: `{ accessToken, refreshToken, user: { id, email } }`. The
    email and the password must pass the shared rule (`credentialsSchema` in `shared/src/credentials/`): an email by
    Zod's `z.email()`, without its outer spaces, and a password of 8 characters or more. The client checks its form
-   by the same schema. (#61, #31)
+   by the same schema. (#61, #31) While the `signUp` feature flag is off (`requirements/feature-flags.md`), it makes
+   no account and answers `403` «Sign-up is closed», whatever the client shows; sign-in, refresh and the sessions
+   already open do not read the flag. (#94)
 2. **Sign in.** `POST /api/session` with a `SignInBody` (any email and password, `signInBodySchema` of the server)
    checks the password of the account of that email and answers `200` with a `SessionResponse`. (#61, #75)
 3. **Who is signed in.** `GET /api/session` with `Authorization: Bearer <access token>` answers the `User` of the
@@ -76,6 +78,8 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 | A body that is not JSON with a string email and password, or sent without `Content-Type: application/json` | `400` with what is wrong in Zod's words, nothing changes |
 | Sign-up with an email or a password that breaks the rule | `400`, no account is made |
 | Sign-up with an email that already has an account | `409` «This email already has an account» |
+| Sign-up while the `signUp` flag is off, whatever the body | `403` «Sign-up is closed», no account is made |
+| Sign-up while the flags cannot be read (a stored document that fails the schema) | `500`, no account is made |
 | Sign-in with an unknown email or a wrong password | `401` «Wrong email or password», the same for both |
 | No token, not `Bearer`, a broken, expired or foreign token, a refresh token | `401` |
 | A valid token of an account that is gone | `401` |
@@ -125,6 +129,10 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 - «Email taken» is checked by sign-up before the write (`findByEmail`, then `create`), not by an atomic create:
   two sign-ups with one email within a moment could both pass. Accepted as rare, by the code-style rule of the
   simplest code (#41); no transaction. (#61)
+- A closed sign-up is checked by the server on every `POST /api/users`, before the body is read, so a client that
+  shows a stale form still makes no account. The check is a middleware, `requireSignUpOpen`, named on the route's
+  line of the table, as `requireFlagsToken` closes the flag writes. The answer is `{ error }` as every other error
+  of the API, with no code of its own: the client tells it by the status, the only `403` of this route. (#94)
 - An unknown email and a wrong password give one `401` with one message, so the answer does not tell which emails
   have accounts. The answer time still may: an unknown email skips the `scrypt` check. Accepted; no dummy hash. (#61)
 - A pair of tokens: the access token travels with every request, so it lives
