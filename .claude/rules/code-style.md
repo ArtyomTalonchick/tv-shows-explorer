@@ -37,8 +37,8 @@ followed by hand. A new preference the owner states during a task is added when 
 - A function type that more than one file names is one named type, not a signature repeated at each: `PresentChange`
   in `types/`, named for what it does in general, not for the one subject that needs it first. (#77)
 - A function that a caller hands on as a callback takes its setting first and gives back the callback:
-  `withViewTransition(type)(update)`, passed as `withViewTransition(GENRE_CHANGE_TRANSITION)`, not wrapped in an arrow
-  or a file of its own. (#77)
+  `withViewTransition(type)(update)`, passed as `withViewTransition(RESULTS_CHANGE_TRANSITION)`, not wrapped in an
+  arrow or a file of its own. (#77)
 
 ## Values and statements
 

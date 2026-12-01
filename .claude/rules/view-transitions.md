@@ -12,7 +12,7 @@ collected: `code-style.md`.
     `viewTransitionTypeSelector(type)`) of the unit that renders both the before and the after:
     `SearchPage/Transition` for the screen swap.
   - A unit with several scenarios has a child per scenario, named by it, each with its own Presenter, not one
-    `Transition` holding them all: `ResultsList/GenreChangeTransition`, `ResultsList/PageChangeTransition`.
+    `Transition` holding them all: `SearchResults/ResultsChangeTransition`, `ResultsList/PageChangeTransition`.
   - Each scenario turns off its own animations for reduced motion, by the same selectors.
 - A part of the page that several scenarios treat alike is a shared transition the scenarios render with their type,
   not a rule repeated in each, and not a rule in the part itself, which would then know every scenario:
