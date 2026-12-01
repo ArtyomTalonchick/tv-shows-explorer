@@ -34,6 +34,9 @@ server's routes. How the preferences are collected: `code-style.md`.
   `favorites/`, `session/`, `shows/`), one thing per file; `shared/src/index.ts` re-exports them. Not a flat heap of
   files in `src/`. (#61)
   - The index re-exports each subject file whole, with `export *`. (#31)
+  - A subject with parts that only it uses has an `index.ts` of its own, which re-exports whole, with `export *`,
+    only the files used outside it; the root index takes it with `export * from "./featureFlags"`. A part — the
+    kinds of a flag in `featureFlags/flag/` — stays inside until something outside needs it. (#89)
   - A pattern several schemas repeat is one schema in `shared/src/primitives/` (`wholeNumberTextSchema.ts`), a
     folder named by what it is, not by a subject such as `url/`. (#31)
 

@@ -73,6 +73,9 @@ followed by hand. A new preference the owner states during a task is added when 
 - The simplest code that does the job. A rare case that the next load puts right (two presses within a fraction of a
   second) is accepted and written down under `## Decisions`, not handled with machinery of its own: no request
   queue, no store of pending requests. (#41)
+- No layer with nothing of its own: no object that only groups functions under one name (`flag.choice` over
+  `choiceFlag`), and no general function that the code calls once and exports only for a test (a schema builder
+  taking any registry): the code is written for the one case it has, inline in its file. (#89)
 
 ## Imports and files
 
