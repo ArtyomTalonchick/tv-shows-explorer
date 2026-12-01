@@ -22,6 +22,8 @@ TV Shows Explorer searches TV shows with the public [TVmaze API](https://www.tvm
   bookmarks a show or opens the list is asked to sign in. (#27, #63, #64)
 - **Installable.** The app has an icon and installs on a phone or a desktop from its web manifest. It does not
   work offline: there is no service worker, so without a network it neither opens nor searches. (#11)
+- **Feature flags.** Named settings with defaults that the client and the server read: the design of the show
+  cards, an open or closed sign-up, a banner for everyone. (#89)
 
 Each feature gets its own file here once a task builds or changes it.
 
