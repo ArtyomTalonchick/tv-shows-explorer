@@ -1,8 +1,8 @@
 import { Hono } from "hono";
-import { featureFlagsStore } from "~/stores/featureFlagsStore/featureFlagsStore";
+import { featureFlagsStore } from "~/routes/_stores/featureFlagsStore/featureFlagsStore";
 import { getFlags } from "../getFlags";
 
-vi.mock("~/stores/featureFlagsStore/featureFlagsStore", () => {
+vi.mock("~/routes/_stores/featureFlagsStore/featureFlagsStore", () => {
     return { featureFlagsStore: { read: vi.fn() } };
 });
 
