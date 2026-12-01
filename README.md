@@ -37,10 +37,13 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
 - **Checked data.** The requests, the answers and the sign-in and sign-up forms are checked by one set of schemas,
   shared by the client and the server: a request the server does not accept is refused, and an answer the client
   does not expect shows as an error.
-- **Animated changes.** The changes on the screen are animated with the browser's View Transitions API: the cards
-  move to their new places on a genre change, the grid slides by the direction of a page change, and the move
-  between the search and the sign-in and sign-up pages keeps the logo in place. With reduced motion turned on, the
-  changes come at once.
+- **Loading skeletons.** An answer that is late shows skeletons: for a new query in place of the results, for
+  another genre or page in place of the cards only. A fast answer comes with no skeletons between.
+- **Animated changes.** The changes on the screen are animated with the browser's View Transitions API: every
+  change of the results — a new query, a genre, the skeletons, «Nothing found», an error — moves the cards and the
+  genre chips found both times to their new places and fades the rest, the grid slides by the direction of a page
+  change, and the move between the search and the sign-in and sign-up pages keeps the logo in place. A change never
+  cuts the one before it. With reduced motion turned on, the changes come at once.
 - **Quick first search.** The app wakes its server as soon as it opens, so the first search after a pause does not
   wait for a cold start.
 - **Installable.** The app has its own icon and can be installed on a phone or a desktop.

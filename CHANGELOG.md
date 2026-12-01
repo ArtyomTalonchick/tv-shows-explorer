@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.3.3 — 2026-12-01
+
 - On the sign-up page, the password confirmation shows no error before the user reaches it.
 - A reload sends fewer requests: the session is refreshed only when a request needs it. A user whose session has
   run out comes back as a guest with no «Couldn’t load your favourites».
