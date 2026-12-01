@@ -1,5 +1,6 @@
 import { Box } from "@chakra-ui/react";
 import type { FC } from "react";
+import { GENRE_FILTER_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import { GenreFilterChip } from "./GenreFilterChip/GenreFilterChip";
 import { usePresenter } from "./_logic/usePresenter";
 
@@ -10,6 +11,7 @@ export const GenreFilter: FC = () => {
 
     return (
         <Box
+            id={GENRE_FILTER_ID}
             role="group"
             aria-label="Genre"
             display="flex"

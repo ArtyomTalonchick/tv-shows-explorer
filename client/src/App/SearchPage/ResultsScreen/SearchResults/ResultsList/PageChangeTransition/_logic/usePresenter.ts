@@ -2,7 +2,7 @@ import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
-import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
+import { CARD_SKELETONS_ID, RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import {
     PAGE_BACK_TRANSITION,
     PAGE_FORWARD_TRANSITION,
@@ -16,7 +16,9 @@ const SLIDE = "2rem";
 const pageChangeStyles = (type: string, offset: string): CSSObject => {
     return {
         [viewTransitionTypeSelector(type)]: {
-            [`& #${RESULTS_GRID_ID}`]: {
+            // The card skeletons of a late page stand for the grid: they slide in as the new page, and the cards slide in
+            // over them once they come.
+            [`& #${RESULTS_GRID_ID}, & #${CARD_SKELETONS_ID}`]: {
                 viewTransitionName: "results-grid",
             },
             // Nothing moves to a new place: the grid takes its new place and height at once, as the rest of the results

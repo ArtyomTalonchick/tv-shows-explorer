@@ -1,5 +1,6 @@
 import { Box, Container } from "@chakra-ui/react";
 import type { FC } from "react";
+import { RESULTS_STATE_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import { GenreFilter } from "./GenreFilter/GenreFilter";
 import { ResultsEmpty } from "./ResultsEmpty/ResultsEmpty";
 import { ResultsError } from "./ResultsError/ResultsError";
@@ -34,10 +35,13 @@ export const SearchResults: FC = () => {
                 {hasGenres && <GenreFilter />}
                 {hasList && <ResultsList />}
             </Box>
-            {isIdle && <ResultsIdle />}
-            {isLoading && <ResultsLoading />}
-            {isEmpty && <ResultsEmpty />}
-            {isError && <ResultsError />}
+            {/* No box of its own: each state lays itself out in the area. */}
+            <Box id={RESULTS_STATE_ID} display="contents">
+                {isIdle && <ResultsIdle />}
+                {isLoading && <ResultsLoading />}
+                {isEmpty && <ResultsEmpty />}
+                {isError && <ResultsError />}
+            </Box>
         </Container>
     );
 };
