@@ -1,7 +1,8 @@
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
 import { system } from "~/lib/theme/system";
-import { GENRE_CHANGE_TRANSITION, RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
+import { RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
+import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
 
 // A card on screen before and after the change moves to its new place. One that leaves fades out first; one that
 // comes fades in once the others have moved, so it does not land on a card still on its way. The fades are the
@@ -13,8 +14,8 @@ const fade = {
     animationTimingFunction: system.token.var("easings.standard"),
 } satisfies CSSObject;
 
-const genreChangeStyles = {
-    [viewTransitionTypeSelector(GENRE_CHANGE_TRANSITION)]: {
+const resultsChangeStyles = {
+    [viewTransitionTypeSelector(RESULTS_CHANGE_TRANSITION)]: {
         // Each card is named by its element, so a card is matched to itself by the show it holds.
         [`& #${RESULTS_GRID_ID} > li`]: {
             viewTransitionName: "match-element",
@@ -55,5 +56,5 @@ const genreChangeStyles = {
 
 // The styles are built once: they depend on nothing of the render.
 export const usePresenter = (): GlobalProps => {
-    return { styles: genreChangeStyles };
+    return { styles: resultsChangeStyles };
 };

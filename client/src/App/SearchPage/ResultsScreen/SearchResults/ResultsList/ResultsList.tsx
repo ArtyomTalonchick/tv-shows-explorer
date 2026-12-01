@@ -5,7 +5,6 @@ import { CardSkeletons } from "../_components/CardSkeletons/CardSkeletons";
 import { PageChangeTransition } from "./PageChangeTransition/PageChangeTransition";
 import { ResultsListPagination } from "./ResultsListPagination/ResultsListPagination";
 import { ShowCard } from "./ShowCard/ShowCard";
-import { GenreChangeTransition } from "./GenreChangeTransition/GenreChangeTransition";
 import { usePresenter } from "./_logic/usePresenter";
 
 // Results: one page of show cards, three in a row (one column of rows on mobile), and the pages below. While the
@@ -15,7 +14,6 @@ export const ResultsList: FC = () => {
 
     return (
         <Box>
-            <GenreChangeTransition />
             <PageChangeTransition />
             <Box mb="12">
                 {isLate ? (

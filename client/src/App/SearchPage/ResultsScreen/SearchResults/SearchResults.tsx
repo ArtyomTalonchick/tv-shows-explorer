@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { GenreFilter } from "./GenreFilter/GenreFilter";
 import { ResultsEmpty } from "./ResultsEmpty/ResultsEmpty";
 import { ResultsError } from "./ResultsError/ResultsError";
+import { ResultsChangeTransition } from "./ResultsChangeTransition/ResultsChangeTransition";
 import { ResultsHead } from "./ResultsHead/ResultsHead";
 import { ResultsIdle } from "./ResultsIdle/ResultsIdle";
 import { ResultsList } from "./ResultsList/ResultsList";
@@ -27,6 +28,7 @@ export const SearchResults: FC = () => {
             display="flex"
             flexDirection="column"
         >
+            <ResultsChangeTransition />
             <Box aria-busy={isBusy} inert={isBusy}>
                 {hasHead && <ResultsHead />}
                 {hasGenres && <GenreFilter />}

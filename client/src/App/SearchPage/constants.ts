@@ -6,3 +6,7 @@ export const SEARCH_FIELD_ID = "search-field";
 
 // The view transition type of the swap of the start hero and the results screen: its styles are in `Transition`.
 export const SCREEN_SWAP_TRANSITION = "screen-swap";
+
+// The view transition type of a change of the results area — a genre: the genre chips start it, and the parts of the
+// results move by the styles of `SearchResults/ResultsChangeTransition`.
+export const RESULTS_CHANGE_TRANSITION = "results-change";

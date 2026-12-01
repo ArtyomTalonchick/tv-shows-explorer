@@ -6,7 +6,7 @@ import { system } from "~/lib/theme/system";
 import { showToast } from "~/lib/toast/showToast";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
-import { GENRE_CHANGE_TRANSITION } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
+import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
 import { GenreFilterChip } from "../GenreFilterChip";
 import { selectGenre } from "../_logic/_tasks/selectGenre";
 
@@ -65,7 +65,7 @@ describe("GenreFilterChip", () => {
         fireEvent.click(screen.getByRole("button", { name: "Drama 3" }));
         fireEvent.click(screen.getByRole("button", { name: "All 4" }));
 
-        expect(withViewTransition).toHaveBeenCalledWith(GENRE_CHANGE_TRANSITION);
+        expect(withViewTransition).toHaveBeenCalledWith(RESULTS_CHANGE_TRANSITION);
         expect(vi.mocked(selectGenre).mock.calls).toEqual([
             ["Drama", present],
             [null, present],
