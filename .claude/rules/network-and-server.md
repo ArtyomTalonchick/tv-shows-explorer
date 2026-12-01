@@ -44,6 +44,9 @@ server's routes. How the preferences are collected: `code-style.md`.
 
 - A route handler is a folder named by its method and path (`getFavorites`, `putFavoritesById`); the path itself is
   written only in the table of its level (`favorites.ts`). (#27)
+- A route sets no cache header of its own (`Cache-Control: no-store` on one route): no route of the API is cached,
+  and a route that clients poll is no exception. Caching, if it ever comes, is a task of its own that goes over
+  every route. (#91)
 - A Hono route table puts each call on its own line, under `// prettier-ignore`, so adding a route changes one
   line. (#27)
 - What the server does around every request is a plain Hono middleware, not a wrapper of `fetch`, and it holds its
