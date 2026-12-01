@@ -5,6 +5,10 @@ import { searchQuery } from "../searchQuery";
 
 vi.mock("~/tasks/search/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
 
+const present = async (change: () => void): Promise<void> => {
+    change();
+};
+
 describe("searchQuery", () => {
     beforeEach(() => {
         clearSearch();
@@ -14,10 +18,10 @@ describe("searchQuery", () => {
     it("searches for the trimmed field from all its shows on page 1", async () => {
         searchStore.setState({ value: " dark ", query: "dar", genre: "Drama", page: 2 });
 
-        await searchQuery();
+        await searchQuery(present);
 
         expect(searchStore.getState()).toMatchObject({ query: "dark", genre: null, page: 1 });
-        expect(loadShows).toHaveBeenCalledTimes(1);
+        expect(loadShows).toHaveBeenCalledExactlyOnceWith({ present });
     });
 
     it.each([
@@ -26,7 +30,7 @@ describe("searchQuery", () => {
     ])("asks nothing for %s", async (_, value, query) => {
         searchStore.setState({ value, query, genre: "Drama", answer: { query, data: null, failed: true } });
 
-        await searchQuery();
+        await searchQuery(present);
 
         expect(searchStore.getState()).toMatchObject({ query, genre: "Drama" });
         expect(loadShows).not.toHaveBeenCalled();
@@ -35,7 +39,7 @@ describe("searchQuery", () => {
     it("asks again for the query already searched for when its answer was dropped while typing", async () => {
         searchStore.setState({ value: "dark", query: "dark", answer: null, isLoading: false });
 
-        await searchQuery();
+        await searchQuery(present);
 
         expect(loadShows).toHaveBeenCalledTimes(1);
     });
@@ -43,7 +47,7 @@ describe("searchQuery", () => {
     it("asks nothing for the query already on its way", async () => {
         searchStore.setState({ value: "dark", query: "dark", answer: null, isLoading: true });
 
-        await searchQuery();
+        await searchQuery(present);
 
         expect(loadShows).not.toHaveBeenCalled();
     });

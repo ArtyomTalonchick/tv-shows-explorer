@@ -1,10 +1,12 @@
 import { askQueryInStore, getAnswer, getIsLoading, getAskedQuery, getSearchValue } from "~/stores/searchStore";
 import { loadShows } from "~/tasks/search/loadShows";
+import type { PresentChange } from "~/types/PresentChange";
 
 // Searches for what the field holds, trimmed; the genre and the page start over. Called once typing has stopped, so
 // it reads the field as it is then. An empty field asks nothing, and so does the query already searched for, unless
-// its answer was dropped while typing (`changeQuery`) and no request is on its way.
-export const searchQuery = async (): Promise<void> => {
+// its answer was dropped while typing (`changeQuery`) and no request is on its way. What the search changes on
+// screen goes through `present`, the UI side's way to show it.
+export const searchQuery = async (present: PresentChange): Promise<void> => {
     const next = getSearchValue().trim();
     const answered = getAnswer() !== null || getIsLoading();
     const asked = next === getAskedQuery() && answered;
@@ -13,5 +15,5 @@ export const searchQuery = async (): Promise<void> => {
     }
 
     askQueryInStore(next);
-    await loadShows();
+    await loadShows({ present });
 };

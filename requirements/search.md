@@ -44,6 +44,12 @@ The user finds TV shows by typing a query. TVmaze does the search
     a new query the shown results give way to the loading state (chip and card skeletons, no count); for another
     genre or page only the cards turn into card skeletons, and the heading, the chips and the pages stay. An answer
     that comes in time replaces the results with no skeletons between. (#107)
+12. Every change of the results area is animated, both ways: the answer of a new query or a genre, the skeletons of
+    a late answer, «Nothing found», the error and Retry. A card or a genre chip on screen before and after moves to
+    its new place; the rest fades out, and what comes fades in after. The header stays in place and the field takes
+    typing meanwhile. A change that comes while another plays waits until it ends. The first letter (from the idle
+    message to the loading state), the heading with the count and the pages change at once; with reduced motion,
+    or in a browser without view transitions, everything does. (#106)
 
 ## States
 
@@ -117,6 +123,18 @@ The user finds TV shows by typing a query. TVmaze does the search
   `server/src/_logic/_tasks/delayAnswers`, mounted around the app by the local start only, as the deployed server
   answers in 150–200 ms and the local one in a few: without it the waits and the transitions never meet locally. Tests
   and the deployed function have no delay. (#84)
+- Every change of the results area is one view transition type, `results-change`
+  (`SearchResults/ResultsChangeTransition`): the answer of a new query or a genre, the skeletons of a late answer, the
+  drop of an empty or failed answer, Retry. The cards, the genre chips, the card skeletons and the state below the
+  results (loading, «Nothing found», the error) are each named by their element (`match-element`), so a card or a
+  chip of both answers moves, and the rest fades. A task does not start it: `loadShows` and `changeQuery` run each
+  store write that changes the screen through the UI side's `present` callback, and ask again inside it whether the
+  write is still current, as `present` may run it later. The skeletons of a late answer with nothing on screen are
+  written at once: the loading state is there already, and an empty transition held the answer back. The first
+  letter stays a cut: the area has nothing to move from. (#106)
+- A view transition is never cut by the next one: `withViewTransition` starts each after the ones started before it
+  have finished, in order, and one that failed does not hold up the next. The answer then shows a little later;
+  that is accepted. (#106, #107)
 - The field shows no spinner: it would turn for a change of the genre or the page too, far from the field. The ×
   button stays while a request runs. (#25)
 - An emptied field stops the search at once, so the request in flight is cancelled and the same query typed back

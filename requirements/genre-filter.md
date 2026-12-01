@@ -24,6 +24,8 @@ the mood for.
 6. When the shows of the genre come, the cards move to their new places: a card that stays slides there, a card
    that leaves fades out, and a new one fades in once the others have moved. With reduced motion the cards change
    at once. (#77)
+   On the answer of a new query the chips of the genres found by both move to their new places in the same way,
+   matched by their genre, and the others fade out and in. (#106)
 7. The pagination works on the filtered shows («Shows 4–5 of 5»). A change of the filter opens page 1.
 8. A new search resets the filter to «All».
 
@@ -68,11 +70,11 @@ the mood for.
 - A genre that fails to load brings back the genre and the page of the results on screen, not the error state: the
   shown results are still right for their genre. The toast does not name the genre: a press on the selected chip
   asks for «All», and only the task knows which one was asked. (#41)
-- The cards of a genre change move by a view transition of its own type (`genre-change`), started by the genre
-  chips around the store change of the answer; each card is named by its element (`match-element`), so no name is
+- The cards of a genre change move by the view transition of every change of the results (`results-change`, see
+  `search.md`), started by the genre chips around the store change of the answer; each card is named by its element (`match-element`), so no name is
   built per show. A card fades in after the moving ones (150 ms, then 150 ms), so it does not land on a card still on
   its way; the cards move in 150 ms. A task does not start the transition: `loadShows` takes a `present` callback of
-  the UI side and runs its store change through it. (#77)
+  the UI side and runs its store change through it. (#77, #106)
 - The fades of the cards are the theme's `fade-in` and `fade-out` keyframes, not Emotion's `keyframes`: a `<Global>`
   of Emotion skips all its keyframes when the last of them is on the page already, and the same `from { opacity: 0 }`
   is, so a leaving card stayed on screen until the transition ended and then went at once. (#84)

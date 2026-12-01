@@ -22,6 +22,7 @@ The shows TVmaze finds are shown as cards, three per page, so the user can look 
    comes in from the right, the previous one (or any earlier one) from the left. The shown cards and the rest of the
    results change at once; the cards slide under the header. With reduced motion, or in a browser without view
    transitions, the cards change at once. (#79)
+   The card skeletons of a late page slide in the same way, and the cards slide in over them. (#106)
 8. A new search result opens page 1, and so does a change of the genre filter: the list shows the shows of the
    selected genre (see `genre-filter.md`).
 

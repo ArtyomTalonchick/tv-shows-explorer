@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   comes; they still cannot be pressed until then.
 - On a genre change a card that leaves fades out instead of staying under the new one until the end.
 - The start screen fades out upwards on the way to the results also after a visit to the sign-in page.
+- Every change of the results is animated: the cards and genre chips found by both the old and the new query move to
+  their new places and the rest fade, and the skeletons, «Nothing found» and the error come and go smoothly. A change
+  never cuts the one before it.
 - A slow answer now shows that the results are loading: skeletons replace them for a new query, and only the cards
   turn into skeletons for another genre or page. A fast answer still comes with no skeletons.
 
