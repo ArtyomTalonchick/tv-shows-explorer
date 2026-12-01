@@ -1,4 +1,5 @@
 import {
+    dropAnswerInStore,
     finishRequestInStore,
     getAnswer,
     getAskedGenre,
@@ -22,8 +23,9 @@ type LoadShowsOptions = {
     // caller can say so: another genre or page that did not load. Without it, or with no found shows on screen, a
     // failure is kept as a failed answer, which the results show with Retry, and the task does not reject.
     keepShown?: boolean;
-    // The UI side's way to show a found answer: the store change goes through it, inside a view transition, say.
-    // Without it, the answer goes into the store at once.
+    // The UI side's way to show what changes on screen — the skeletons of a late answer, the answer, a failure, the
+    // shown results brought back: each store change goes through it, inside a view transition, say. Without it, each
+    // goes into the store at once.
     present?: PresentChange;
 };
 
@@ -39,39 +41,46 @@ export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions
     const controller = new AbortController();
     const answer = getAnswer();
     const kept = hasShows(answer) ? answer : null;
-    startRequestInStore(controller, kept);
+    startRequestInStore(controller);
 
+    const showAtOnce: PresentChange = async (change) => {
+        change();
+    };
+    const show = present ?? showAtOnce;
+    // Each change asks again whether this call is current: `present` may run it later (after a running view
+    // transition, say), when a later call has started.
     const isCurrent = (): boolean => getRequest() === controller;
-    const lateTimer = setTimeout(() => {
+    const ifCurrent = (change: () => void) => (): void => {
         if (isCurrent()) {
-            markLateInStore();
+            change();
         }
+    };
+
+    // An empty or a failed answer goes as the request starts: the results load until the answer.
+    if (answer !== null && kept === null) {
+        void show(ifCurrent(dropAnswerInStore));
+    }
+
+    // With no found shows kept on screen the loading state is there already, and nothing changes to show.
+    const showLate = kept === null ? showAtOnce : show;
+    const lateTimer = setTimeout(() => {
+        void showLate(ifCurrent(markLateInStore));
     }, LATE_ANSWER_DELAY);
 
     try {
         const data = await searchShows({ query, genre, page }, controller.signal);
-        // Stopped as soon as the answer is here, so `present` does not meet the skeletons on its way.
+        // Stopped as soon as the answer is here, so the answer does not meet the skeletons on its way.
         clearTimeout(lateTimer);
-        // Asked inside: `present` may run it later (a view transition, a frame later), when a later call has started.
-        const show = (): void => {
-            if (isCurrent()) {
-                finishRequestInStore({ query, data, failed: false });
-            }
-        };
-        if (present === undefined) {
-            show();
-            return;
-        }
-        await present(show);
+        await show(ifCurrent(() => finishRequestInStore({ query, data, failed: false })));
     } catch (error) {
         clearTimeout(lateTimer);
         if (!isCurrent()) {
             return;
         }
         if (keepShown && kept) {
-            keepShownInStore(kept.data);
+            await show(ifCurrent(() => keepShownInStore(kept.data)));
             throw error;
         }
-        finishRequestInStore({ query, data: null, failed: true });
+        await show(ifCurrent(() => finishRequestInStore({ query, data: null, failed: true })));
     }
 };

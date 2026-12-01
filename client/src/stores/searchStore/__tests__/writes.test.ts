@@ -51,7 +51,7 @@ describe("searchStore writes", () => {
     });
 
     it.each([
-        ["a new request starts", () => startRequestInStore(new AbortController(), null)],
+        ["a new request starts", () => startRequestInStore(new AbortController())],
         ["the request answers", () => finishRequestInStore({ query: "dark", data: PAGE, failed: false })],
         ["the shown page is kept after a failure", () => keepShownInStore(PAGE)],
     ])("ends the late wait when %s", (_, write) => {

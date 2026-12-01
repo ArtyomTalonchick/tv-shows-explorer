@@ -98,6 +98,23 @@ describe("loadShows", () => {
         expect(getAnswer()).toBeNull();
     });
 
+    it("hands the drop of a failed answer to present, and sends the request at once", () => {
+        vi.mocked(searchShows).mockReturnValue(deferred().promise);
+        const failed = { query: "dark", data: null, failed: true };
+        searchStore.setState({ answer: failed });
+        const changes: (() => void)[] = [];
+        const present = async (change: () => void): Promise<void> => {
+            changes.push(change);
+        };
+
+        void loadShows({ present });
+
+        expect(searchShows).toHaveBeenCalledOnce();
+        expect(getAnswer()).toBe(failed);
+        changes[0]?.();
+        expect(getAnswer()).toBeNull();
+    });
+
     it("cancels the request on its way, and drops its answer: the latest call wins", async () => {
         const first = deferred();
         const second = deferred();
@@ -135,6 +152,34 @@ describe("loadShows", () => {
         await expect(loadShows({ keepShown: true })).rejects.toThrow("502");
 
         expect(searchStore.getState()).toMatchObject({ request: null, genre: "Comedy", page: 1, answer: shown });
+    });
+
+    it("on keepShown, brings the found shows back through present", async () => {
+        const shown = { query: "dark", data: { ...pageOf(4), genre: "Comedy", page: 1 }, failed: false };
+        searchStore.setState({ answer: shown, genre: "Drama" });
+        vi.mocked(searchShows).mockRejectedValue(new Error("502"));
+        const present = vi.fn(async (change: () => void) => {
+            expect(getAskedPage()).toBe(2);
+            change();
+        });
+
+        await expect(loadShows({ keepShown: true, present })).rejects.toThrow("502");
+
+        expect(present).toHaveBeenCalledOnce();
+        expect(searchStore.getState()).toMatchObject({ genre: "Comedy", page: 1 });
+    });
+
+    it("hands a failure to present, which puts it into the store", async () => {
+        vi.mocked(searchShows).mockRejectedValue(new Error("502"));
+        const present = vi.fn(async (change: () => void) => {
+            expect(getAnswer()).toBeNull();
+            change();
+        });
+
+        await loadShows({ present });
+
+        expect(present).toHaveBeenCalledOnce();
+        expect(getAnswer()).toEqual({ query: "dark", data: null, failed: true });
     });
 
     it("on keepShown, shows a failure with Retry when no found shows are on screen", async () => {
@@ -183,6 +228,47 @@ describe("loadShows", () => {
             await vi.advanceTimersByTimeAsync(1);
 
             expect(getAnswer()).toBeNull();
+        });
+
+        it("hands the skeletons to present, which puts them into the store", async () => {
+            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+            const present = vi.fn(async (change: () => void) => {
+                expect(getAnswer()).toBe(kept);
+                change();
+            });
+
+            void loadShows({ present });
+            await vi.advanceTimersByTimeAsync(200);
+
+            expect(present).toHaveBeenCalledOnce();
+            expect(getAnswer()).toBeNull();
+        });
+
+        it("marks a late answer without present when no found shows are on screen", async () => {
+            searchStore.setState({ answer: null });
+            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+            const present = vi.fn(async (change: () => void) => {
+                change();
+            });
+
+            void loadShows({ present });
+            await vi.advanceTimersByTimeAsync(200);
+
+            expect(present).not.toHaveBeenCalled();
+            expect(searchStore.getState()).toMatchObject({ isLoading: true, answer: null });
+        });
+
+        it("shows no skeletons when a later call started before present ran them", async () => {
+            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+            const present = async (change: () => void): Promise<void> => {
+                void loadShows();
+                change();
+            };
+
+            void loadShows({ present });
+            await vi.advanceTimersByTimeAsync(200);
+
+            expect(searchStore.getState()).toMatchObject({ isLate: false, answer: kept });
         });
 
         it("is not marked once the answer is here, even while present still waits to show it", async () => {

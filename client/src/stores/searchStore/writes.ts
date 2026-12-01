@@ -29,9 +29,9 @@ export const askPageInStore = (page: number): void => {
     searchStore.setState({ page });
 };
 
-// A request is on its way, with the answer kept on screen while it loads (`null` for none).
-export const startRequestInStore = (request: AbortController, answer: SearchAnswer | null): void => {
-    searchStore.setState({ request, isLoading: true, isLate: false, answer });
+// A request is on its way. The answer on screen stays: the caller drops it when it is not to be kept.
+export const startRequestInStore = (request: AbortController): void => {
+    searchStore.setState({ request, isLoading: true, isLate: false });
 };
 
 // The answer is late. Found shows of another query go, so the results show the loading state; those of the query,
