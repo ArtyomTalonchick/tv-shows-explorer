@@ -1,5 +1,5 @@
 import type { TouchEvent } from "react";
-import { openResults } from "./openResults";
+import { openResults } from "./openResults/openResults";
 
 type UsePresenterResult = {
     // Focusing the field — a click, Tab — opens the results screen.

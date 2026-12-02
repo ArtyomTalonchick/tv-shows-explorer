@@ -1,16 +1,16 @@
-import { redrawCaret } from "~/lib/screen/redrawCaret";
-import { waitForKeyboard } from "~/lib/screen/waitForKeyboard";
+import { waitForKeyboard } from "~/lib/keyboard";
 import { withViewTransition } from "~/lib/viewTransition";
 import { FOCUS_KEEPER_ID, SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 import { getIsStart, getIsSwapping } from "~/App/SearchPage/_stores/screenStore";
 import { screenStore } from "~/App/SearchPage/_stores/screenStore/screenStore";
+import { redrawCaret } from "../redrawCaret";
 import { openResults } from "../openResults";
 
 vi.mock("~/lib/viewTransition", () => ({
     withViewTransition: vi.fn(() => async (update: () => void) => update()),
 }));
-vi.mock("~/lib/screen/redrawCaret", () => ({ redrawCaret: vi.fn() }));
-vi.mock("~/lib/screen/waitForKeyboard", () => ({ waitForKeyboard: vi.fn(async () => {}) }));
+vi.mock("../redrawCaret", () => ({ redrawCaret: vi.fn() }));
+vi.mock("~/lib/keyboard", () => ({ waitForKeyboard: vi.fn(async () => {}) }));
 
 // The invisible field the tap focuses, as `FocusKeeper` renders it.
 const addKeeper = (): HTMLInputElement => {

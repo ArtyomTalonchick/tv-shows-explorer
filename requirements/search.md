@@ -146,7 +146,7 @@ The user finds TV shows by typing a query. TVmaze does the search
 - The results screen with an empty field shows a message asking for a query, in the style of the no-results
   state, with no heading. The mockup is in `design/v0.1/` (`idle`, `home`). (#18)
 - A tap on the hero field focuses an invisible field, `SearchPage/FocusKeeper`, with `preventScroll`, and the
-  screens swap only once the keyboard is open (`lib/screen/waitForKeyboard`: the visual viewport resizes, at most
+  screens swap only once the keyboard is open (`lib/keyboard`: the visual viewport resizes, at most
   600 ms). iOS Safari and the installed app open the keyboard about 80 ms after the tap, and only if the field
   focused in the tap still has the focus then; a swap started at once would take the focus away and leave the
   keyboard closed, so the first tap would need a second one. Chrome on iOS opens it for any focus, which hides the
@@ -154,9 +154,9 @@ The user finds TV shows by typing a query. TVmaze does the search
   moved from one field to another keeps the keyboard open. The keeper is not the hero field, which goes away with
   the swap; it stays mounted on both screens, cannot be reached by Tab and is hidden from screen readers. A click or
   Tab swaps the screens at once, without the keeper. (#18, #21)
-- The caret of the results field is hidden while the screens swap and redrawn after (`lib/screen/redrawCaret`): iOS
-  draws it flying over the animation and shows none in the field until the first key. A swap with no animation on
-  touch screens was turned down. (#18)
+- The caret of the results field is hidden while the screens swap and redrawn after
+  (`SearchHeroInput/_logic/openResults/redrawCaret`): iOS draws it flying over the animation and shows none in the
+  field until the first key. A swap with no animation on touch screens was turned down. (#18)
 - Events call tasks, and no effect watches data to call one. The field, the asked query, genre and page, the request
   on its way and the answer are one Zustand store, `client/src/stores/useSearchStore`. The task `loadShows`
   (`client/src/tasks/search/`) asks for what the store holds through `searchShows` over `fetchJson` of the shared
