@@ -6,7 +6,7 @@ import { useLocation } from "react-router";
 import { EMAIL_FORMAT_ERROR, SERVER_FAILED_ALERT } from "~/App/constants";
 import type { FieldProps } from "~/ui-kit/Field/Field";
 import type { PasswordFieldProps } from "~/ui-kit/PasswordField/PasswordField";
-import { toPendingFavorite } from "~/tasks/favorites/toPendingFavorite";
+import { toPendingFavorite } from "~/logic/favorites/toPendingFavorite";
 import { signInFormSchema } from "./signInFormSchema";
 import { signIn, type SignInResult } from "./_tasks/signIn";
 
