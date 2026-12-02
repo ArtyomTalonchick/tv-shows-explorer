@@ -7,7 +7,7 @@ import {
     getSearchValue,
     setValueInStore,
 } from "~/stores/searchStore";
-import { hasShows } from "~/tasks/search/hasShows";
+import { hasShows } from "~/logic/search/hasShows";
 import type { PresentChange } from "~/types/PresentChange";
 
 // Keeps what the field holds. A field emptied, or left with spaces only, stops the search at once: the request on its

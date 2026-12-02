@@ -11,7 +11,7 @@ import {
     startRequestInStore,
 } from "~/stores/searchStore";
 import type { PresentChange } from "~/types/PresentChange";
-import { hasShows } from "./hasShows";
+import { hasShows } from "~/logic/search/hasShows";
 import { searchShows } from "./searchShows";
 
 // How long an answer may take before the results show that it loads: a faster one replaces them with no skeletons

@@ -1,5 +1,5 @@
 import type { SearchAnswer } from "~/types/SearchAnswer";
-import { hasShows } from "~/tasks/search/hasShows";
+import { hasShows } from "~/logic/search/hasShows";
 
 export type SearchStatus = "idle" | "loading" | "results" | "empty" | "error";
 
