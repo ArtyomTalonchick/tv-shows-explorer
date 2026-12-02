@@ -4,7 +4,7 @@ import {
     PAGE_FORWARD_TRANSITION,
 } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 import type { PaginationProps } from "~/ui-kit/Pagination/Pagination";
-import { getPageCount } from "~/lib/pagination/getPageCount";
+import { getPageCount } from "~/utils/pagination/getPageCount";
 import { scrollToTopIfAbove } from "~/lib/screen/scrollToTopIfAbove";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { getAnswer, useAnswer, useIsAnswerCurrent, useAskedPage } from "~/stores/searchStore";
