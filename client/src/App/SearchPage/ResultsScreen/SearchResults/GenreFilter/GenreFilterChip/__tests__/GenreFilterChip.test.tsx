@@ -1,7 +1,7 @@
 import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import { system } from "~/ui-kit/theme/system";
 import { showToast } from "~/ui-kit/toast/showToast";
 import { searchStore } from "~/stores/searchStore/searchStore";
@@ -12,7 +12,7 @@ import { selectGenre } from "../_logic/_tasks/selectGenre";
 
 vi.mock("../_logic/_tasks/selectGenre", () => ({ selectGenre: vi.fn(async () => {}) }));
 vi.mock("~/ui-kit/toast/showToast", () => ({ showToast: vi.fn() }));
-vi.mock("~/lib/screen/withViewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
+vi.mock("~/lib/viewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
 
 // What `withViewTransition` gives back for the genre change, as the chips pass it on.
 const present = async (): Promise<void> => {};

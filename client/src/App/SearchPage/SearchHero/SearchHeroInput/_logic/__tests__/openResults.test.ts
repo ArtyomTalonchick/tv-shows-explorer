@@ -1,12 +1,12 @@
 import { redrawCaret } from "~/lib/screen/redrawCaret";
 import { waitForKeyboard } from "~/lib/screen/waitForKeyboard";
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import { FOCUS_KEEPER_ID, SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 import { getIsStart, getIsSwapping } from "~/App/SearchPage/_stores/screenStore";
 import { screenStore } from "~/App/SearchPage/_stores/screenStore/screenStore";
 import { openResults } from "../openResults";
 
-vi.mock("~/lib/screen/withViewTransition", () => ({
+vi.mock("~/lib/viewTransition", () => ({
     withViewTransition: vi.fn(() => async (update: () => void) => update()),
 }));
 vi.mock("~/lib/screen/redrawCaret", () => ({ redrawCaret: vi.fn() }));

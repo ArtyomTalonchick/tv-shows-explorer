@@ -6,7 +6,7 @@ import {
 import type { PaginationProps } from "~/ui-kit/Pagination/Pagination";
 import { getPageCount } from "~/utils/pagination/getPageCount";
 import { scrollToTopIfAbove } from "~/lib/screen/scrollToTopIfAbove";
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import { getAnswer, useAnswer, useIsAnswerCurrent, useAskedPage } from "~/stores/searchStore";
 import { changePage } from "./_tasks/changePage";
 import { formatShownRange } from "./formatShownRange";

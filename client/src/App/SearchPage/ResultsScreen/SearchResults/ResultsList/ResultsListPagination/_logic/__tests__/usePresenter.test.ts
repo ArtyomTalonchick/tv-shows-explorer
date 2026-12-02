@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import {
@@ -13,7 +13,7 @@ import { usePresenter } from "../usePresenter";
 
 vi.mock("../_tasks/changePage", () => ({ changePage: vi.fn(async () => {}) }));
 vi.mock("../showPageNotLoadedToast", () => ({ showPageNotLoadedToast: vi.fn() }));
-vi.mock("~/lib/screen/withViewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
+vi.mock("~/lib/viewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
 
 // What `withViewTransition` gives back for the page change, as the pages pass it on.
 const present = async (): Promise<void> => {};

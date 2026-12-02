@@ -1,6 +1,6 @@
 import { useMemo, useRef, type RefObject } from "react";
 import { debounce } from "~/utils/debounce/debounce";
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import type { SearchInputProps } from "~/ui-kit/SearchInput/SearchInput";
 import { useSearchValue } from "~/stores/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";

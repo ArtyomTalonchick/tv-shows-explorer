@@ -1,5 +1,5 @@
 import type { CSSObject, GlobalProps } from "@emotion/react";
-import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
+import { viewTransitionTypeSelector } from "~/lib/viewTransition";
 import { system } from "~/ui-kit/theme/system";
 import { SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 

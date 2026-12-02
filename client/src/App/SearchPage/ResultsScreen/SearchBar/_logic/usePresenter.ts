@@ -1,4 +1,4 @@
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import { showStartInStore } from "~/App/SearchPage/_stores/screenStore";
 import { SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 import { clearSearch } from "~/tasks/search/clearSearch";

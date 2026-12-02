@@ -1,4 +1,4 @@
-import { withViewTransition } from "../withViewTransition";
+import { startViewTransition } from "../startViewTransition";
 
 // jsdom has no View Transitions API; a test adds what it needs, and removes it after.
 const addApi = (start: (options: StartViewTransitionOptions) => { finished: Promise<void> }): void => {
@@ -8,7 +8,7 @@ const addTypes = (): void => {
     Object.defineProperty(window, "ViewTransitionTypeSet", { value: class {}, configurable: true });
 };
 
-describe("withViewTransition", () => {
+describe("startViewTransition", () => {
     afterEach(() => {
         Reflect.deleteProperty(document, "startViewTransition");
         Reflect.deleteProperty(window, "ViewTransitionTypeSet");
@@ -17,7 +17,7 @@ describe("withViewTransition", () => {
     it("runs the update at once when the browser has no view transitions", async () => {
         const update = vi.fn();
 
-        await withViewTransition("screen-swap")(update);
+        await startViewTransition("screen-swap", update);
 
         expect(update).toHaveBeenCalledTimes(1);
     });
@@ -27,7 +27,7 @@ describe("withViewTransition", () => {
         addApi(start);
         const update = vi.fn();
 
-        await withViewTransition("screen-swap")(update);
+        await startViewTransition("screen-swap", update);
 
         expect(start).not.toHaveBeenCalled();
         expect(update).toHaveBeenCalledTimes(1);
@@ -43,7 +43,7 @@ describe("withViewTransition", () => {
         addApi(start);
         addTypes();
 
-        await withViewTransition("screen-swap")(update);
+        await startViewTransition("screen-swap", update);
 
         expect(start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ types: ["screen-swap"] }));
         expect(update).toHaveBeenCalledTimes(1);
@@ -59,8 +59,8 @@ describe("withViewTransition", () => {
         const first = vi.fn();
         const second = vi.fn();
 
-        const firstDone = withViewTransition("genre-change")(first);
-        const secondDone = withViewTransition("results-change")(second);
+        const firstDone = startViewTransition("genre-change", first);
+        const secondDone = startViewTransition("results-change", second);
         await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(1));
         await Promise.resolve();
 
@@ -88,8 +88,8 @@ describe("withViewTransition", () => {
         addTypes();
         const next = vi.fn();
 
-        await expect(withViewTransition("genre-change")(vi.fn())).rejects.toThrow("update failed");
-        await withViewTransition("genre-change")(next);
+        await expect(startViewTransition("genre-change", vi.fn())).rejects.toThrow("update failed");
+        await startViewTransition("genre-change", next);
 
         expect(next).toHaveBeenCalledTimes(1);
     });

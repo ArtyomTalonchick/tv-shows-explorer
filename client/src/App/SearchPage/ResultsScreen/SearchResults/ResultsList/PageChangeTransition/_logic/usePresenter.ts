@@ -1,6 +1,6 @@
 import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
-import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
+import { viewTransitionTypeSelector } from "~/lib/viewTransition";
 import { system } from "~/ui-kit/theme/system";
 import { CARD_SKELETONS_ID, RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import {

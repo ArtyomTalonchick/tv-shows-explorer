@@ -1,4 +1,4 @@
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import { loadShows } from "~/tasks/search/loadShows";
 import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
 

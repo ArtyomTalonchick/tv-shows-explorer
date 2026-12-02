@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { withViewTransition } from "~/lib/screen/withViewTransition";
+import { withViewTransition } from "~/lib/viewTransition";
 import { getIsStart } from "~/App/SearchPage/_stores/screenStore";
 import { screenStore } from "~/App/SearchPage/_stores/screenStore/screenStore";
 import { SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
@@ -7,7 +7,7 @@ import { getSearchValue } from "~/stores/searchStore";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { usePresenter } from "../usePresenter";
 
-vi.mock("~/lib/screen/withViewTransition", () => ({
+vi.mock("~/lib/viewTransition", () => ({
     withViewTransition: vi.fn(() => async (update: () => void) => update()),
 }));
 

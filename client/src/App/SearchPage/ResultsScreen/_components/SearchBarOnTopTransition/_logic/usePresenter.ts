@@ -1,5 +1,5 @@
 import type { GlobalProps } from "@emotion/react";
-import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
+import { viewTransitionTypeSelector } from "~/lib/viewTransition";
 import { SEARCH_BAR_ID } from "~/App/SearchPage/ResultsScreen/constants";
 
 export type SearchBarOnTopTransitionProps = {
