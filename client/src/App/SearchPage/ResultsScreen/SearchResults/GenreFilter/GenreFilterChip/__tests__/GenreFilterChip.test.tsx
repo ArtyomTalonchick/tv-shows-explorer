@@ -2,7 +2,7 @@ import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { showToast } from "~/lib/toast/showToast";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";

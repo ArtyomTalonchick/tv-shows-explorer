@@ -1,6 +1,6 @@
 import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { PasswordField, type PasswordFieldProps } from "../PasswordField";
 
 const renderField = (props: Partial<PasswordFieldProps> = {}) => {

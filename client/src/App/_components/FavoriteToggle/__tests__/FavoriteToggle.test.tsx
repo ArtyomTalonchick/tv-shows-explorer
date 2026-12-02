@@ -1,7 +1,7 @@
 import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { sessionStore } from "~/stores/sessionStore/sessionStore";
 import { FavoriteToggle } from "../FavoriteToggle";

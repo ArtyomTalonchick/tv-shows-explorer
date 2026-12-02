@@ -1,7 +1,7 @@
 import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { CARD_SKELETONS_ID, RESULTS_GRID_ID } from "~/App/SearchPage/ResultsScreen/SearchResults/constants";
 import {
     PAGE_BACK_TRANSITION,
@@ -12,7 +12,7 @@ import {
 const SLIDE = "2rem";
 
 // Every card of another page is new, so the grid slides as a whole. The old page goes at once, with the rest of the
-// results (lib/theme), and the new one slides in from `offset`, so the two never lie on top of each other.
+// results (ui-kit/theme), and the new one slides in from `offset`, so the two never lie on top of each other.
 const pageChangeStyles = (type: string, offset: string): CSSObject => {
     return {
         [viewTransitionTypeSelector(type)]: {

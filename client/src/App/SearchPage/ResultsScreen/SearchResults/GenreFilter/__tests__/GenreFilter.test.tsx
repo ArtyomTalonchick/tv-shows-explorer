@@ -1,7 +1,7 @@
 import { ChakraProvider } from "@chakra-ui/react";
 import { render, screen } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { GenreFilter } from "../GenreFilter";

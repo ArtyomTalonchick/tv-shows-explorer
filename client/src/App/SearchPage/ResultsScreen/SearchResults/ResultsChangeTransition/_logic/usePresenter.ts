@@ -1,6 +1,6 @@
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import {
     CARD_SKELETONS_ID,
     GENRE_FILTER_ID,

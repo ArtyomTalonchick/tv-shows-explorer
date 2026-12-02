@@ -1,10 +1,10 @@
 import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { ROUTE_CHANGE_TRANSITION } from "~/App/RouterTransition/constants";
 
 // The old page goes at once, and the new one fades in from slightly below, so the two never lie on top of each
-// other. The named logo and backdrop move on their own (lib/theme): between the start and a sign-in page they stay.
+// other. The named logo and backdrop move on their own (ui-kit/theme): between the start and a sign-in page they stay.
 const pageIn = keyframes({ from: { opacity: 0, transform: "translateY(1.5rem)" } });
 
 const routeChangeStyles = {

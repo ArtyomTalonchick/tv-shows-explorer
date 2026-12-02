@@ -1,6 +1,6 @@
 import { keyframes } from "@emotion/react";
 import type { CSSObject, GlobalProps } from "@emotion/react";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { AUTH_CARD_CONTENT_NAME, AUTH_CARD_NAME } from "~/App/constants";
 
 // The frame changes its height, and the new content starts to fade in once the frame has nearly reached it, so the

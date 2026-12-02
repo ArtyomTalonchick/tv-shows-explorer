@@ -1,10 +1,10 @@
 import type { CSSObject, GlobalProps } from "@emotion/react";
 import { viewTransitionTypeSelector } from "~/lib/screen/viewTransitionTypeSelector";
-import { system } from "~/lib/theme/system";
+import { system } from "~/ui-kit/theme/system";
 import { SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
 
 // The page itself in the swap of the start hero and the results screen: the old page fades out upwards, and the
-// new one fades in from slightly below. The named search field and logo move on their own (lib/theme).
+// new one fades in from slightly below. The named search field and logo move on their own (ui-kit/theme).
 // The keyframes are named here, not built by Emotion's `keyframes`: a `<Global>` skips all its keyframes when the
 // last one is on the page already, and the same `pageIn` is, by `RouteChangeTransition` after a sign-in page.
 const PAGE_OUT = "screen-swap-page-out";

@@ -8,7 +8,7 @@
         "preview": "vite preview",
         "typecheck": "tsc -b",
         "test": "vitest run",
-        "typegen": "chakra typegen src/lib/theme/system.ts --tsconfig tsconfig.app.json",
+        "typegen": "chakra typegen src/ui-kit/theme/system.ts --tsconfig tsconfig.app.json",
         "postinstall": "npm run typegen"
     },
     "dependencies": {
