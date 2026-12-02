@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
 import { system } from "~/ui-kit/theme/system";
-import { showToast } from "~/lib/toast/showToast";
+import { showToast } from "~/ui-kit/toast/showToast";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
@@ -11,7 +11,7 @@ import { GenreFilterChip } from "../GenreFilterChip";
 import { selectGenre } from "../_logic/_tasks/selectGenre";
 
 vi.mock("../_logic/_tasks/selectGenre", () => ({ selectGenre: vi.fn(async () => {}) }));
-vi.mock("~/lib/toast/showToast", () => ({ showToast: vi.fn() }));
+vi.mock("~/ui-kit/toast/showToast", () => ({ showToast: vi.fn() }));
 vi.mock("~/lib/screen/withViewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
 
 // What `withViewTransition` gives back for the genre change, as the chips pass it on.

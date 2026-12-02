@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Favorite } from "@tv-shows-explorer/shared";
 import { getIsDrawerOpen } from "~/App/_stores/favoritesDrawerStore";
 import { favoritesDrawerStore } from "~/App/_stores/favoritesDrawerStore/favoritesDrawerStore";
-import { toaster } from "~/lib/toast/toaster";
+import { toaster } from "~/ui-kit/toast/toaster";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { clearSearch } from "~/tasks/search/clearSearch";

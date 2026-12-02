@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { toaster } from "~/lib/toast/toaster";
+import { toaster } from "~/ui-kit/toast/toaster";
 import { getFavorites, getRemoved } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { sessionStore } from "~/stores/sessionStore/sessionStore";

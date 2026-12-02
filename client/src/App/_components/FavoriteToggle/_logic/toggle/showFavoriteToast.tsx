@@ -1,6 +1,6 @@
 import type { Show } from "@tv-shows-explorer/shared";
 import type { ReactNode } from "react";
-import { showToast, type ShowToastOptions, type ToastLink } from "~/lib/toast/showToast";
+import { showToast, type ShowToastOptions, type ToastLink } from "~/ui-kit/toast/showToast";
 
 type FavoriteToast = {
     // What happened to the show: a change the server made, one it did not, or none, as a guest has no favourites.

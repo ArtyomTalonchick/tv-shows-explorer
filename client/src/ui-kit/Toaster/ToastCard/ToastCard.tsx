@@ -2,7 +2,7 @@ import { chakra, Toast, type HTMLChakraProps } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { Icon } from "~/ui-kit/Icon/Icon";
-import type { ToastMeta } from "~/lib/toast/showToast";
+import type { ToastMeta } from "~/ui-kit/toast/showToast";
 import { usePresenter, type ToastCardProps } from "./_logic/usePresenter";
 import { ToastAction } from "./ToastAction/ToastAction";
 

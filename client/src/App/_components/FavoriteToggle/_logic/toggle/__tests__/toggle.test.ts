@@ -1,5 +1,5 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { toaster } from "~/lib/toast/toaster";
+import { toaster } from "~/ui-kit/toast/toaster";
 import { getFavoriteById, getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";

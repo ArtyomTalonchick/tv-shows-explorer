@@ -1,7 +1,7 @@
 import type { ToastOptions } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import type { IconName } from "~/ui-kit/Icon/Icon";
-import type { ToastLink, ToastMeta } from "~/lib/toast/showToast";
+import type { ToastLink, ToastMeta } from "~/ui-kit/toast/showToast";
 
 export type ToastCardProps = {
     // A toast as `showToast` made it.

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { showToast } from "~/lib/toast/showToast";
+import { showToast } from "~/ui-kit/toast/showToast";
 import { loadFavorites } from "~/tasks/favorites/loadFavorites";
 
 // Loads the favorites once, on start: the counters of both screens, the bookmarks and the list show them. A failure

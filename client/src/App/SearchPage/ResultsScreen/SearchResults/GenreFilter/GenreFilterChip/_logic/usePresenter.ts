@@ -1,6 +1,6 @@
 import type { ChipProps } from "~/ui-kit/Chip/Chip";
 import { withViewTransition } from "~/lib/screen/withViewTransition";
-import { showToast } from "~/lib/toast/showToast";
+import { showToast } from "~/ui-kit/toast/showToast";
 import { useAnswer, useAskedGenre, useIsAnswerCurrent } from "~/stores/searchStore";
 import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
 import { selectGenre } from "./_tasks/selectGenre";

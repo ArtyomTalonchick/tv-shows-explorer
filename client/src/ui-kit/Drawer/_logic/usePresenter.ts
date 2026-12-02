@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getToastGroup } from "~/lib/toast/getToastGroup";
+import { getToastGroup } from "~/ui-kit/toast/getToastGroup";
 
 // What stays pressable outside the open drawer: the toasts, with their links and buttons.
 const PERSISTENT_ELEMENTS = [getToastGroup];
