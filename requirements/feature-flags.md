@@ -37,6 +37,16 @@ release. A flag is a named setting with a default that both the client and the s
    with a `value` it sets the flag, with none it puts the flag back to its default. The token travels in the query,
    since an address bar sends no headers. The answer is the values of every flag after the change, for the one who
    opened the link to see. (#93)
+8. The client reads a flag with `useFeatureFlag(name)` of `lib/featureFlags`, kept up to date with no reload
+   (#95):
+   - the first component that reads a flag starts polling `GET /api/flags`, the last one to go stops it;
+   - a poll every 3 s, only while the tab is visible (`document.visibilityState`, not the focus: two windows side by
+     side both poll); a hidden tab makes no request, and a tab shown again asks at once;
+   - the request goes without the access token: the flags are public;
+   - until the first answer the defaults of the registry are read;
+   - a component re-renders only when the flag it reads changes.
+
+   `getFeatureFlag(name)` reads a flag once, outside a render.
 
 ## States
 
@@ -47,6 +57,9 @@ release. A flag is a named setting with a default that both the client and the s
 
 ## Edge cases
 
+- A failed poll keeps the last values and waits for the next one; it shows no error.
+- `getFeatureFlag` starts no polling: with no component reading the flags it gives the last values known, or the
+  defaults before any answer.
 - A flag missing from the stored values reads as its default.
 - A stored value under a name the registry does not list is dropped.
 - A value of the wrong kind (`showCard: "grid"`, `signUp: "yes"`) is refused.
@@ -105,3 +118,8 @@ release. A flag is a named setting with a default that both the client and the s
   that no cache answers in place of the write and every opening of the link reaches the server. (#93)
 - A route takes the token from one place, which its line of the route table names (`requireFlagsToken("query")`):
   the link only from the query, the other writes only from `X-Flags-Token`. (#93)
+- The polling is a lib module of its own, `lib/polling`, which knows nothing of the flags; `lib/featureFlags` only
+  feeds it the request and the defaults. (#95)
+- A poll is not cancelled, and the next one does not wait for the answer of the last: a poll every 3 s, simply. An
+  answer slower than 3 s can come after a newer one and show an older value until the next poll; a request sent
+  before the tab was hidden still lands. Both are rare and put right by the next poll. (#95)
