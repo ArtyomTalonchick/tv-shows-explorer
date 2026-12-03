@@ -1,5 +1,5 @@
 import { HttpError, type SessionResponse } from "@tv-shows-explorer/shared";
-import { z } from "zod";
+import { getFavorites } from "~/lib/api";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { fetchAsUser } from "../fetchAsUser";
 
@@ -11,8 +11,8 @@ const KEPT: SessionResponse = {
 
 const FRESH: SessionResponse = { ...KEPT, accessToken: "new-access", refreshToken: "new-refresh" };
 
-// The answer the tests ask for: a list of numbers.
-const NUMBERS = z.array(z.number());
+// The request the tests send as the user: the list of their favourites.
+const askFavorites = (accessToken: string | null) => getFavorites({ accessToken });
 
 const answer = (status: number, body: unknown): Response => new Response(JSON.stringify(body), { status });
 
@@ -32,14 +32,12 @@ describe("fetchAsUser", () => {
         vi.unstubAllGlobals();
     });
 
-    it("sends the access token and keeps the caller's headers", async () => {
-        const fetchMock = vi.fn(async () => answer(200, [1]));
+    it("sends the request with the kept access token", async () => {
+        const fetchMock = vi.fn(async () => answer(200, []));
         vi.stubGlobal("fetch", fetchMock);
 
-        expect(await fetchAsUser("/api/favorites", NUMBERS, { headers: { "X-Test": "yes" } })).toEqual([1]);
+        expect(await fetchAsUser(askFavorites)).toEqual([]);
 
-        const init = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-        expect(new Headers(init[1].headers).get("X-Test")).toBe("yes");
         expect(sent(fetchMock)).toEqual([["/api/favorites", "Bearer old-access"]]);
     });
 
@@ -48,7 +46,7 @@ describe("fetchAsUser", () => {
         const fetchMock = vi.fn(async () => answer(200, []));
         vi.stubGlobal("fetch", fetchMock);
 
-        await fetchAsUser("/api/favorites", NUMBERS);
+        await fetchAsUser(askFavorites);
 
         expect(sent(fetchMock)).toEqual([["/api/favorites", null]]);
     });
@@ -58,10 +56,10 @@ describe("fetchAsUser", () => {
             .fn()
             .mockResolvedValueOnce(answer(401, {}))
             .mockResolvedValueOnce(answer(200, FRESH))
-            .mockResolvedValueOnce(answer(200, [1]));
+            .mockResolvedValueOnce(answer(200, []));
         vi.stubGlobal("fetch", fetchMock);
 
-        expect(await fetchAsUser("/api/favorites", NUMBERS)).toEqual([1]);
+        expect(await fetchAsUser(askFavorites)).toEqual([]);
 
         expect(sent(fetchMock)).toEqual([
             ["/api/favorites", "Bearer old-access"],
@@ -75,7 +73,7 @@ describe("fetchAsUser", () => {
         const fetchMock = vi.fn().mockResolvedValueOnce(answer(401, {})).mockResolvedValueOnce(answer(401, {}));
         vi.stubGlobal("fetch", fetchMock);
 
-        await expect(fetchAsUser("/api/favorites", NUMBERS)).rejects.toEqual(new HttpError(401));
+        await expect(fetchAsUser(askFavorites)).rejects.toEqual(new HttpError(401));
 
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(sessionStore.getState()).toEqual(NO_SESSION);
@@ -85,7 +83,7 @@ describe("fetchAsUser", () => {
         const fetchMock = vi.fn().mockResolvedValueOnce(answer(401, {})).mockResolvedValueOnce(answer(503, {}));
         vi.stubGlobal("fetch", fetchMock);
 
-        await expect(fetchAsUser("/api/favorites", NUMBERS)).rejects.toEqual(new HttpError(401));
+        await expect(fetchAsUser(askFavorites)).rejects.toEqual(new HttpError(401));
 
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(sessionStore.getState()).toEqual(KEPT);
@@ -95,7 +93,7 @@ describe("fetchAsUser", () => {
         const fetchMock = vi.fn(async () => answer(502, {}));
         vi.stubGlobal("fetch", fetchMock);
 
-        await expect(fetchAsUser("/api/favorites", NUMBERS)).rejects.toEqual(new HttpError(502));
+        await expect(fetchAsUser(askFavorites)).rejects.toEqual(new HttpError(502));
 
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });

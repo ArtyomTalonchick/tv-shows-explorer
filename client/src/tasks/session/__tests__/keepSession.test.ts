@@ -65,7 +65,8 @@ describe("keepSession", () => {
         await keepSession(SESSION, DARK);
 
         expect(getFavorites()).toEqual([DARK, older]);
-        expect(fetchMock.mock.calls.map(([, init]) => (init as RequestInit).method)).toEqual(["GET", "PUT"]);
+        const sent = fetchMock.mock.calls.map(([url, init]) => `${(init as RequestInit).method ?? "GET"} ${url}`);
+        expect(sent).toEqual(["GET /api/favorites", `PUT /api/favorites/${DARK.id}`]);
     });
 
     it("does not reject when adding the bookmarked show fails, and leaves it out", async () => {
