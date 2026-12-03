@@ -1,11 +1,11 @@
 import type { ShowsPage } from "@tv-shows-explorer/shared";
+import { getShows } from "~/lib/api";
 import { forgetSearchInStore, getAnswer, getIsLoading, getAskedPage } from "~/stores/searchStore";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "../clearSearch";
 import { loadShows } from "../loadShows";
-import { searchShows } from "../searchShows";
 
-vi.mock("../searchShows", () => ({ searchShows: vi.fn() }));
+vi.mock("~/lib/api", () => ({ getShows: vi.fn() }));
 
 const pageOf = (found: number): ShowsPage => ({
     shows: [],
@@ -34,15 +34,20 @@ describe("loadShows", () => {
     beforeEach(() => {
         clearSearch();
         searchStore.setState({ value: "dark", query: "dark", genre: "Drama", page: 2 });
-        vi.mocked(searchShows).mockReset();
+        vi.mocked(getShows).mockReset();
     });
 
     it("asks for the query, the genre and the page of the store, and keeps the answer", async () => {
-        vi.mocked(searchShows).mockResolvedValue(pageOf(4));
+        vi.mocked(getShows).mockResolvedValue(pageOf(4));
 
         await loadShows();
 
-        expect(searchShows).toHaveBeenCalledWith({ query: "dark", genre: "Drama", page: 2 }, expect.any(AbortSignal));
+        expect(getShows).toHaveBeenCalledWith({
+            query: "dark",
+            genre: "Drama",
+            page: 2,
+            signal: expect.any(AbortSignal),
+        });
         expect(searchStore.getState()).toMatchObject({
             request: null,
             isLoading: false,
@@ -51,7 +56,7 @@ describe("loadShows", () => {
     });
 
     it("hands a found answer to present, which puts it into the store", async () => {
-        vi.mocked(searchShows).mockResolvedValue(pageOf(4));
+        vi.mocked(getShows).mockResolvedValue(pageOf(4));
         const present = vi.fn(async (show: () => void) => {
             expect(getAnswer()).toBeNull();
             show();
@@ -64,7 +69,7 @@ describe("loadShows", () => {
     });
 
     it("drops the answer when a later call started before present ran it", async () => {
-        vi.mocked(searchShows).mockResolvedValueOnce(pageOf(4)).mockReturnValueOnce(deferred().promise);
+        vi.mocked(getShows).mockResolvedValueOnce(pageOf(4)).mockReturnValueOnce(deferred().promise);
         const present = async (show: () => void): Promise<void> => {
             void loadShows();
             show();
@@ -76,7 +81,7 @@ describe("loadShows", () => {
     });
 
     it("keeps a failure as a failed answer, without rejecting", async () => {
-        vi.mocked(searchShows).mockRejectedValue(new Error("502"));
+        vi.mocked(getShows).mockRejectedValue(new Error("502"));
 
         await loadShows();
 
@@ -85,7 +90,7 @@ describe("loadShows", () => {
 
     it("keeps found shows while it loads, but not an empty or a failed answer", () => {
         const pending = deferred();
-        vi.mocked(searchShows).mockReturnValue(pending.promise);
+        vi.mocked(getShows).mockReturnValue(pending.promise);
         const found = { query: "dar", data: pageOf(2), failed: false };
 
         searchStore.setState({ answer: found });
@@ -99,7 +104,7 @@ describe("loadShows", () => {
     });
 
     it("hands the drop of a failed answer to present, and sends the request at once", () => {
-        vi.mocked(searchShows).mockReturnValue(deferred().promise);
+        vi.mocked(getShows).mockReturnValue(deferred().promise);
         const failed = { query: "dark", data: null, failed: true };
         searchStore.setState({ answer: failed });
         const changes: (() => void)[] = [];
@@ -109,7 +114,7 @@ describe("loadShows", () => {
 
         void loadShows({ present });
 
-        expect(searchShows).toHaveBeenCalledOnce();
+        expect(getShows).toHaveBeenCalledOnce();
         expect(getAnswer()).toBe(failed);
         changes[0]?.();
         expect(getAnswer()).toBeNull();
@@ -118,10 +123,10 @@ describe("loadShows", () => {
     it("cancels the request on its way, and drops its answer: the latest call wins", async () => {
         const first = deferred();
         const second = deferred();
-        vi.mocked(searchShows).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+        vi.mocked(getShows).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
         const firstLoad = loadShows();
-        const firstSignal = vi.mocked(searchShows).mock.calls[0]?.[1];
+        const firstSignal = vi.mocked(getShows).mock.calls[0]?.[0].signal;
         searchStore.setState({ page: 3 });
         const secondLoad = loadShows();
 
@@ -135,7 +140,7 @@ describe("loadShows", () => {
 
     it("drops the answer when the search was forgotten meanwhile", async () => {
         const pending = deferred();
-        vi.mocked(searchShows).mockReturnValue(pending.promise);
+        vi.mocked(getShows).mockReturnValue(pending.promise);
 
         const load = loadShows();
         forgetSearchInStore();
@@ -147,7 +152,7 @@ describe("loadShows", () => {
     it("on keepShown, keeps the found shows on a failure, brings back their genre and page, and rejects", async () => {
         const shown = { query: "dark", data: { ...pageOf(4), genre: "Comedy", page: 1 }, failed: false };
         searchStore.setState({ answer: shown });
-        vi.mocked(searchShows).mockRejectedValue(new Error("502"));
+        vi.mocked(getShows).mockRejectedValue(new Error("502"));
 
         await expect(loadShows({ keepShown: true })).rejects.toThrow("502");
 
@@ -157,7 +162,7 @@ describe("loadShows", () => {
     it("on keepShown, brings the found shows back through present", async () => {
         const shown = { query: "dark", data: { ...pageOf(4), genre: "Comedy", page: 1 }, failed: false };
         searchStore.setState({ answer: shown, genre: "Drama" });
-        vi.mocked(searchShows).mockRejectedValue(new Error("502"));
+        vi.mocked(getShows).mockRejectedValue(new Error("502"));
         const present = vi.fn(async (change: () => void) => {
             expect(getAskedPage()).toBe(2);
             change();
@@ -170,7 +175,7 @@ describe("loadShows", () => {
     });
 
     it("hands a failure to present, which puts it into the store", async () => {
-        vi.mocked(searchShows).mockRejectedValue(new Error("502"));
+        vi.mocked(getShows).mockRejectedValue(new Error("502"));
         const present = vi.fn(async (change: () => void) => {
             expect(getAnswer()).toBeNull();
             change();
@@ -183,7 +188,7 @@ describe("loadShows", () => {
     });
 
     it("on keepShown, shows a failure with Retry when no found shows are on screen", async () => {
-        vi.mocked(searchShows).mockRejectedValue(new Error("502"));
+        vi.mocked(getShows).mockRejectedValue(new Error("502"));
 
         await loadShows({ keepShown: true });
 
@@ -193,7 +198,7 @@ describe("loadShows", () => {
     it("on keepShown, neither rolls back nor rejects for a request a later call cancelled", async () => {
         const first = deferred();
         const second = deferred();
-        vi.mocked(searchShows).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+        vi.mocked(getShows).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
         searchStore.setState({ answer: { query: "dark", data: pageOf(4), failed: false } });
 
         const firstLoad = loadShows({ keepShown: true });
@@ -220,7 +225,7 @@ describe("loadShows", () => {
         });
 
         it("turns the found shows of another query into the loading state", async () => {
-            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+            vi.mocked(getShows).mockReturnValue(deferred().promise);
 
             void loadShows();
             await vi.advanceTimersByTimeAsync(199);
@@ -231,7 +236,7 @@ describe("loadShows", () => {
         });
 
         it("hands the skeletons to present, which puts them into the store", async () => {
-            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+            vi.mocked(getShows).mockReturnValue(deferred().promise);
             const present = vi.fn(async (change: () => void) => {
                 expect(getAnswer()).toBe(kept);
                 change();
@@ -246,7 +251,7 @@ describe("loadShows", () => {
 
         it("marks a late answer without present when no found shows are on screen", async () => {
             searchStore.setState({ answer: null });
-            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+            vi.mocked(getShows).mockReturnValue(deferred().promise);
             const present = vi.fn(async (change: () => void) => {
                 change();
             });
@@ -259,7 +264,7 @@ describe("loadShows", () => {
         });
 
         it("shows no skeletons when a later call started before present ran them", async () => {
-            vi.mocked(searchShows).mockReturnValue(deferred().promise);
+            vi.mocked(getShows).mockReturnValue(deferred().promise);
             const present = async (change: () => void): Promise<void> => {
                 void loadShows();
                 change();
@@ -272,7 +277,7 @@ describe("loadShows", () => {
         });
 
         it("is not marked once the answer is here, even while present still waits to show it", async () => {
-            vi.mocked(searchShows).mockResolvedValue(pageOf(4));
+            vi.mocked(getShows).mockResolvedValue(pageOf(4));
             const shown = deferred();
             const present = async (show: () => void): Promise<void> => {
                 await shown.promise;
@@ -292,7 +297,7 @@ describe("loadShows", () => {
             const shown = { query: "dark", data: { ...pageOf(4), genre: "Comedy", page: 1 }, failed: false };
             searchStore.setState({ answer: shown });
             const pending = deferred();
-            vi.mocked(searchShows).mockReturnValue(pending.promise);
+            vi.mocked(getShows).mockReturnValue(pending.promise);
 
             const load = loadShows({ keepShown: true });
             await vi.advanceTimersByTimeAsync(200);

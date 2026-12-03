@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { searchShows } from "../searchShows";
+import { getShows } from "../getShows";
 
 // An answer with no shows found.
 const EMPTY = { shows: [], genres: [], found: 0, genre: null, total: 0, page: 1, perPage: 3 };
@@ -7,7 +7,7 @@ const EMPTY = { shows: [], genres: [], found: 0, genre: null, total: 0, page: 1,
 const respond = (body: unknown, status = 200) =>
     vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
 
-describe("searchShows", () => {
+describe("getShows", () => {
     afterEach(() => {
         vi.unstubAllGlobals();
     });
@@ -18,7 +18,7 @@ describe("searchShows", () => {
         vi.stubGlobal("fetch", fetchMock);
         const { signal } = new AbortController();
 
-        const result = await searchShows({ query: "doctor who & co", genre: "Science-Fiction", page: 2 }, signal);
+        const result = await getShows({ query: "doctor who & co", genre: "Science-Fiction", page: 2, signal });
 
         expect(result).toEqual(answer);
         expect(fetchMock).toHaveBeenCalledWith("/api/shows?q=doctor+who+%26+co&page=2&genre=Science-Fiction", {
@@ -30,7 +30,7 @@ describe("searchShows", () => {
         const fetchMock = respond(EMPTY);
         vi.stubGlobal("fetch", fetchMock);
 
-        await searchShows({ query: "dark", genre: null, page: 1 }, new AbortController().signal);
+        await getShows({ query: "dark", genre: null, page: 1 });
 
         expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/shows?q=dark&page=1");
     });
@@ -38,16 +38,12 @@ describe("searchShows", () => {
     it("rejects an answer of a wrong shape", async () => {
         vi.stubGlobal("fetch", respond({}));
 
-        await expect(
-            searchShows({ query: "dark", genre: null, page: 1 }, new AbortController().signal),
-        ).rejects.toBeInstanceOf(z.ZodError);
+        await expect(getShows({ query: "dark", genre: null, page: 1 })).rejects.toBeInstanceOf(z.ZodError);
     });
 
     it("rejects when the request fails", async () => {
         vi.stubGlobal("fetch", respond({ error: "TVmaze did not answer" }, 502));
 
-        await expect(
-            searchShows({ query: "dark", genre: null, page: 1 }, new AbortController().signal),
-        ).rejects.toThrow("502");
+        await expect(getShows({ query: "dark", genre: null, page: 1 })).rejects.toThrow("502");
     });
 });

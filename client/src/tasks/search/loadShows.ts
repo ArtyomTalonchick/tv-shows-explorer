@@ -1,3 +1,4 @@
+import { getShows } from "~/lib/api";
 import {
     dropAnswerInStore,
     finishRequestInStore,
@@ -12,7 +13,6 @@ import {
 } from "~/stores/searchStore";
 import type { PresentChange } from "~/types/PresentChange";
 import { hasShows } from "~/logic/search/hasShows";
-import { searchShows } from "./searchShows";
 
 // How long an answer may take before the results show that it loads: a faster one replaces them with no skeletons
 // between. Tuned by hand, with the network throttled in DevTools.
@@ -68,7 +68,7 @@ export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions
     }, LATE_ANSWER_DELAY);
 
     try {
-        const data = await searchShows({ query, genre, page }, controller.signal);
+        const data = await getShows({ query, genre, page, signal: controller.signal });
         // Stopped as soon as the answer is here, so the answer does not meet the skeletons on its way.
         clearTimeout(lateTimer);
         await show(ifCurrent(() => finishRequestInStore({ query, data, failed: false })));
