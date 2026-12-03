@@ -1,4 +1,5 @@
 import type { Favorite } from "@tv-shows-explorer/shared";
+import { configureApiSession } from "~/lib/api";
 import { getFavorites } from "../getFavorites";
 
 const DARK: Favorite = {
@@ -13,6 +14,10 @@ const DARK: Favorite = {
 };
 
 describe("getFavorites", () => {
+    beforeEach(() => {
+        configureApiSession({ getAccessToken: () => "access", refreshSession: async () => {} });
+    });
+
     afterEach(() => {
         vi.unstubAllGlobals();
     });
@@ -22,7 +27,7 @@ describe("getFavorites", () => {
         vi.stubGlobal("fetch", fetchMock);
         const { signal } = new AbortController();
 
-        await expect(getFavorites({ accessToken: "access", signal })).resolves.toEqual([DARK]);
+        await expect(getFavorites({ signal })).resolves.toEqual([DARK]);
         const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         expect(url).toBe("/api/favorites");
         expect(init.signal).toBe(signal);
@@ -35,6 +40,6 @@ describe("getFavorites", () => {
             vi.fn(async () => new Response(null, { status: 502 })),
         );
 
-        await expect(getFavorites({ accessToken: "access" })).rejects.toThrow("502");
+        await expect(getFavorites({})).rejects.toThrow("502");
     });
 });

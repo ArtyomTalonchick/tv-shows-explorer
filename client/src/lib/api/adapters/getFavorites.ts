@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ApiOptions } from "../core/ApiOptions";
 import { requestApi } from "../core/requestApi";
 
-// `GET /api/favorites`: the user's favourites. Rejects as `requestApi` does: a missing or run-out token is a 401.
-export const getFavorites = async ({ accessToken, signal }: ApiOptions): Promise<Favorite[]> => {
-    return await requestApi("/favorites", z.array(favoriteSchema), { accessToken, signal });
+// `GET /api/favorites`: the user's favourites. Sent as the user. Rejects as `requestApi` does: a guest gets a 401.
+export const getFavorites = async ({ signal }: ApiOptions): Promise<Favorite[]> => {
+    return await requestApi("/favorites", z.array(favoriteSchema), { withSession: true, signal });
 };

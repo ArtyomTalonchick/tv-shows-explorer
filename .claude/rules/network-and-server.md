@@ -13,9 +13,11 @@ server's routes. How the preferences are collected: `code-style.md`.
   there is one to send. (#56)
 - A request of the app's server is an adapter of `lib/api`, one per endpoint, named as the server's route folder
   (`getShows`, `putFavoritesById`); a task calls it and builds no URL. Every adapter takes one object: the fields of
-  its endpoint, flat, next to `ApiOptions` (`signal`, `accessToken`) — `getShows({ query, genre, page, signal })`,
-  `putFavoritesById({ id, addedAt, accessToken })` — so the options have one name in every adapter and a new field
-  changes no caller. The body is built from the fields by name, never spread from the object. (#104)
+  its endpoint, flat, next to `ApiOptions` (`signal`) — `getShows({ query, genre, page, signal })`,
+  `putFavoritesById({ id, addedAt })` — so the options have one name in every adapter and a new field changes no
+  caller. The body is built from the fields by name, never spread from the object. (#104) A request of the user says
+  `withSession` to `requestApi`, and `lib/api` sends the token and refreshes it on a `401` itself: no task passes a
+  token. (#109)
 - The app's tasks folder is grouped by subject, a subject inside a wider one where it belongs to it:
   `tasks/session/startSession`, `tasks/session/jwt/verifyToken`, not `tasks/jwt/` next to `tasks/startSession`. (#69)
 

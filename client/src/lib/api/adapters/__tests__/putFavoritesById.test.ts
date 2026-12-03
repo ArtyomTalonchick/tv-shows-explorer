@@ -1,4 +1,5 @@
 import type { Favorite } from "@tv-shows-explorer/shared";
+import { configureApiSession } from "~/lib/api";
 import { putFavoritesById } from "../putFavoritesById";
 
 const DARK: Favorite = {
@@ -13,6 +14,10 @@ const DARK: Favorite = {
 };
 
 describe("putFavoritesById", () => {
+    beforeEach(() => {
+        configureApiSession({ getAccessToken: () => "access", refreshSession: async () => {} });
+    });
+
     afterEach(() => {
         vi.unstubAllGlobals();
     });
@@ -21,9 +26,7 @@ describe("putFavoritesById", () => {
         const fetchMock = vi.fn(async () => new Response(JSON.stringify(DARK)));
         vi.stubGlobal("fetch", fetchMock);
 
-        await expect(putFavoritesById({ id: 17861, addedAt: DARK.addedAt, accessToken: "access" })).resolves.toEqual(
-            DARK,
-        );
+        await expect(putFavoritesById({ id: 17861, addedAt: DARK.addedAt })).resolves.toEqual(DARK);
         const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         const headers = new Headers(init.headers);
         expect(url).toBe("/api/favorites/17861");

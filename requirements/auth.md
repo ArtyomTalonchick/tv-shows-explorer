@@ -54,7 +54,9 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 14. **A signed-in user** who opens `/sign-in` or `/sign-up` is taken to the search. (#62)
 15. **A request of the user** answered `401` — the access token has run out — exchanges the refresh token once and
     is sent again with the new access token. A refresh that brings no new token leaves the `401` to the request;
-    a refused one signs the user out, as in 13. (#63)
+    a refused one signs the user out, as in 13. Requests answered `401` at once share one refresh, and a request
+    answered `401` after another one has already brought a new token is sent again with it, with no refresh of its
+    own. (#63, #109)
 16. **The sign-up form asks for the password twice**: «Confirm password» under «Password». Two passwords that differ
     get «Enter the same password again» under the confirmation, and no request goes; a change of the password checks
     the confirmation again. The confirmation shows its error only once it was left or «Create account» was pressed:
@@ -145,6 +147,13 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
   with no «Couldn’t load your favourites»: a guest has no favourites to load (`loadFavorites` resolves). (#86) That
   check is the favourites' own, a hotfix: a press on the star still shows «Couldn’t add …» to a user signed out by
   it. One handling of a session that ends during any request, in place of the hotfix, is #105.
+- The token and the refresh of a request of the user live in `lib/api`, not in each task: the app gives it
+  `configureApiSession({ getAccessToken, refreshSession })` once on start (`connectApiToSession`), and an adapter of
+  the user only says `withSession`. The core keeps no token — it reads the one of `sessionStore` at each request, so a
+  request right after a sign-in or a sign-out goes with the token of the moment — and its only state is the refresh
+  that runs, which the requests answered `401` meanwhile wait for. The refresh is shared, so one request that is
+  cancelled does not cancel it. Rejected: a token kept in `lib/api` in step with the store by a listener — two places
+  for one token. (#109)
 - Nothing of the tokens is stored on the server, and no cookie holds them: the client keeps both, the simplest
   scheme. Its cost: a stolen refresh token works for its 30 days, a sign-out cannot revoke it, and it is not
   one-time — a one-time token needs the server to remember that it was used. A refresh cookie (`__session`, the only

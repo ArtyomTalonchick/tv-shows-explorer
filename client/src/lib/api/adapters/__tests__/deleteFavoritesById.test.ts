@@ -1,6 +1,11 @@
+import { configureApiSession } from "~/lib/api";
 import { deleteFavoritesById } from "../deleteFavoritesById";
 
 describe("deleteFavoritesById", () => {
+    beforeEach(() => {
+        configureApiSession({ getAccessToken: () => "access", refreshSession: async () => {} });
+    });
+
     afterEach(() => {
         vi.unstubAllGlobals();
     });
@@ -9,7 +14,7 @@ describe("deleteFavoritesById", () => {
         const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
         vi.stubGlobal("fetch", fetchMock);
 
-        await expect(deleteFavoritesById({ id: 17861, accessToken: "access" })).resolves.toBeUndefined();
+        await expect(deleteFavoritesById({ id: 17861 })).resolves.toBeUndefined();
         const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         expect(url).toBe("/api/favorites/17861");
         expect(init.method).toBe("DELETE");
@@ -22,6 +27,6 @@ describe("deleteFavoritesById", () => {
             vi.fn(async () => new Response(null, { status: 502 })),
         );
 
-        await expect(deleteFavoritesById({ id: 17861, accessToken: "access" })).rejects.toThrow("502");
+        await expect(deleteFavoritesById({ id: 17861 })).rejects.toThrow("502");
     });
 });
