@@ -1,6 +1,6 @@
-import { fetchJson, HttpError, sessionResponseSchema, type RefreshBody } from "@tv-shows-explorer/shared";
+import { HttpError } from "@tv-shows-explorer/shared";
+import { postSessionRefresh } from "~/lib/api";
 import { getRefreshToken, setSessionInStore } from "~/stores/sessionStore";
-import { API_URL } from "~/tasks/constants";
 import { signOut } from "./signOut";
 
 // Exchanges the kept refresh token for a new session when the access token has run out (`fetchAsUser`), so an
@@ -16,12 +16,7 @@ export const refreshSession = async (signal?: AbortSignal): Promise<void> => {
     const isAsked = (): boolean => getRefreshToken() === refreshToken;
 
     try {
-        const body: RefreshBody = { refreshToken };
-        const session = await fetchJson(`${API_URL}/session/refresh`, sessionResponseSchema, {
-            method: "POST",
-            body,
-            signal,
-        });
+        const session = await postSessionRefresh({ refreshToken, signal });
         if (isAsked()) {
             setSessionInStore(session);
         }

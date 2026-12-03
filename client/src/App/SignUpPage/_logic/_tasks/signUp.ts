@@ -1,5 +1,5 @@
-import { fetchJson, HttpError, sessionResponseSchema, type Credentials, type Show } from "@tv-shows-explorer/shared";
-import { API_URL } from "~/tasks/constants";
+import { HttpError, type Credentials, type Show } from "@tv-shows-explorer/shared";
+import { postUsers } from "~/lib/api";
 import { keepSession } from "~/tasks/session/keepSession";
 
 // How a sign-up ended: the account is made and signed in, the email already has one, or there was no answer.
@@ -10,10 +10,7 @@ export type SignUpResult = "signed-up" | "email-taken" | "failed";
 // were.
 export const signUp = async (credentials: Credentials, pending: Omit<Show, "rating"> | null): Promise<SignUpResult> => {
     try {
-        const session = await fetchJson(`${API_URL}/users`, sessionResponseSchema, {
-            method: "POST",
-            body: credentials,
-        });
+        const session = await postUsers(credentials);
         await keepSession(session, pending);
         return "signed-up";
     } catch (error) {
