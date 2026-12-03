@@ -26,7 +26,7 @@ const ids = (shows: Show[]): number[] => shows.map(({ id }) => id);
 
 describe("getShowsPage", () => {
     it("gives the first three of all the shows and the genres of all of them", () => {
-        expect(getShowsPage(FOUND, { genre: null, page: 1 })).toEqual({
+        expect(getShowsPage(FOUND, { genre: null, page: 1, perPage: 3 })).toEqual({
             shows: FOUND.slice(0, 3),
             genres: [
                 { genre: "Drama", count: 5 },
@@ -41,22 +41,38 @@ describe("getShowsPage", () => {
     });
 
     it("pages the shows of the genre and counts them, with the genres of all the found shows", () => {
-        const page = getShowsPage(FOUND, { genre: "Drama", page: 2 });
+        const page = getShowsPage(FOUND, { genre: "Drama", page: 2, perPage: 3 });
 
         expect(ids(page.shows)).toEqual([5, 6]);
         expect(page).toMatchObject({ found: 6, genre: "Drama", total: 5, page: 2 });
         expect(page.genres).toHaveLength(2);
     });
 
+    it("pages by the asked page size", () => {
+        const page = getShowsPage(FOUND, { genre: null, page: 2, perPage: 4 });
+
+        expect(ids(page.shows)).toEqual([5, 6]);
+        expect(page).toMatchObject({ total: 6, page: 2, perPage: 4 });
+    });
+
     it("gives the last page for a page past it", () => {
-        const page = getShowsPage(FOUND, { genre: "Comedy", page: 3 });
+        const page = getShowsPage(FOUND, { genre: "Comedy", page: 3, perPage: 3 });
 
         expect(ids(page.shows)).toEqual([2, 5]);
         expect(page.page).toBe(1);
     });
 
     it("gives an empty page 1 for a genre no show has, and for no shows", () => {
-        expect(getShowsPage(FOUND, { genre: "Western", page: 2 })).toMatchObject({ shows: [], total: 0, page: 1 });
-        expect(getShowsPage([], { genre: null, page: 1 })).toMatchObject({ shows: [], genres: [], found: 0, page: 1 });
+        expect(getShowsPage(FOUND, { genre: "Western", page: 2, perPage: 3 })).toMatchObject({
+            shows: [],
+            total: 0,
+            page: 1,
+        });
+        expect(getShowsPage([], { genre: null, page: 1, perPage: 3 })).toMatchObject({
+            shows: [],
+            genres: [],
+            found: 0,
+            page: 1,
+        });
     });
 });

@@ -49,6 +49,14 @@ describe("GET /api/shows", () => {
         });
     });
 
+    it("answers a page of the asked size", async () => {
+        vi.stubGlobal("fetch", respond([1, 2, 3, 4, 5].map((id) => tvmazeShow(id, ["Drama"]))));
+
+        const response = await app.request("/?q=dark&perPage=4");
+
+        expect(await response.json()).toMatchObject({ shows: { length: 4 }, total: 5, page: 1, perPage: 4 });
+    });
+
     it("answers 400 and asks nothing of TVmaze without a query or with a wrong page", async () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
@@ -56,6 +64,7 @@ describe("GET /api/shows", () => {
         expect((await app.request("/")).status).toBe(400);
         expect((await app.request("/?q=%20")).status).toBe(400);
         expect((await app.request("/?q=dark&page=0")).status).toBe(400);
+        expect((await app.request("/?q=dark&perPage=0")).status).toBe(400);
         expect(fetchMock).not.toHaveBeenCalled();
     });
 

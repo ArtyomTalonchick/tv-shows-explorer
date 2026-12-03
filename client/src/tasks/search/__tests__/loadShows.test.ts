@@ -46,6 +46,7 @@ describe("loadShows", () => {
             query: "dark",
             genre: "Drama",
             page: 2,
+            perPage: 3,
             signal: expect.any(AbortSignal),
         });
         expect(searchStore.getState()).toMatchObject({

@@ -18,6 +18,9 @@ import { hasShows } from "~/logic/search/hasShows";
 // between. Tuned by hand, with the network throttled in DevTools.
 const LATE_ANSWER_DELAY = 200;
 
+// The shows a page holds: a row of cards.
+const PER_PAGE = 3;
+
 type LoadShowsOptions = {
     // A failure keeps the found shows on screen and brings back their genre and page, and the task rejects, so the
     // caller can say so: another genre or page that did not load. Without it, or with no found shows on screen, a
@@ -29,9 +32,9 @@ type LoadShowsOptions = {
     present?: PresentChange;
 };
 
-// Asks the server for the query, the genre and the page of the search store, and keeps the answer there. The latest
-// call wins: it cancels the request on its way, and an answer to a request no longer current is dropped. Found shows
-// stay on screen while it loads, until the answer is late; an empty or failed answer does not.
+// Asks the server for the query, the genre and the page of the search store, `PER_PAGE` shows long, and keeps the
+// answer there. The latest call wins: it cancels the request on its way, and an answer to a request no longer current
+// is dropped. Found shows stay on screen while it loads, until the answer is late; an empty or failed answer does not.
 export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions = {}): Promise<void> => {
     const query = getAskedQuery();
     const genre = getAskedGenre();
@@ -68,7 +71,7 @@ export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions
     }, LATE_ANSWER_DELAY);
 
     try {
-        const data = await getShows({ query, genre, page, signal: controller.signal });
+        const data = await getShows({ query, genre, page, perPage: PER_PAGE, signal: controller.signal });
         // Stopped as soon as the answer is here, so the answer does not meet the skeletons on its way.
         clearTimeout(lateTimer);
         await show(ifCurrent(() => finishRequestInStore({ query, data, failed: false })));
