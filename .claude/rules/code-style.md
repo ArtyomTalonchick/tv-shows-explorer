@@ -80,6 +80,10 @@ followed by hand. A new preference the owner states during a task is added when 
 - No layer with nothing of its own: no object that only groups functions under one name (`flag.choice` over
   `choiceFlag`), and no general function that the code calls once and exports only for a test (a schema builder
   taking any registry): the code is written for the one case it has, inline in its file. (#89)
+- The state of a module that is not a store — a lib module's session and its running refresh — is one object of its
+  own on `globalThis` (`apiSessionState`, as `searchCache` on the server), not several `const` holders spread over
+  its files. A function of the module reads what it needs from that state itself (`getInitWithSession(init)` takes
+  the access token), rather than having it passed in by each caller. (#109)
 
 ## Imports and files
 
@@ -88,6 +92,8 @@ followed by hand. A new preference the owner states during a task is added when 
   `@tv-shows-explorer/shared`), then `~/`, then relative paths. ESLint `import-x/order`. (#27)
 - Tests live in `__tests__/` next to the code they test, never beside source files. A test imports the code of the
   folder that holds `__tests__/` relatively (`../useShowsRequest`), anything else through `~/`. (#8)
+- No import cycle between files, not even of a type alone: two files that need one type take it from the one that
+  needs nothing of the other (`configureApiSession` imports `ApiSessionState`, never the reverse). (#109)
 
 ## Tools
 

@@ -18,6 +18,10 @@ server's routes. How the preferences are collected: `code-style.md`.
   caller. The body is built from the fields by name, never spread from the object. (#104) A request of the user says
   `withSession` to `requestApi`, and `lib/api` sends the token and refreshes it on a `401` itself: no task passes a
   token. (#109)
+- An adapter is the request alone: it sends and answers, with no logic over the answer (`postSessionRefresh` rejects
+  on a refused token as on any failure). What a refused refresh means is told by `lib/api` itself: it hands the task
+  `refreshSession` a handler (`refreshRequestHandler`) that sends the request and answers `null` for a 401 or 400, so
+  neither the adapter nor the task checks status codes. (#109)
 - The app's tasks folder is grouped by subject, a subject inside a wider one where it belongs to it:
   `tasks/session/startSession`, `tasks/session/jwt/verifyToken`, not `tasks/jwt/` next to `tasks/startSession`. (#69)
 
