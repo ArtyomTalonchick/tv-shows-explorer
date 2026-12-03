@@ -31,6 +31,10 @@ followed by hand. A new preference the owner states during a task is added when 
   - Except a one-line function that only calls another one and waits for nothing: `const handleRetry = () => void
     loadShows();`, with no return type; `void` says that no one waits for the call. A function with more than one
     call keeps its body and its return type. ESLint `allowConciseArrowFunctionExpressionsStartingWithVoid`. (#48)
+- A parameter typed by an object written in place gets a named type above the function, not the literal inside the
+  parameter list: `type RequestApiInit = JsonRequestInit & Pick<ApiOptions, "accessToken">`,
+  `type DeleteFavoritesByIdParams = ApiOptions & { id: number }`. An intersection of named types alone
+  (`ShowsQuery & ApiOptions`) stays in place. (#104)
 - A function's name and its return type say the same thing: `issueTokens` returns `SessionTokens`. When callers
   need more than that, a second function adds it under its own name and type (`startSession` returns
   `SessionResponse`, the tokens and the user), rather than the first one returning more than its name says. (#69)
