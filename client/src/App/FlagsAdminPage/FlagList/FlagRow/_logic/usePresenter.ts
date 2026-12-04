@@ -14,10 +14,12 @@ export type FlagControlProps = FlagRowProps & {
 // The kind of a flag picks its control.
 export type FlagKind = (typeof featureFlags)[FeatureFlagName]["kind"];
 
+// A text field takes the whole width, below the head; a switch or segments sit beside it.
+export type FlagControlPlace = "side" | "below";
+
 type UsePresenterResult = FlagRowProps & {
     kind: FlagKind;
-    // A text field takes the whole width, below the head; a switch or segments sit beside it.
-    control: "side" | "below";
+    control: FlagControlPlace;
     controlProps: FlagControlProps;
 };
 
