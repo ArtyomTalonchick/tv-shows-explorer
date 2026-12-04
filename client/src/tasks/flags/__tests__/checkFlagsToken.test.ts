@@ -1,12 +1,12 @@
 import { HttpError } from "@tv-shows-explorer/shared";
 import { getFlagsToken } from "~/lib/api";
-import { getStatus } from "~/stores/flagsAdminStore";
+import { getStatus, getToken } from "~/stores/flagsAdminStore";
 import { checkFlagsToken } from "../checkFlagsToken";
 
 vi.mock("~/lib/api", () => ({ getFlagsToken: vi.fn() }));
 
 describe("checkFlagsToken", () => {
-    it("is checking while the request runs, and valid once the server accepts the token", async () => {
+    it("keeps the token, is checking while the request runs, and valid once the server accepts the token", async () => {
         vi.mocked(getFlagsToken).mockResolvedValue();
 
         const checking = checkFlagsToken("secret");
@@ -14,6 +14,7 @@ describe("checkFlagsToken", () => {
         await checking;
 
         expect(getFlagsToken).toHaveBeenCalledWith({ token: "secret" });
+        expect(getToken()).toBe("secret");
         expect(getStatus()).toBe("valid");
     });
 
