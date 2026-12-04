@@ -38,4 +38,14 @@ describe("SegmentedControl", () => {
 
         expect(onChange).not.toHaveBeenCalled();
     });
+
+    it("is busy and asks for nothing while a change is on its way", () => {
+        const { onChange } = renderSegments({ value: "backdrop", loading: true });
+
+        fireEvent.click(screen.getByRole("radio", { name: "poster" }));
+
+        expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-busy", "true");
+        expect(screen.getByRole("radio", { name: "backdrop" })).toHaveAttribute("aria-checked", "true");
+        expect(onChange).not.toHaveBeenCalled();
+    });
 });

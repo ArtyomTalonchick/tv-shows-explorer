@@ -18,6 +18,7 @@ export const usePresenter = ({ name }: FlagSegmentsProps): SegmentedControlProps
         options: definition.kind === "choice" ? definition.options : [],
         value: String(value),
         onChange: (option) => void setFlag({ name, value: option }),
+        loading: pending !== undefined,
         label: definition.description,
     };
 };

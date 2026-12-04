@@ -7,12 +7,13 @@ export type { SegmentedControlProps } from "./_logic/usePresenter";
 
 // .segments of design/library: one value of a few, side by side in a round frame.
 export const SegmentedControl: FC<SegmentedControlProps> = (props) => {
-    const { label, disabled, segments } = usePresenter(props);
+    const { label, disabled, loading, segments } = usePresenter(props);
 
     return (
         <chakra.div
             role="radiogroup"
             aria-label={label}
+            aria-busy={loading}
             display="inline-flex"
             gap="1"
             p="1"
