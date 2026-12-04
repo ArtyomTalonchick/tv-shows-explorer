@@ -4,13 +4,15 @@ import { FlagCard } from "~/App/FlagsAdminPage/_components/FlagCard/FlagCard";
 import { FlagHead } from "./FlagHead/FlagHead";
 import { FlagSegments } from "./FlagSegments/FlagSegments";
 import { FlagSwitch } from "./FlagSwitch/FlagSwitch";
+import { FlagText } from "./FlagText/FlagText";
 import { usePresenter, type FlagKind, type FlagRowProps } from "./_logic/usePresenter";
 
-// The control of each kind of flag; the kinds with no control yet show none.
-const CONTROLS: Partial<Record<FlagKind, FC<FlagRowProps>>> = {
+// The control of each kind of flag.
+const CONTROLS = {
     choice: FlagSegments,
     toggle: FlagSwitch,
-};
+    text: FlagText,
+} satisfies Record<FlagKind, FC<FlagRowProps>>;
 
 // .flag-row of design/v0.4: one flag of the registry, with the control of its kind.
 export const FlagRow: FC<FlagRowProps> = (props) => {
@@ -27,7 +29,7 @@ export const FlagRow: FC<FlagRowProps> = (props) => {
                 justifyContent={{ base: "space-between", md: "flex-end" }}
                 gap="3"
             >
-                {Control && <Control name={name} />}
+                <Control name={name} />
             </chakra.div>
         </FlagCard>
     );
