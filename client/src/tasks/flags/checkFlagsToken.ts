@@ -1,14 +1,16 @@
 import { HttpError } from "@tv-shows-explorer/shared";
 import { getFlagsToken } from "~/lib/api";
+import { refreshFeatureFlags } from "~/lib/featureFlags";
 import { setStatusInStore, setTokenInStore } from "~/stores/flagsAdminStore";
 
 // Checks the flags token of the link the admin page was opened by: a token the server refuses is `denied`, a request
-// that fails is `failed`. The token is kept for Retry.
+// that fails is `failed`. The token is kept for Retry. The flags are read at the same time, so a valid token shows
+// them as the server holds them, not the defaults of the registry until the first poll.
 export const checkFlagsToken = async (token: string): Promise<void> => {
     setTokenInStore(token);
     setStatusInStore("checking");
     try {
-        await getFlagsToken({ token });
+        await Promise.all([getFlagsToken({ token }), refreshFeatureFlags()]);
         setStatusInStore("valid");
     } catch (error) {
         const isRefused = error instanceof HttpError && error.status === 403;

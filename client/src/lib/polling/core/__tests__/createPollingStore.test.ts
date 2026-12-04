@@ -94,4 +94,22 @@ describe("createPollingStore", () => {
         expect(store.getSnapshot()).toBe(INITIAL);
         expect(onChange).not.toHaveBeenCalled();
     });
+
+    it("asks at once on a refresh, with no subscriber too, and tells of the new value", async () => {
+        const load = answer("blue");
+        const store = createPollingStore({ load, interval: INTERVAL, initial: INITIAL });
+
+        await store.refresh();
+
+        expect(load).toHaveBeenCalledOnce();
+        expect(store.getSnapshot()).toEqual({ color: "blue" });
+    });
+
+    it("resolves a refresh whose request fails, keeping the last value", async () => {
+        const load = vi.fn().mockRejectedValue(new Error("offline"));
+        const store = createPollingStore({ load, interval: INTERVAL, initial: INITIAL });
+
+        await expect(store.refresh()).resolves.toBeUndefined();
+        expect(store.getSnapshot()).toBe(INITIAL);
+    });
 });

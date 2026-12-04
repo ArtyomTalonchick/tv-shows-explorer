@@ -13,6 +13,8 @@ type PollingStoreOptions<T> = {
 export type PollingStore<T> = {
     subscribe: (onChange: () => void) => () => void;
     getSnapshot: () => T;
+    // Asks now, whoever subscribes, and resolves when the answer is read; never rejects.
+    refresh: () => Promise<void>;
 };
 
 type PollingStoreState<T> = {
@@ -23,7 +25,7 @@ type PollingStoreState<T> = {
 
 // A value polled with `load` while anyone subscribes (`pollWhileVisible`): the first subscriber starts the polling,
 // the last one stops it. A failed request keeps the last value, and an answer equal to it keeps the same object, so
-// a reader sees a change only when there is one.
+// a reader sees a change only when there is one. `refresh` asks at once, between the polls.
 export const createPollingStore = <T extends object>({
     load,
     interval,
@@ -59,5 +61,5 @@ export const createPollingStore = <T extends object>({
         return (): void => unsubscribe(onChange);
     };
 
-    return { subscribe, getSnapshot: () => state.snapshot };
+    return { subscribe, getSnapshot: () => state.snapshot, refresh: poll };
 };
