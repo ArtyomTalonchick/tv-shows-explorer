@@ -16,6 +16,7 @@ export const usePresenter = ({ name }: FlagSwitchProps): SwitchProps => {
     return {
         checked: value === true,
         onChange: (checked) => void setFlag({ name, value: checked }),
+        loading: pending !== undefined,
         label: featureFlags[name].description,
     };
 };

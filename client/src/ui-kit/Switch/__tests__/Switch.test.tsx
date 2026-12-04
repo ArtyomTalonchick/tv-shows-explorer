@@ -34,4 +34,14 @@ describe("Switch", () => {
 
         expect(onChange).not.toHaveBeenCalled();
     });
+
+    it("is busy and asks for nothing while a change is on its way", () => {
+        const { onChange, control } = renderSwitch({ checked: true, loading: true });
+
+        fireEvent.click(control);
+
+        expect(control).toHaveAttribute("aria-busy", "true");
+        expect(control).toHaveTextContent("On");
+        expect(onChange).not.toHaveBeenCalled();
+    });
 });
