@@ -2,11 +2,13 @@ import { chakra } from "@chakra-ui/react";
 import type { FC } from "react";
 import { FlagCard } from "~/App/FlagsAdminPage/_components/FlagCard/FlagCard";
 import { FlagHead } from "./FlagHead/FlagHead";
+import { FlagSegments } from "./FlagSegments/FlagSegments";
 import { FlagSwitch } from "./FlagSwitch/FlagSwitch";
 import { usePresenter, type FlagKind, type FlagRowProps } from "./_logic/usePresenter";
 
 // The control of each kind of flag; the kinds with no control yet show none.
 const CONTROLS: Partial<Record<FlagKind, FC<FlagRowProps>>> = {
+    choice: FlagSegments,
     toggle: FlagSwitch,
 };
 
