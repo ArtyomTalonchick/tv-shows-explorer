@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { checkFlagsToken } from "./_tasks/checkFlagsToken";
-
-// Where the check of the token of the link is: the page shows the flags only to a valid one.
-export type FlagsStatus = "checking" | "valid" | "denied" | "failed";
+import { useStatus } from "~/stores/flagsAdminStore";
+import { checkFlagsToken } from "~/tasks/flags/checkFlagsToken";
+import type { FlagsStatus } from "~/types/FlagsStatus";
 
 type UsePresenterResult = {
     status: FlagsStatus;
@@ -15,17 +14,10 @@ type UsePresenterResult = {
 export const usePresenter = (): UsePresenterResult => {
     const { hash } = useLocation();
     const token = new URLSearchParams(hash.slice(1)).get("token") ?? "";
-    const [status, setStatus] = useState<FlagsStatus>("checking");
+    const status = useStatus();
 
     useEffect(() => {
-        void (async (): Promise<void> => {
-            try {
-                const isValid = await checkFlagsToken(token);
-                setStatus(isValid ? "valid" : "denied");
-            } catch {
-                setStatus("failed");
-            }
-        })();
+        void checkFlagsToken(token);
     }, [token]);
 
     return { status };

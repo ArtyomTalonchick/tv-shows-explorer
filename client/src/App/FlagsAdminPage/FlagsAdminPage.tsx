@@ -2,11 +2,12 @@ import { Box, Container, Heading, Link, Text } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { Logo } from "~/App/_components/Logo/Logo";
+import type { FlagsStatus } from "~/types/FlagsStatus";
 import { FlagList } from "./FlagList/FlagList";
 import { FlagsFailed } from "./FlagsFailed/FlagsFailed";
 import { FlagsDenied } from "./FlagsDenied/FlagsDenied";
 import { FlagsLoading } from "./FlagsLoading/FlagsLoading";
-import { usePresenter, type FlagsStatus } from "./_logic/usePresenter";
+import { usePresenter } from "./_logic/usePresenter";
 
 // What the page shows below its title, by where the check of the token is.
 const CONTENTS = {
