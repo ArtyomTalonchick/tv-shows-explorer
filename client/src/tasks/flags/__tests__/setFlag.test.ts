@@ -1,6 +1,6 @@
 import { putFlagsByName } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
-import { getPendingByName, setTokenInStore } from "~/stores/flagsAdminStore";
+import { forgetPendingInStore, getPendingByName, setPendingInStore, setTokenInStore } from "~/stores/flagsAdminStore";
 import { setFlag } from "../setFlag";
 
 vi.mock("~/lib/api", () => ({ putFlagsByName: vi.fn() }));
@@ -8,6 +8,7 @@ vi.mock("~/lib/featureFlags", () => ({ refreshFeatureFlags: vi.fn() }));
 
 describe("setFlag", () => {
     beforeEach(() => {
+        vi.clearAllMocks();
         setTokenInStore("secret");
     });
 
@@ -39,5 +40,18 @@ describe("setFlag", () => {
 
         expect(getPendingByName("showCard")).toBeUndefined();
         expect(refreshFeatureFlags).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { name: "signUp" as const, pending: false },
+        { name: "announcement" as const, pending: null },
+    ])("sends nothing while a value of $name is being saved ($pending)", async ({ name, pending }) => {
+        setPendingInStore(name, pending);
+
+        await setFlag({ name, value: true });
+
+        expect(putFlagsByName).not.toHaveBeenCalled();
+        expect(getPendingByName(name)).toBe(pending);
+        forgetPendingInStore(name);
     });
 });

@@ -1,7 +1,7 @@
 import type { FeatureFlagName, FeatureFlags } from "@tv-shows-explorer/shared";
 import { putFlagsByName } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
-import { forgetPendingInStore, getToken, setPendingInStore } from "~/stores/flagsAdminStore";
+import { forgetPendingInStore, getPendingByName, getToken, setPendingInStore } from "~/stores/flagsAdminStore";
 
 type SetFlagParams<N extends FeatureFlagName> = {
     name: N;
@@ -11,7 +11,11 @@ type SetFlagParams<N extends FeatureFlagName> = {
 // Saves the value of one flag with the token of the page's link. The control shows the value at once, while it is
 // being saved, and the flags are read again before it lets go, so it does not jump back until the next poll. A
 // failed request lets go too, so the control shows the saved value again, and rejects as `putFlagsByName` does.
+// One save of a flag at a time: a call while its value is being saved does nothing.
 export const setFlag = async <N extends FeatureFlagName>({ name, value }: SetFlagParams<N>): Promise<void> => {
+    if (getPendingByName(name) !== undefined) {
+        return;
+    }
     setPendingInStore(name, value);
     try {
         await putFlagsByName({ name, value, token: getToken() });
