@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FieldProps } from "~/ui-kit/Field/Field";
+import type { FieldButtonProps } from "~/ui-kit/FieldButton/FieldButton";
 
 // The props of a field, but its type and its end: a password field chooses them itself.
 export type PasswordFieldProps = Omit<FieldProps, "type" | "endElement">;
@@ -7,7 +8,7 @@ export type PasswordFieldProps = Omit<FieldProps, "type" | "endElement">;
 type UsePresenterResult = {
     // The props of the field: the caller's, with the type the eye chose.
     fieldProps: FieldProps;
-    eye: { label: string; icon: "eye" | "eye-off"; disabled: boolean; onClick: () => void };
+    eye: FieldButtonProps;
 };
 
 export const usePresenter = (props: PasswordFieldProps): UsePresenterResult => {
