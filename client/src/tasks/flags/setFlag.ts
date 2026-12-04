@@ -3,7 +3,8 @@ import { putFlagsByName } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
 import { forgetPendingInStore, getPendingByName, getToken, setPendingInStore } from "~/stores/flagsAdminStore";
 
-type SetFlagParams<N extends FeatureFlagName> = {
+// A new value of one flag, typed by its name: a choice flag takes one of its options, a toggle a boolean.
+export type FlagChange<N extends FeatureFlagName> = {
     name: N;
     value: FeatureFlags[N];
 };
@@ -12,7 +13,7 @@ type SetFlagParams<N extends FeatureFlagName> = {
 // being saved, and the flags are read again before it lets go, so it does not jump back until the next poll. A
 // failed request lets go too, so the control shows the saved value again, and rejects as `putFlagsByName` does.
 // One save of a flag at a time: a call while its value is being saved does nothing.
-export const setFlag = async <N extends FeatureFlagName>({ name, value }: SetFlagParams<N>): Promise<void> => {
+export const setFlag = async <N extends FeatureFlagName>({ name, value }: FlagChange<N>): Promise<void> => {
     if (getPendingByName(name) !== undefined) {
         return;
     }
