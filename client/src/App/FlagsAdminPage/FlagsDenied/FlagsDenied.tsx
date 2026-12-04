@@ -3,7 +3,7 @@ import type { FC } from "react";
 import { StateMessage } from "~/ui-kit/StateMessage/StateMessage";
 
 // The flags admin opened by a link with no flags token, or a wrong one: no flags, only what to do.
-export const FlagsInvalid: FC = () => {
+export const FlagsDenied: FC = () => {
     return (
         <Box flex="1" display="grid">
             <StateMessage

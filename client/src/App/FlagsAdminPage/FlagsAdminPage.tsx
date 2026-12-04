@@ -3,23 +3,25 @@ import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { Logo } from "~/App/_components/Logo/Logo";
 import { FlagList } from "./FlagList/FlagList";
-import { FlagsInvalid } from "./FlagsInvalid/FlagsInvalid";
+import { FlagsFailed } from "./FlagsFailed/FlagsFailed";
+import { FlagsDenied } from "./FlagsDenied/FlagsDenied";
 import { FlagsLoading } from "./FlagsLoading/FlagsLoading";
-import { usePresenter, type FlagsContent } from "./_logic/usePresenter";
+import { usePresenter, type FlagsStatus } from "./_logic/usePresenter";
 
-// What the page shows below its title, by what the check of the token found.
+// What the page shows below its title, by where the check of the token is.
 const CONTENTS = {
     checking: FlagsLoading,
-    list: FlagList,
-    invalid: FlagsInvalid,
-} satisfies Record<FlagsContent, FC>;
+    valid: FlagList,
+    denied: FlagsDenied,
+    failed: FlagsFailed,
+} satisfies Record<FlagsStatus, FC>;
 
 // The flags admin page of design/v0.4, `/admin/flags`: the compact header with the logo, the title, and every flag
 // of the registry in a narrow column. No page of the app links to it: it is opened by the flags link, and shows the
 // flags only to its token.
 export const FlagsAdminPage: FC = () => {
-    const { content } = usePresenter();
-    const Content = content && CONTENTS[content];
+    const { status } = usePresenter();
+    const Content = CONTENTS[status];
 
     return (
         <Box minH="100dvh" display="flex" flexDirection="column">
@@ -57,7 +59,7 @@ export const FlagsAdminPage: FC = () => {
                     </Heading>
                     <Text textStyle="lead">A change reaches every open page at once.</Text>
                 </Box>
-                {Content && <Content />}
+                <Content />
             </Box>
         </Box>
     );

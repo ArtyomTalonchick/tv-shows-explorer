@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { checkFlagsToken } from "./_tasks/checkFlagsToken";
 
-// What the page shows below its title: skeletons while the token is checked, then the flags, or why there are none.
-export type FlagsContent = "checking" | "list" | "invalid";
+// Where the check of the token of the link is: the page shows the flags only to a valid one.
+export type FlagsStatus = "checking" | "valid" | "denied" | "failed";
 
 type UsePresenterResult = {
-    // `null` when the check fails.
-    content: FlagsContent | null;
+    status: FlagsStatus;
 };
 
 // The token comes in the hash of the link, `#token=…`, so it is neither sent with the page nor put in a `Referer`.
@@ -16,18 +15,18 @@ type UsePresenterResult = {
 export const usePresenter = (): UsePresenterResult => {
     const { hash } = useLocation();
     const token = new URLSearchParams(hash.slice(1)).get("token") ?? "";
-    const [content, setContent] = useState<FlagsContent | null>("checking");
+    const [status, setStatus] = useState<FlagsStatus>("checking");
 
     useEffect(() => {
         void (async (): Promise<void> => {
             try {
                 const isValid = await checkFlagsToken(token);
-                setContent(isValid ? "list" : "invalid");
+                setStatus(isValid ? "valid" : "denied");
             } catch {
-                setContent(null);
+                setStatus("failed");
             }
         })();
     }, [token]);
 
-    return { content };
+    return { status };
 };
