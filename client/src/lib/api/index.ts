@@ -9,3 +9,4 @@ export * from "./adapters/postSession";
 export * from "./adapters/postSessionRefresh";
 export * from "./adapters/postUsers";
 export * from "./adapters/putFavoritesById";
+export * from "./adapters/putFlagsByName";
