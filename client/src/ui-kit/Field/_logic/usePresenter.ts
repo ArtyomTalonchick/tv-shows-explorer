@@ -1,25 +1,18 @@
-import type { HTMLChakraProps } from "@chakra-ui/react";
-import { useId, type ChangeEvent, type ReactNode, type Ref } from "react";
+import { useId, type ReactNode } from "react";
+import type { TextInputProps } from "~/ui-kit/TextInput/TextInput";
 
-// The props of the input itself (`type`, `placeholder`, `autoComplete`, `disabled`, `onBlur`, `ref`…) go to it as they
-// are. Taken over here: the value is a string, and `onChange` gets it instead of the event.
-export type FieldProps = Omit<HTMLChakraProps<"input">, "value" | "onChange"> & {
+// The props of the input in its frame, with a label above and a note under it.
+export type FieldProps = TextInputProps & {
     label: string;
-    value: string;
-    onChange: (value: string) => void;
     // Under the field while it has no error: what the value must be.
     hint?: string;
     // Under the field in place of the hint, and the field is marked invalid; it may hold a link.
     error?: ReactNode;
-    // Inside the frame after the input: a button of a field that extends this one, such as the eye of a password.
-    endElement?: ReactNode;
-    // Chakra's props leave out the ref; it goes to the input too.
-    ref?: Ref<HTMLInputElement>;
 };
 
-type UsePresenterResult = Pick<FieldProps, "label" | "value" | "hint" | "error" | "endElement"> & {
-    // The rest of the props, for the input.
-    inputProps: HTMLChakraProps<"input"> & { ref?: Ref<HTMLInputElement> };
+type UsePresenterResult = Pick<FieldProps, "label" | "hint" | "error"> & {
+    // The rest of the props, for the input in its frame.
+    textInputProps: TextInputProps;
     // The error is shown in place of the hint.
     isInvalid: boolean;
     // `aria-invalid` of the input: absent while it is valid.
@@ -30,18 +23,9 @@ type UsePresenterResult = Pick<FieldProps, "label" | "value" | "hint" | "error" 
     noteId: string;
     // `aria-describedby` of the input: the note, while there is one.
     describedBy: string | undefined;
-    handleChange: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
-export const usePresenter = ({
-    label,
-    value,
-    onChange,
-    hint,
-    error,
-    endElement,
-    ...inputProps
-}: FieldProps): UsePresenterResult => {
+export const usePresenter = ({ label, hint, error, ...textInputProps }: FieldProps): UsePresenterResult => {
     const inputId = useId();
     const noteId = useId();
     const isInvalid = error !== undefined && error !== null;
@@ -49,16 +33,13 @@ export const usePresenter = ({
 
     return {
         label,
-        value,
         hint,
         error,
-        endElement,
-        inputProps,
+        textInputProps,
         isInvalid,
         ariaInvalid: isInvalid ? true : undefined,
         inputId,
         noteId,
         describedBy: hasNote ? noteId : undefined,
-        handleChange: (event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
     };
 };
