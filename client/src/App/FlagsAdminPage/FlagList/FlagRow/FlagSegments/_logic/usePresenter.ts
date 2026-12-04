@@ -1,6 +1,8 @@
 import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import type { SegmentedControlProps } from "~/ui-kit/SegmentedControl/SegmentedControl";
 import { useFeatureFlag } from "~/lib/featureFlags";
+import { usePendingByName } from "~/stores/flagsAdminStore";
+import { setFlag } from "~/tasks/flags/setFlag";
 
 export type FlagSegmentsProps = {
     name: FeatureFlagName;
@@ -8,13 +10,14 @@ export type FlagSegmentsProps = {
 
 export const usePresenter = ({ name }: FlagSegmentsProps): SegmentedControlProps => {
     const definition = featureFlags[name];
-    const value = useFeatureFlag(name);
+    const saved = useFeatureFlag(name);
+    const pending = usePendingByName(name);
+    const value = pending === undefined ? saved : pending;
 
     return {
         options: definition.kind === "choice" ? definition.options : [],
         value: String(value),
-        // Not saved yet: the change goes to the server with the save of the flags.
-        onChange: () => undefined,
+        onChange: (option) => void setFlag({ name, value: option }),
         label: definition.description,
     };
 };

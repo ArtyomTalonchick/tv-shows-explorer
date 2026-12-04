@@ -1,18 +1,21 @@
 import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import type { SwitchProps } from "~/ui-kit/Switch/Switch";
 import { useFeatureFlag } from "~/lib/featureFlags";
+import { usePendingByName } from "~/stores/flagsAdminStore";
+import { setFlag } from "~/tasks/flags/setFlag";
 
 export type FlagSwitchProps = {
     name: FeatureFlagName;
 };
 
 export const usePresenter = ({ name }: FlagSwitchProps): SwitchProps => {
-    const value = useFeatureFlag(name);
+    const saved = useFeatureFlag(name);
+    const pending = usePendingByName(name);
+    const value = pending === undefined ? saved : pending;
 
     return {
         checked: value === true,
-        // Not saved yet: the change goes to the server with the save of the flags.
-        onChange: () => undefined,
+        onChange: (checked) => void setFlag({ name, value: checked }),
         label: featureFlags[name].description,
     };
 };
