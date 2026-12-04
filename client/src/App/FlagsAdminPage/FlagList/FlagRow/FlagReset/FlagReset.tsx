@@ -7,12 +7,13 @@ export type { FlagResetProps } from "./_logic/usePresenter";
 
 // .flag-row__reset of design/v0.4: puts the flag back to its default; disabled while the value is the default.
 export const FlagReset: FC<FlagResetProps> = (props) => {
-    const { disabled } = usePresenter(props);
+    const { disabled, onClick } = usePresenter(props);
 
     return (
         <chakra.button
             type="button"
             disabled={disabled}
+            onClick={onClick}
             display="inline-flex"
             alignItems="center"
             gap="2"
