@@ -16,6 +16,9 @@ export const buttonRecipe = defineRecipe({
         _icon: { boxSize: "1.25em" },
         // .btn.is-loading: a request is on its way; the button keeps its colour, not the look of a disabled one.
         _loading: { opacity: "1", filter: "none", cursor: "progress" },
+        // .btn:disabled: a button that cannot be pressed now is grey, not its colour faded. A loading button is
+        // disabled too, and keeps its colour.
+        "&:disabled:not([data-loading])": { bg: "bg.muted", color: "fg.subtle", opacity: "1", cursor: "not-allowed" },
     },
     variants: {
         variant: {
