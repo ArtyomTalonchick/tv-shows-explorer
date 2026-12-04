@@ -1,6 +1,6 @@
-import { chakra } from "@chakra-ui/react";
 import type { FeatureFlagName } from "@tv-shows-explorer/shared";
 import type { FC } from "react";
+import { FlagCard } from "~/App/FlagsAdminPage/_components/FlagCard/FlagCard";
 import { FlagHead } from "./FlagHead/FlagHead";
 
 type FlagRowProps = {
@@ -10,18 +10,8 @@ type FlagRowProps = {
 // .flag-row of design/v0.4: one flag of the registry.
 export const FlagRow: FC<FlagRowProps> = ({ name }) => {
     return (
-        <chakra.li
-            display="grid"
-            gridTemplateColumns="minmax(0, 1fr)"
-            alignItems="center"
-            gap="4"
-            p={{ base: "4", md: "6" }}
-            borderWidth="1px"
-            borderColor="border"
-            rounded="lg"
-            bg="bg.subtle"
-        >
+        <FlagCard control="below">
             <FlagHead name={name} />
-        </chakra.li>
+        </FlagCard>
     );
 };

@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { checkFlagsToken } from "./_tasks/checkFlagsToken";
 
-// What the page shows below its title once the token is checked: the flags, or why there are none.
-export type FlagsContent = "list" | "invalid";
+// What the page shows below its title: skeletons while the token is checked, then the flags, or why there are none.
+export type FlagsContent = "checking" | "list" | "invalid";
 
 type UsePresenterResult = {
-    // `null` while the token is checked, and when the check fails.
+    // `null` when the check fails.
     content: FlagsContent | null;
 };
 
@@ -16,7 +16,7 @@ type UsePresenterResult = {
 export const usePresenter = (): UsePresenterResult => {
     const { hash } = useLocation();
     const token = new URLSearchParams(hash.slice(1)).get("token") ?? "";
-    const [content, setContent] = useState<FlagsContent | null>(null);
+    const [content, setContent] = useState<FlagsContent | null>("checking");
 
     useEffect(() => {
         void (async (): Promise<void> => {

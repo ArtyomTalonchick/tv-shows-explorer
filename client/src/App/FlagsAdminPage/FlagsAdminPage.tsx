@@ -4,10 +4,12 @@ import { Link as RouterLink } from "react-router";
 import { Logo } from "~/App/_components/Logo/Logo";
 import { FlagList } from "./FlagList/FlagList";
 import { FlagsInvalid } from "./FlagsInvalid/FlagsInvalid";
+import { FlagsLoading } from "./FlagsLoading/FlagsLoading";
 import { usePresenter, type FlagsContent } from "./_logic/usePresenter";
 
 // What the page shows below its title, by what the check of the token found.
 const CONTENTS = {
+    checking: FlagsLoading,
     list: FlagList,
     invalid: FlagsInvalid,
 } satisfies Record<FlagsContent, FC>;
