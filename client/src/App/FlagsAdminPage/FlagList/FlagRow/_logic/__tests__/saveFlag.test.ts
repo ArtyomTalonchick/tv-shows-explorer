@@ -1,8 +1,8 @@
-import { setFlag } from "~/tasks/flags/setFlag";
 import { toaster } from "~/ui-kit/toast/toaster";
+import { setFlag } from "../_tasks/setFlag";
 import { saveFlag } from "../saveFlag";
 
-vi.mock("~/tasks/flags/setFlag", () => ({ setFlag: vi.fn() }));
+vi.mock("../_tasks/setFlag", () => ({ setFlag: vi.fn() }));
 
 const lastToast = () => vi.mocked(toaster.create).mock.lastCall?.[0];
 

@@ -1,5 +1,5 @@
 import type { FeatureFlagName } from "@tv-shows-explorer/shared";
-import type { FlagChange } from "~/tasks/flags/setFlag";
+import type { FlagChange } from "./_logic/_tasks/setFlag";
 
 // The way a control of the flags admin page saves its flag: it resolves to whether the value was saved, and shows a
 // failure itself.
