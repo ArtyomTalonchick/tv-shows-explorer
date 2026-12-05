@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Credentials, SessionResponse, User } from "@tv-shows-explorer/shared";
-import { hashPassword } from "~/lib/password/hashPassword";
+import { hashPassword } from "~/utils/password/hashPassword";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
 import { startSession } from "~/tasks/session/startSession";
 import { normalizeEmail } from "~/tasks/users/normalizeEmail";

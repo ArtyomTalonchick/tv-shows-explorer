@@ -1,6 +1,6 @@
 import { sign, verify } from "hono/jwt";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
-import { hashPassword } from "~/lib/password/hashPassword";
+import { hashPassword } from "~/utils/password/hashPassword";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
 import { session } from "../session";
 
