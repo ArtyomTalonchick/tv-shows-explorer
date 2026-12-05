@@ -21,6 +21,8 @@ The owner's preferences for Zustand stores and for the handlers that call tasks.
 - The logic of the data lives in the write: `addFavoriteInStore` keeps the list ordered by `addedAt`,
   `forgetSearchInStore` knows what «no search» is, `removeFavoriteInStore(id)` removes by id; and a read by id is a
   read of the store (`getFavoriteById(id)`), not a `find` repeated at each caller. (#45, #56, #64, #67, #74)
+- A write is a plain setter of one field (`setTokenInStore`, `setStatusInStore`), not one write that changes several
+  fields at once; a task calls the setters it needs. (#99)
 - A read or a write names its subject in one word, not the store's whole name: `rememberRemovedInStore`,
   `forgetRemovedInStore(id)`, `clearRemovedInStore`, `getRemovedById(id)` for the removed rows in `favoritesStore`,
   not `rememberRemovedFavoriteInStore`. (#56, #67, #74)
@@ -36,3 +38,8 @@ The owner's preferences for Zustand stores and for the handlers that call tasks.
 - What such a handler decides by — whether the show is saved, for the toast and Undo — is read from the store at the
   press (`getFavoriteById(id)`), not from a value of the render: a render can be stale between two quick presses.
   (#64)
+- A handler goes to a child by props only when several children share it (`onSave` of `FlagRow` for every
+  control); a handler of one child lives in that child's `_logic/` and its Presenter calls it
+  (`FlagReset/_logic/resetFlag`), with its task in `_logic/_tasks/`. (#99)
+- A handler that reads the store to call a task is a task of its own (`recheckFlagsToken` reads the token and checks
+  it again); the Presenter only hands it on. (#99)

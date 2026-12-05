@@ -60,6 +60,9 @@ the task is split into logically complete pieces instead, each with its own test
 task is the first to use them: a module whole, not half of it (a store with its whole API, not only the call the
 next commit needs). The plan says which commits these are and which commit puts them to use. (#61)
 
+A new control lands as its look first, with a stub handler, and what it does comes in a commit of its own: the look,
+then the logic. (#99)
+
 These go into the task's commit — its last one, when it has several — not a separate one:
 - The feature file in `requirements/` that the task changes or creates is updated to match the change.
 - A change the user can see gets a line under `## Unreleased` in `CHANGELOG.md`.

@@ -61,6 +61,9 @@ followed by hand. A new preference the owner states during a task is added when 
 - A condition of more than two parts gets a name: a constant, or a function when it is repeated or asked in more
   than one place (`hasShows(answer)`, `const asked = next === query && answered`). (#55)
 
+- A name says what the value means for the user: a status `denied` (no access), not `invalid`; `status` rather than
+  `content` for the state a page shows. (#99)
+
 - A collection is walked by its own methods — `forEach`, `map`, `filter`, `reduce` — not by `for...of` or
   `for...in`; a test over several inputs is `it.each`. ESLint `no-restricted-syntax`. (#26)
 

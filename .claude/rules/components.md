@@ -12,6 +12,9 @@ preferences are collected: `code-style.md`.
 - Markup comes from a component, never from a plain function or constant that returns JSX. A component whose whole
   markup depends on a case returns early — `if (…) { return …; } return …;` — not `return x ? <A /> : <B />`. (#62)
 - One component per screen and per state (loading, list, empty, error); the parent only chooses which to render. (#8)
+- The ui-kit is built of small pieces that extend each other: a base `TextInput` (frame, input, end element), and on
+  it `Field`, `PasswordField`, `ClearableInput`; a small part (`FieldButton`) rather than one big component that
+  does it all (a `SaveField` with Save inside was refused). (#99)
 
 ## Presenter and View
 
@@ -82,6 +85,15 @@ preferences are collected: `code-style.md`.
   } satisfies Record<Size, { root: HTMLChakraProps<"label">; input: HTMLChakraProps<"input"> }>;
   // View: const { size } = usePresenter(props); <chakra.label … {...SIZE_STYLES[size].root}>
   ```
+
+## Loading
+
+- A loader shows on what was pressed, and only for its own action: each control keeps its own loading state
+  (`useLoading(onSave)` of `utils/loading`), not one read from a value of the store that other actions set too.
+  Reset to default spins Reset, not the control whose value it changes; a control that another action holds is off,
+  with no spinner. (#99)
+- A loader does not move the layout: the spinner takes the place of the label, which stays at opacity 0, so the
+  control keeps its width. (#99)
 
 ## Forms
 
