@@ -1,6 +1,6 @@
 import { addFavoriteBodySchema, HttpError } from "@tv-shows-explorer/shared";
 import type { Context } from "hono";
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { favoriteParamsSchema } from "~/tasks/favorites/favoriteParamsSchema";
 import type { UserEnv } from "~/tasks/types";
 import { addFavorite } from "./_logic/_tasks/addFavorite/addFavorite";

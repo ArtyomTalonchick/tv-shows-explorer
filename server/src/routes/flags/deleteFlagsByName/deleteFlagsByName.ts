@@ -1,4 +1,4 @@
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { resetFeatureFlag } from "~/tasks/flags/resetFeatureFlag";
 import { flagParamsSchema } from "../flagParamsSchema";
 

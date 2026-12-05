@@ -1,4 +1,4 @@
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { signIn } from "./_logic/_tasks/signIn";
 import { signInBodySchema } from "./_logic/signInBodySchema";
 

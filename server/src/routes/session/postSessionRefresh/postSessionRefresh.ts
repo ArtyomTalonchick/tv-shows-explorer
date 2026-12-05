@@ -1,5 +1,5 @@
 import { refreshBodySchema } from "@tv-shows-explorer/shared";
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { refreshSession } from "./_logic/_tasks/refreshSession";
 
 // `POST /api/session/refresh` with a `RefreshBody`: a new pair of tokens for a valid refresh token, answering 200 with

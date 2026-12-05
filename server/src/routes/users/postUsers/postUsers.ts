@@ -1,5 +1,5 @@
 import { credentialsSchema } from "@tv-shows-explorer/shared";
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { signUp } from "./_logic/_tasks/signUp";
 
 // `POST /api/users` with `Credentials`: makes an account and signs it in, answering 201 with a `SessionResponse`.

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { readFlags } from "~/tasks/flags/readFlags";
 import { resetFeatureFlag } from "~/tasks/flags/resetFeatureFlag";
 import { setFeatureFlag } from "~/tasks/flags/setFeatureFlag";

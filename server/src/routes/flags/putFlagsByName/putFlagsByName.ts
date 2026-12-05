@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { featureFlags } from "@tv-shows-explorer/shared";
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { setFeatureFlag } from "~/tasks/flags/setFeatureFlag";
 import { flagParamsSchema } from "../flagParamsSchema";
 import { flagBodySchema } from "./flagBodySchema";

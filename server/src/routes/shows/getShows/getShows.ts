@@ -1,5 +1,5 @@
 import { showsQuerySchema } from "@tv-shows-explorer/shared";
-import { withValid } from "~/lib/validation/withValid";
+import { withValid } from "~/tasks/validation/withValid";
 import { getShowsPage } from "./_logic/getShowsPage/getShowsPage";
 import { searchTvmaze } from "./_logic/_tasks/searchTvmaze/searchTvmaze";
 

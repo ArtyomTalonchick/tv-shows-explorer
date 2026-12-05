@@ -120,7 +120,7 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 ## Decisions
 
 - Every request the server takes — a body, a query, a path — is checked by Zod schemas, through one
-  helper, `withValid` (`server/src/lib/validation/`); a refused request gets `400` with `{ error }` in Zod's words.
+  helper, `withValid` (`server/src/tasks/validation/`); a refused request gets `400` with `{ error }` in Zod's words.
   A JSON body needs `Content-Type: application/json`: without it the body is read as empty. Every answer the client
   takes is read by the shared schema too, and an answer of a wrong shape is an error, as a failed request is. (#31)
 - The rule of a valid email and password is runtime code in the shared package, so the client and the server check
