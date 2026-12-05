@@ -1,6 +1,5 @@
 import { Hono } from "hono";
-import { requireUser } from "~/tasks/session/requireUser";
-import type { UserEnv } from "~/tasks/types";
+import { requireUser, type UserEnv } from "~/tasks/session/requireUser";
 import { getSession } from "./getSession/getSession";
 import { postSession } from "./postSession/postSession";
 import { postSessionRefresh } from "./postSessionRefresh/postSessionRefresh";

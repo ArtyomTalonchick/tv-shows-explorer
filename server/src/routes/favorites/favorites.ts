@@ -1,6 +1,5 @@
 import { Hono } from "hono";
-import { requireUser } from "~/tasks/session/requireUser";
-import type { UserEnv } from "~/tasks/types";
+import { requireUser, type UserEnv } from "~/tasks/session/requireUser";
 import { deleteFavoritesById } from "./deleteFavoritesById/deleteFavoritesById";
 import { getFavorites } from "./getFavorites/getFavorites";
 import { putFavoritesById } from "./putFavoritesById/putFavoritesById";

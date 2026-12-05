@@ -1,5 +1,5 @@
 import type { Handler } from "hono";
-import type { UserEnv } from "~/tasks/types";
+import type { UserEnv } from "~/tasks/session/requireUser";
 import { loadUser } from "./_logic/_tasks/loadUser";
 
 // `GET /api/session`: the `User` of the token `requireUser` checked. 401 when the token names an account that is gone.

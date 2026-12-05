@@ -2,7 +2,7 @@ import { addFavoriteBodySchema, HttpError } from "@tv-shows-explorer/shared";
 import type { Context } from "hono";
 import { withValid } from "~/tasks/validation/withValid";
 import { favoriteParamsSchema } from "~/tasks/favorites/favoriteParamsSchema";
-import type { UserEnv } from "~/tasks/types";
+import type { UserEnv } from "~/tasks/session/requireUser";
 import { addFavorite } from "./_logic/_tasks/addFavorite/addFavorite";
 
 // `PUT /api/favorites/:id` with an `AddFavoriteBody`: adds the show and answers it (`Favorite`), at the body's

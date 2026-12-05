@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { withValid } from "~/tasks/validation/withValid";
 import { favoriteParamsSchema } from "~/tasks/favorites/favoriteParamsSchema";
-import type { UserEnv } from "~/tasks/types";
+import type { UserEnv } from "~/tasks/session/requireUser";
 import { removeFavorite } from "./_logic/_tasks/removeFavorite";
 
 // `DELETE /api/favorites/:id`: removes the show and answers 204 with no body; a show that is not there changes

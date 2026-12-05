@@ -1,6 +1,10 @@
 import type { MiddlewareHandler } from "hono";
-import type { UserEnv } from "~/tasks/types";
 import { verifyToken } from "./jwt/verifyToken";
+
+// What the routes of a signed-in user get: the user id `requireUser` read from the access token's `sub`.
+export type UserEnv = {
+    Variables: { userId: string };
+};
 
 const BEARER = "Bearer ";
 
