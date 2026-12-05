@@ -2,6 +2,7 @@ import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import { useState } from "react";
 import type { ClearableInputProps } from "~/ui-kit/ClearableInput/ClearableInput";
 import { useFeatureFlag } from "~/lib/featureFlags";
+import { useLoading } from "~/utils/loading/useLoading";
 import { usePendingByName } from "~/stores/flagsAdminStore";
 import type { SaveFlag } from "~/App/FlagsAdminPage/FlagList/FlagRow/types";
 
@@ -13,9 +14,9 @@ export type FlagTextProps = {
 type UsePresenterResult = {
     field: ClearableInputProps;
     save: {
-        // On only while the field differs from the saved text.
+        // On only while the field differs from the saved text, and no write of the flag runs.
         disabled: boolean;
-        // The text is being saved: the button spins and takes no presses.
+        // Its own save runs: the button spins and takes no presses.
         loading: boolean;
         onClick: () => void;
     };
@@ -24,11 +25,15 @@ type UsePresenterResult = {
 export const usePresenter = ({ name, onSave }: FlagTextProps): UsePresenterResult => {
     const saved = useFeatureFlag(name);
     const pending = usePendingByName(name);
-    // What was typed and not saved yet; null while the field is not edited, so it shows the live value.
+    // What was typed and not saved yet; null while the field is not edited, so it shows the live value, or the value
+    // being written (the default, on a reset).
     const [draft, setDraft] = useState<string | null>(null);
+    // Its own save runs: Save spins. Another write of the flag (a reset) only turns the field and Save off.
+    const { isLoading, run: saveText } = useLoading(onSave);
     const savedText = typeof saved === "string" ? saved : "";
-    const value = draft ?? savedText;
-    const isSaving = pending !== undefined;
+    const shown = pending === undefined ? saved : pending;
+    const value = draft ?? (typeof shown === "string" ? shown : "");
+    const isWriting = pending !== undefined;
     const isChanged = value !== savedText;
 
     // A blank text is saved as is: the server keeps it as no text. Once saved, the field shows the live value again;
@@ -38,7 +43,7 @@ export const usePresenter = ({ name, onSave }: FlagTextProps): UsePresenterResul
         if (!isChanged) {
             return;
         }
-        const isSaved = await onSave({ name, value });
+        const isSaved = await saveText({ name, value });
         if (isSaved) {
             setDraft(null);
         }
@@ -55,8 +60,8 @@ export const usePresenter = ({ name, onSave }: FlagTextProps): UsePresenterResul
                     void save();
                 }
             },
-            disabled: isSaving,
+            disabled: isWriting,
         },
-        save: { disabled: !isChanged, loading: isSaving, onClick: () => void save() },
+        save: { disabled: !isChanged || isWriting, loading: isLoading, onClick: () => void save() },
     };
 };

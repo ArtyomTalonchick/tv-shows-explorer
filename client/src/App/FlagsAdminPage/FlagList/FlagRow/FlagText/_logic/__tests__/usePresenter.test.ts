@@ -70,11 +70,30 @@ describe("FlagText usePresenter", () => {
         expect(onSave).not.toHaveBeenCalled();
     });
 
-    it("disables the field and spins Save while the text is saved", () => {
-        flagsAdminStore.setState({ pending: { announcement: "Maintenance on Sunday" } });
+    it("spins Save while its own save runs", async () => {
+        const answer: { resolve?: (saved: boolean) => void } = {};
+        onSave.mockReturnValue(
+            new Promise<boolean>((resolve) => {
+                answer.resolve = resolve;
+            }),
+        );
+        const { result } = renderHook(() => usePresenter({ name: "announcement", onSave }));
+        act(() => result.current.field.onChange("Maintenance on Sunday"));
+
+        act(() => result.current.save.onClick());
+        expect(result.current.save.loading).toBe(true);
+
+        await act(async () => answer.resolve?.(true));
+        expect(result.current.save.loading).toBe(false);
+    });
+
+    it("shows the default and turns the field and Save off, with no spinner, while the flag is reset", () => {
+        flagsAdminStore.setState({ pending: { announcement: null } });
         const { result } = renderHook(() => usePresenter({ name: "announcement", onSave }));
 
+        expect(result.current.field.value).toBe("");
         expect(result.current.field.disabled).toBe(true);
-        expect(result.current.save.loading).toBe(true);
+        expect(result.current.save.disabled).toBe(true);
+        expect(result.current.save.loading).toBe(false);
     });
 });
