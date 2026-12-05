@@ -38,7 +38,13 @@ export const SegmentItem: FC<SegmentItemProps> = ({ option, checked, disabled, l
             focusVisibleRing="none"
             _focusVisible={{ outline: "3px solid", outlineColor: "accent.solid", outlineOffset: "3px" }}
             _hover={{ bg: "bg.muted", color: "fg" }}
-            _checked={{ bg: "fg", color: "bg", _hover: { bg: "fg", color: "bg" } }}
+            _checked={{
+                bg: "fg",
+                color: "bg",
+                _hover: { bg: "fg", color: "bg" },
+                // An off control still shows which segment is chosen, faded.
+                _disabled: { bg: "fg", color: "bg", opacity: 0.5 },
+            }}
             _disabled={{ bg: "transparent", color: "fg.subtle", cursor: "not-allowed" }}
         >
             {loading && (

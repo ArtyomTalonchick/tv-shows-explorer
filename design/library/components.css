@@ -317,6 +317,7 @@ body.tokens-pending { visibility: hidden; }
 .segments__item:hover, .segments__item.is-hover { background: var(--colors-bg-muted); color: var(--colors-fg); }
 .segments__item[aria-checked="true"] { background: var(--colors-fg); color: var(--colors-bg); }
 .segments__item:disabled, .segments__item.is-disabled { color: var(--colors-fg-subtle); background: transparent; cursor: not-allowed; }
+.segments__item[aria-checked="true"]:disabled, .segments__item[aria-checked="true"].is-disabled { background: var(--colors-fg); color: var(--colors-bg); opacity: .5; }
 
 /* ---------- FlagRow ---------- */
 /* One feature flag on the admin page: its name and kind, its description, a badge (default or changed), the control
