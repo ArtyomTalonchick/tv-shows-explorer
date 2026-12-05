@@ -13,10 +13,14 @@
             "storeAccess": "closed"
         },
         "server": {
-            "root": "server/src",
-            "tasks": "server/src/tasks",
-            "stores": "server/src/stores",
+            "root": "server/src/routes",
+            "utils": "server/src/utils",
+            "uiKit": "server/src/ui-kit",
+            "lib": "server/src/lib",
             "types": "server/src/types",
+            "logic": "server/src/logic",
+            "stores": "server/src/stores",
+            "tasks": "server/src/tasks",
             "stack": [],
             "storeAccess": "direct"
         }
