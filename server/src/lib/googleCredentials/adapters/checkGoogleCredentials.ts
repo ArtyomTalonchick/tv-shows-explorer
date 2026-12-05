@@ -1,4 +1,4 @@
-import { applicationDefault } from "firebase-admin/app";
+import { requestAccessToken } from "../core/requestAccessToken";
 
 // Checks that the local server can reach Firestore: the project id is set and Application Default Credentials give
 // an access token. Returns what to do when they do not, or null when they do. Not for Cloud Functions, where
@@ -9,7 +9,7 @@ export const checkGoogleCredentials = async (): Promise<string | null> => {
     }
 
     try {
-        await applicationDefault().getAccessToken();
+        await requestAccessToken();
         return null;
     } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);

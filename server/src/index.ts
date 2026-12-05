@@ -1,6 +1,6 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { checkGoogleCredentials } from "./_logic/_tasks/checkGoogleCredentials";
+import { checkGoogleCredentials } from "./lib/googleCredentials";
 import { delayAnswers } from "./routes/_logic/_tasks/delayAnswers";
 import { createApp } from "./routes/createApp";
 
