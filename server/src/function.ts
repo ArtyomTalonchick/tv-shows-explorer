@@ -1,7 +1,7 @@
 import { getRequestListener } from "@hono/node-server";
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
-import { createApp } from "./createApp";
+import { createApp } from "./routes/createApp";
 
 // The secret that signs the tokens, kept in Firebase (`firebase functions:secrets:set JWT_SECRET`); bound to the
 // function, it is the `JWT_SECRET` environment variable the server reads, as `server/.env` gives it locally.
