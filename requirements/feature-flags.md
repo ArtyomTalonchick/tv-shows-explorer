@@ -48,6 +48,31 @@ release. A flag is a named setting with a default that both the client and the s
 
    `getFeatureFlag(name)` reads a flag once, outside a render.
 
+## Admin page
+
+1. The owner changes the flags on `/admin/flags#token=…`, a link with the flags token. The token is in the hash, so
+   it is not sent to the server with the page and does not land in its logs. (#99)
+2. The page checks the token first (`GET /api/flags/token`) and reads the flags at the same time; skeletons of the
+   rows show meanwhile.
+   - A token the server refuses, or none: «Open this page by the flags link».
+   - A check that fails: «Couldn’t check the link», with Retry.
+3. Every flag of the registry is a row: its name and kind, what it changes, its default, a «Default» or «Changed»
+   badge, and the control of its kind:
+   - **choice** — a segmented control of its values;
+   - **toggle** — a switch with On / Off;
+   - **text** — a field with Clear, and Save, on while the field differs from the saved text; Enter saves too.
+4. The rows show the live values: the page polls the flags as every client does (#95), so a change made elsewhere
+   shows within ~3 s.
+5. A change is saved at once (`PUT /api/flags/:name`), and the control shows the new value before the server
+   answers, with a spinner in the control itself. The flags are read again right after the write.
+6. «Reset to default» puts the flag back to its default (`DELETE /api/flags/:name`). It is off while the value is
+   the default. The control shows the default at once, and the spinner is on Reset, not on the control.
+7. While a value of a flag is written, its control and Reset take no presses; the one that was pressed spins, the
+   others are off. Other flags can be changed meanwhile.
+8. A failed save or reset shows a toast: «Couldn’t save / reset **<what the flag changes>**. Check your connection
+   and try again.», with Retry that sends the same change again. The control shows the saved value again; a text
+   field keeps what was typed.
+
 ## States
 
 | State | What the flags hold |
@@ -77,6 +102,8 @@ release. A flag is a named setting with a default that both the client and the s
   shows «false»; a link with no `value` removes the banner.
 - A link with a missing or wrong `token` is `403`, and the link does not read the token from `X-Flags-Token`; the
   other writes do not read it from the query.
+- On the admin page, a change of the token in the hash alone checks the new token, with no reload.
+- On the admin page, a text flag with no text reads «Default: none», and its empty field shows «None».
 
 ## Decisions
 
@@ -123,3 +150,13 @@ release. A flag is a named setting with a default that both the client and the s
 - A poll is not cancelled, and the next one does not wait for the answer of the last: a poll every 3 s, simply. An
   answer slower than 3 s can come after a newer one and show an older value until the next poll; a request sent
   before the tab was hidden still lands. Both are rare and put right by the next poll. (#95)
+- The admin page shows a change at once, before the server answers, and reads the flags right after a write: the
+  control does not jump back to the old value until the next poll. A failed read after the write shows the old
+  values until the next poll. (#99)
+- One write per flag at a time: while a value of a flag is written, its controls take no presses, and a second
+  change is refused by the code too. (#99)
+- A loader shows on what was pressed: a reset spins Reset, not the control whose value it changes; a spinner keeps
+  the width of what it replaces, so the row does not move. (#99)
+- A failed text save keeps the typed text, to be saved again, rather than going back to the saved value. If Retry
+  of the toast then saves it, the field keeps that text as its own until it is edited, so it does not follow a
+  change made in another tab meanwhile: a rare case, accepted. (#99)

@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The owner can close the sign-up with the `signUp` flag: while it is off, the server makes no new accounts. Sign-in
   works as before.
+- The owner changes the feature flags on an admin page, `/admin/flags`, opened by a link with the flags token: a
+  control per flag, its live value, and «Reset to default».
 
 ## 0.3.3 — 2026-12-01
 
