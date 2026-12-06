@@ -1,5 +1,5 @@
 import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
-import type { SaveFlag } from "~/App/FlagsAdminPage/FlagList/FlagRow/types";
+import type { SaveFlag } from "../types";
 import { saveFlag } from "./saveFlag";
 
 export type FlagRowProps = {

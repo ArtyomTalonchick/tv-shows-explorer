@@ -1,6 +1,6 @@
 import { featureFlags } from "@tv-shows-explorer/shared";
 import { showToast } from "~/ui-kit/toast/showToast";
-import type { SaveFlag } from "~/App/FlagsAdminPage/FlagList/FlagRow/types";
+import type { SaveFlag } from "../types";
 import { setFlag } from "./_tasks/setFlag";
 
 // A change of a flag on its control: the row hands it to the control of every kind. The control shows the saved value again
