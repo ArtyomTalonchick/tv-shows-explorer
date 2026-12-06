@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import { withValid } from "~/tasks/validation/withValid";
-import { favoriteParamsSchema } from "~/tasks/favorites/favoriteParamsSchema";
+import { favoriteParamsSchema } from "~/routes/favorites/favoriteParamsSchema";
 import type { UserEnv } from "~/tasks/session/requireUser";
 import { removeFavorite } from "./_logic/_tasks/removeFavorite";
 
