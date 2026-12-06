@@ -20,7 +20,7 @@ export const AuthPage: FC<AuthPageProps> = (props) => {
         <Box
             as="main"
             position="relative"
-            minH="100dvh"
+            flex="1"
             display="grid"
             placeItems={{ base: "start center", md: "center" }}
             overflow="hidden"

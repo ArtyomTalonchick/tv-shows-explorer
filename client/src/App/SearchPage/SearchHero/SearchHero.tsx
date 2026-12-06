@@ -12,7 +12,7 @@ export const SearchHero: FC = () => {
         <Box
             as="main"
             position="relative"
-            minH="100dvh"
+            flex="1"
             display="grid"
             placeItems="center"
             textAlign="center"

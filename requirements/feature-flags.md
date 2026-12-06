@@ -51,6 +51,16 @@ release. A flag is a named setting with a default that both the client and the s
    `getFeatureFlag(name)` reads a flag once, outside a render; `loadFeatureFlags()` resolves when the first answer
    is read, or has failed and left the defaults.
 
+## Banner
+
+1. While `announcement` has a text, a banner with it lies across the top of every page, above its header, for
+   everyone, a guest too. (#98)
+2. It adds no scroll: a page that fills the screen (the start, the sign-in and sign-up pages) fills what the banner
+   leaves. A longer page scrolls the banner away with it; the search bar of the results stays on top as before.
+3. It has no close button: the flag takes it down. With no text there is no banner.
+4. The text is shown as text, never as markup, and a long one wraps.
+5. Setting, changing and clearing the text reach open pages within a poll (~3 s), with no reload.
+
 ## Admin page
 
 1. The owner changes the flags on `/admin/flags#token=…`, a link with the flags token. The token is in the hash, so
@@ -171,3 +181,9 @@ release. A flag is a named setting with a default that both the client and the s
   for a page of the default cards and then again. Only the first search waits; after it the answer is known. A
   failed first answer lets it go on with the defaults; a request that hangs holds it, as a hanging search would
   anyway. (#96)
+- The banner lies above the pages, outside the route that animates a change of the page, and has a view transition
+  name of its own, as the logo has: while the page under it changes — a change of the page, the start and the
+  results swapping — it stays in place rather than moving with the old and the new page. (#98)
+- The banner and the page share the viewport: the page takes the height the banner leaves, rather than a full
+  viewport of its own below it, as the mockup has it. A start page that scrolls only by the banner's height looks
+  broken. (#98)

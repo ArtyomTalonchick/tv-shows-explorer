@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - While the sign-up is closed, the app no longer offers it: no «Sign up» on the sign-in page or in a guest's
   favourites, and the sign-up page says «Sign-up is closed» with the way to sign in. Open pages follow the flag with
   no reload.
+- The owner can put a notice to everyone above every page with the `announcement` flag: a banner with its text, which
+  open pages show, change and take down with no reload.
 - The owner changes the feature flags on an admin page, `/admin/flags`, opened by a link with the flags token: a
   control per flag, its live value, and «Reset to default».
 

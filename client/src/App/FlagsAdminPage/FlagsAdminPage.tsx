@@ -25,7 +25,7 @@ export const FlagsAdminPage: FC = () => {
     const Content = CONTENTS[status];
 
     return (
-        <Box minH="100dvh" display="flex" flexDirection="column">
+        <Box flex="1" display="flex" flexDirection="column">
             <Box as="header" borderBottomWidth="1px" borderColor="border" bg="bg.glass">
                 <Container maxW="content" px={{ base: "4", md: "12" }} py="4" display="flex" alignItems="center">
                     <Link
