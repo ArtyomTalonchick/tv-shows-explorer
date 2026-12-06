@@ -160,3 +160,6 @@ release. A flag is a named setting with a default that both the client and the s
 - A failed text save keeps the typed text, to be saved again, rather than going back to the saved value. If Retry
   of the toast then saves it, the field keeps that text as its own until it is edited, so it does not follow a
   change made in another tab meanwhile: a rare case, accepted. (#99)
+- The link chooses between a reset and a set in its handler, `getFlagsByNameSet`, not in a task: the choice is made
+  by the request (a `value` given or not), not by the app's data, and it is the routing of one URL to the two writes
+  `PUT` and `DELETE` already have. (#110)
