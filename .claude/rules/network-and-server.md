@@ -37,7 +37,7 @@ server's routes. How the preferences are collected: `code-style.md`.
   - A form is checked by `zodResolver` with the same schema, and its texts stay on the client.
 - A schema lies in `shared/` when both apps need it or the type it gives; one only the server uses, with no type the
   client needs (the path of a favorite, `favoriteParamsSchema`), lies on the server. (#73)
-- A schema is not a constant: it lies in the folder of its subject (`tasks/tvmaze/tvmazeShowSchema.ts`), not in
+- A schema is not a constant: it lies in the folder of its subject (`lib/tvmaze/adapters/tvmazeShowSchema.ts`), not in
   a constants file, and not in a root `schemas/` folder. (#31) Its file is named as the schema it holds, in `shared/`
   as in the apps: `shows/showSchema.ts` holds `showSchema`, not `shows/show.ts`. (#75)
 
