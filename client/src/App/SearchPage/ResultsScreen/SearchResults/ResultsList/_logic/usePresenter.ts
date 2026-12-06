@@ -1,5 +1,10 @@
 import type { Show } from "@tv-shows-explorer/shared";
+import { useEffect, useRef } from "react";
+import { useFeatureFlag } from "~/lib/featureFlags";
+import { withViewTransition } from "~/lib/viewTransition";
 import { useAnswer, useIsLate } from "~/stores/searchStore";
+import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
+import { reloadFirstPage } from "./_tasks/reloadFirstPage";
 
 type UsePresenterResult = {
     // One page of the shown answer.
@@ -11,6 +16,18 @@ type UsePresenterResult = {
 export const usePresenter = (): UsePresenterResult => {
     const answer = useAnswer();
     const isLate = useIsLate();
+    const design = useFeatureFlag("showCard");
+    const shownDesign = useRef(design);
+
+    // Another design of the cards holds another number of shows a page: the shown results ask page 1 again, in the
+    // new size. The cards change their look at once, with the flag.
+    useEffect(() => {
+        if (shownDesign.current === design) {
+            return;
+        }
+        shownDesign.current = design;
+        void reloadFirstPage(withViewTransition(RESULTS_CHANGE_TRANSITION));
+    }, [design]);
 
     return { shows: answer?.data?.shows ?? [], isLate };
 };

@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+- The search results have a second design, the wide backdrop card: the poster blurred as the background, the rating,
+  the name, the years and the genres beside the sharp poster, four shows a page. The owner picks it with the
+  `showCard` flag, and open pages switch to it with no reload.
 - The owner can close the sign-up with the `signUp` flag: while it is off, the server makes no new accounts. Sign-in
   works as before.
 - The owner changes the feature flags on an admin page, `/admin/flags`, opened by a link with the flags token: a
