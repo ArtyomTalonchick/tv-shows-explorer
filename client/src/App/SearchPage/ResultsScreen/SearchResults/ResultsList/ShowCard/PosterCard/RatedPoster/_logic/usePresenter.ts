@@ -1,6 +1,6 @@
 import type { Show } from "@tv-shows-explorer/shared";
 
-export type CardPosterProps = {
+export type RatedPosterProps = {
     show: Pick<Show, "name" | "image" | "rating">;
 };
 
@@ -11,7 +11,7 @@ type UsePresenterResult = {
     ratingLabel: string | null;
 };
 
-export const usePresenter = ({ show: { name, image, rating } }: CardPosterProps): UsePresenterResult => {
+export const usePresenter = ({ show: { name, image, rating } }: RatedPosterProps): UsePresenterResult => {
     return {
         imageSrc: image ?? undefined,
         imageAlt: `${name} poster`,

@@ -1,13 +1,13 @@
 import { Box, chakra } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Icon } from "~/ui-kit/Icon/Icon";
-import { usePresenter, type CardPosterProps } from "./_logic/usePresenter";
+import { usePresenter, type RatedPosterProps } from "./_logic/usePresenter";
 
-export type { CardPosterProps } from "./_logic/usePresenter";
+export type { RatedPosterProps } from "./_logic/usePresenter";
 
 // The poster of a show card with the rating on it, or «No poster» in its place. It grows a little on the card's
 // hover.
-export const CardPoster: FC<CardPosterProps> = (props) => {
+export const RatedPoster: FC<RatedPosterProps> = (props) => {
     const { imageSrc, imageAlt, ratingLabel } = usePresenter(props);
 
     return (
