@@ -188,7 +188,7 @@ describe("loadShows", () => {
         searchStore.setState({ answer: shown });
         vi.mocked(getShows).mockRejectedValue(new Error("502"));
 
-        await expect(loadShows({ keepShown: true })).rejects.toThrow("502");
+        await expect(loadShows({ onFailure: "keepShown" })).rejects.toThrow("502");
 
         expect(searchStore.getState()).toMatchObject({ request: null, genre: "Comedy", page: 1, answer: shown });
     });
@@ -202,7 +202,7 @@ describe("loadShows", () => {
             change();
         });
 
-        await expect(loadShows({ keepShown: true, present })).rejects.toThrow("502");
+        await expect(loadShows({ onFailure: "keepShown", present })).rejects.toThrow("502");
 
         expect(present).toHaveBeenCalledOnce();
         expect(searchStore.getState()).toMatchObject({ genre: "Comedy", page: 1 });
@@ -224,7 +224,7 @@ describe("loadShows", () => {
     it("on keepShown, shows a failure with Retry when no found shows are on screen", async () => {
         vi.mocked(getShows).mockRejectedValue(new Error("502"));
 
-        await loadShows({ keepShown: true });
+        await loadShows({ onFailure: "keepShown" });
 
         expect(getAnswer()).toEqual({ query: "dark", data: null, failed: true });
     });
@@ -235,9 +235,9 @@ describe("loadShows", () => {
         vi.mocked(getShows).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
         searchStore.setState({ answer: { query: "dark", data: pageOf(4), failed: false } });
 
-        const firstLoad = loadShows({ keepShown: true });
+        const firstLoad = loadShows({ onFailure: "keepShown" });
         searchStore.setState({ page: 3 });
-        const secondLoad = loadShows({ keepShown: true });
+        const secondLoad = loadShows({ onFailure: "keepShown" });
         first.reject(new Error("aborted"));
 
         await expect(firstLoad).resolves.toBeUndefined();
@@ -327,7 +327,7 @@ describe("loadShows", () => {
             expect(getAnswer()).toEqual({ query: "dark", data: pageOf(4), failed: false });
         });
 
-        it("on lateAtOnce, puts the found shows of the query under skeletons as it starts, not through present", async () => {
+        it("on markLate atOnce, puts the found shows of the query under skeletons as it starts, not through present", async () => {
             const shown = { query: "dark", data: pageOf(4), failed: false };
             searchStore.setState({ answer: shown });
             vi.mocked(getShows).mockReturnValue(deferred().promise);
@@ -335,7 +335,7 @@ describe("loadShows", () => {
                 change();
             });
 
-            void loadShows({ present, lateAtOnce: true });
+            void loadShows({ markLate: "atOnce", present });
             expect(searchStore.getState()).toMatchObject({ answer: shown, isLoading: true, isLate: true });
             await vi.advanceTimersByTimeAsync(300);
 
@@ -348,7 +348,7 @@ describe("loadShows", () => {
             const pending = deferred();
             vi.mocked(getShows).mockReturnValue(pending.promise);
 
-            const load = loadShows({ keepShown: true });
+            const load = loadShows({ onFailure: "keepShown" });
             await vi.advanceTimersByTimeAsync(200);
             expect(searchStore.getState()).toMatchObject({ answer: shown, isLate: true });
             pending.reject(new Error("502"));

@@ -7,5 +7,5 @@ import type { PresentChange } from "~/types/PresentChange";
 // rejects as `loadShows` does.
 export const changePage = async (page: number, present: PresentChange): Promise<void> => {
     askPageInStore(page);
-    await loadShows({ keepShown: true, present });
+    await loadShows({ onFailure: "keepShown", present });
 };

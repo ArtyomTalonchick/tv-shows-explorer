@@ -7,5 +7,5 @@ import type { PresentChange } from "~/types/PresentChange";
 // answer with Retry, as a new search does.
 export const reloadFirstPage = async (present: PresentChange): Promise<void> => {
     askPageInStore(1);
-    await loadShows({ present, lateAtOnce: true });
+    await loadShows({ markLate: "atOnce", present });
 };

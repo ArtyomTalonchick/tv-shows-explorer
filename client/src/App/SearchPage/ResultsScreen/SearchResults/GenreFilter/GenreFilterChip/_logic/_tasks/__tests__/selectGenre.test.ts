@@ -17,7 +17,7 @@ describe("selectGenre", () => {
         await selectGenre("Drama", present);
 
         expect(searchStore.getState()).toMatchObject({ genre: "Drama", page: 1 });
-        expect(loadShows).toHaveBeenCalledExactlyOnceWith({ keepShown: true, present });
+        expect(loadShows).toHaveBeenCalledExactlyOnceWith({ onFailure: "keepShown", present });
     });
 
     it("resets the filter on the selected genre again, as «All» does", async () => {

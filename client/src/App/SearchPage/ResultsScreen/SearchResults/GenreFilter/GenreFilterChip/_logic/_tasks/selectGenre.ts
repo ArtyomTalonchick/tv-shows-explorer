@@ -7,5 +7,5 @@ import type { PresentChange } from "~/types/PresentChange";
 // fail to load, the shown genre and page come back, and the task rejects as `loadShows` does.
 export const selectGenre = async (next: string | null, present: PresentChange): Promise<void> => {
     askGenreInStore(next === getAskedGenre() ? null : next);
-    await loadShows({ keepShown: true, present });
+    await loadShows({ onFailure: "keepShown", present });
 };

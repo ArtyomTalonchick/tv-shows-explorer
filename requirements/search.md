@@ -110,11 +110,11 @@ The user finds TV shows by typing a query. TVmaze does the search
   pressed (`inert`, `aria-busy`). A late answer shows skeletons: nothing else told the wait for a new query, and a
   dim flickered against the view transition (see below). The delay keeps a fast answer — 100–250 ms locally,
   150–200 ms deployed — with no skeletons, so the genre move and the page slide still run from card to card. It is
-  `LATE_ANSWER_DELAY` in `tasks/search/loadShows`, tuned by hand with the network throttled; `loadShows` stops it
-  as soon as the answer is here, before the answer waits for its transition. The store write `markLateInStore`
-  knows what late means: the answer of another query goes, so the loading state shows; the answer of the query
-  stays, marked `isLate`, under card skeletons, so a genre or a page that fails brings it back. This replaces
-  «skeletons only when there are no found shows to keep on screen». (#17, #25, #107)
+  `LATE_ANSWER_DELAY` in `tasks/search/loadShows/startLateTimer`, tuned by hand with the network throttled;
+  `loadShows` stops it as soon as the answer is here, before the answer waits for its transition. The store write
+  `markLateInStore` knows what late means: the answer of another query goes, so the loading state shows; the answer
+  of the query stays, marked `isLate`, under card skeletons, so a genre or a page that fails brings it back. This
+  replaces «skeletons only when there are no found shows to keep on screen». (#17, #25, #107, #112)
 - The waiting results are not dimmed: the answer of a genre or a page comes in a view transition, and the browser
   takes its pictures of the cards without the dim of the area around them, so the dim flickered against the
   transition — the cards bright while they moved, dim again after it, then bright. The chip or page marked at once
@@ -182,9 +182,9 @@ The user finds TV shows by typing a query. TVmaze does the search
   field's own ref, «Clear search» by `SEARCH_FIELD_ID`, which `SearchField` sets: one id instead of a ref passed
   through three units. (#46)
 - A genre or a page that fails to load is rolled back, not shown as an error: `selectGenre` and `changePage` call
-  `loadShows({ keepShown: true })`, which on a failure of the current request keeps the shown answer, puts back its
-  genre and page, and rejects; the chip or the pages show the toast. A request a later one cancelled rolls nothing
-  back. A new query and Retry show the error state. (#41, #46)
+  `loadShows({ onFailure: "keepShown" })`, which on a failure of the current request keeps the shown answer, puts back
+  its genre and page, and rejects; the chip or the pages show the toast. A request a later one cancelled rolls nothing
+  back. A new query and Retry show the error state. (#41, #46, #112)
 - The page keeps the space of its scrollbar at all times (`scrollbar-gutter: stable` on `html`, in the theme's global
   CSS), rather than measuring it or hiding the scrollbar. Chakra's drawer sees the stable gutter and adds no padding
   of its own when it locks the scroll, so the page does not move under it either. The scrollbar itself is the

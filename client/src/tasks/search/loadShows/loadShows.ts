@@ -21,17 +21,18 @@ const presentAtOnce: PresentChange = async (change) => {
 };
 
 type LoadShowsOptions = {
-    // A failure keeps the found shows on screen and brings back their genre and page, and the task rejects, so the
-    // caller can say so: another genre or page that did not load. Without it, or with no found shows on screen, a
-    // failure is kept as a failed answer, which the results show with Retry, and the task does not reject.
-    keepShown?: boolean;
+    // What a failure of the request does. `showError`: it is kept as a failed answer, which the results show with
+    // Retry, and the task does not reject. `keepShown`: the found shows stay on screen, their genre and page are asked
+    // again, and the task rejects, so the caller can say so; with no found shows on screen it does as `showError`.
+    onFailure?: "showError" | "keepShown";
+    // When the answer is marked late. `afterDelay`: once it has taken too long, through `present`. `atOnce`: as the
+    // request starts, straight into the store, for a caller whose change is on screen already: found shows of the
+    // query go under card skeletons with no wait.
+    markLate?: "afterDelay" | "atOnce";
     // The UI side's way to show what changes on screen — the skeletons of a late answer, the answer, a failure, the
     // shown results brought back: each store change goes through it, inside a view transition, say. Without it, each
     // goes into the store at once.
     present?: PresentChange;
-    // The answer is late at once: found shows of the query go under card skeletons as the request starts, with no
-    // `present` and no wait, as the change that asked for them is on screen already (another design of the cards).
-    lateAtOnce?: boolean;
 };
 
 // Asks the server for the query, the genre and the page of the search store, a page as long as the cards of the
@@ -39,9 +40,9 @@ type LoadShowsOptions = {
 // answer to a request no longer current is dropped. Found shows stay on screen while it loads, until the answer is
 // late; an empty or failed answer does not.
 export const loadShows = async ({
-    keepShown = false,
+    onFailure = "showError",
+    markLate = "afterDelay",
     present = presentAtOnce,
-    lateAtOnce = false,
 }: LoadShowsOptions = {}): Promise<void> => {
     const query = getAskedQuery();
     const genre = getAskedGenre();
@@ -70,7 +71,7 @@ export const loadShows = async ({
     }
 
     // With no found shows kept on screen the loading state is there already, and nothing changes to show.
-    const stopLateTimer = startLateTimer(lateAtOnce, () => {
+    const stopLateTimer = startLateTimer(markLate === "atOnce", () => {
         void showIfCurrent(markLateInStore, kept ? present : presentAtOnce);
     });
 
@@ -83,7 +84,7 @@ export const loadShows = async ({
         if (!isCurrent()) {
             return;
         }
-        if (keepShown && kept) {
+        if (onFailure === "keepShown" && kept) {
             await showIfCurrent(() => keepShownInStore(kept.data));
             throw error;
         }

@@ -13,6 +13,6 @@ describe("changePage", () => {
         await changePage(2, present);
 
         expect(searchStore.getState()).toMatchObject({ genre: "Drama", page: 2 });
-        expect(loadShows).toHaveBeenCalledExactlyOnceWith({ keepShown: true, present });
+        expect(loadShows).toHaveBeenCalledExactlyOnceWith({ onFailure: "keepShown", present });
     });
 });

@@ -13,6 +13,6 @@ describe("reloadFirstPage", () => {
         await reloadFirstPage(present);
 
         expect(searchStore.getState()).toMatchObject({ genre: "Drama", page: 1 });
-        expect(loadShows).toHaveBeenCalledExactlyOnceWith({ present, lateAtOnce: true });
+        expect(loadShows).toHaveBeenCalledExactlyOnceWith({ markLate: "atOnce", present });
     });
 });
