@@ -13,10 +13,7 @@ import {
 import type { PresentChange } from "~/types/PresentChange";
 import { hasShows } from "~/logic/search/hasShows";
 import { requestShows } from "./requestShows";
-
-// How long an answer may take before the results show that it loads: a faster one replaces them with no skeletons
-// between. Tuned by hand, with the network throttled in DevTools.
-const LATE_ANSWER_DELAY = 200;
+import { startLateTimer } from "./startLateTimer";
 
 // Puts each change into the store at once: the way of a caller with no `present`, and of a change with nothing to show.
 const presentAtOnce: PresentChange = async (change) => {
@@ -72,23 +69,17 @@ export const loadShows = async ({
         void showIfCurrent(dropAnswerInStore);
     }
 
-    if (lateAtOnce) {
-        markLateInStore();
-    }
     // With no found shows kept on screen the loading state is there already, and nothing changes to show.
-    const lateTimer = lateAtOnce
-        ? undefined
-        : setTimeout(() => {
-              void showIfCurrent(markLateInStore, kept ? present : presentAtOnce);
-          }, LATE_ANSWER_DELAY);
+    const stopLateTimer = startLateTimer(lateAtOnce, () => {
+        void showIfCurrent(markLateInStore, kept ? present : presentAtOnce);
+    });
 
     try {
         const data = await requestShows({ query, genre, page, signal: controller.signal });
-        // Stopped as soon as the answer is here, so the answer does not meet the skeletons on its way.
-        clearTimeout(lateTimer);
+        stopLateTimer();
         await showIfCurrent(() => finishRequestInStore({ query, data, failed: false }));
     } catch (error) {
-        clearTimeout(lateTimer);
+        stopLateTimer();
         if (!isCurrent()) {
             return;
         }
