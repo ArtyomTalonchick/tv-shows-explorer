@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { requireFlagsToken } from "./_logic/_tasks/requireFlagsToken";
+import { requireFlagsToken } from "./_logic/_tasks/requireFlagsToken/requireFlagsToken";
 import { deleteFlagsByName } from "./deleteFlagsByName/deleteFlagsByName";
 import { getFlags } from "./getFlags/getFlags";
 import { getFlagsByNameSet } from "./getFlagsByNameSet/getFlagsByNameSet";
