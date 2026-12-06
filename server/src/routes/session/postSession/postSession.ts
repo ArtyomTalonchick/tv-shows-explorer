@@ -1,6 +1,6 @@
 import { withValid } from "~/tasks/validation/withValid";
 import { signIn } from "./_logic/_tasks/signIn";
-import { signInBodySchema } from "./_logic/signInBodySchema";
+import { signInBodySchema } from "./signInBodySchema";
 
 // `POST /api/session` with a `SignInBody`: signs a user in, answering 200 with a `SessionResponse`. 400 when the body
 // is not JSON of an email and a password (`signInBodySchema`); 401 with one message for an unknown email and a wrong
