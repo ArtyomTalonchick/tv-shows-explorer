@@ -1,20 +1,18 @@
-import { Box, Skeleton } from "@chakra-ui/react";
 import type { FC } from "react";
+import type { ShowCardDesign } from "~/types/ShowCardDesign";
+import { BackdropSkeleton } from "./BackdropSkeleton/BackdropSkeleton";
+import { PosterSkeleton } from "./PosterSkeleton/PosterSkeleton";
+import { usePresenter } from "./_logic/usePresenter";
 
-// The placeholder of a show card while results load. It keeps the layout of ShowCard, so the cards replace it
-// without a jump: from md the poster is above the lines; below it, a thumbnail sits beside them.
+const SKELETONS = {
+    poster: PosterSkeleton,
+    backdrop: BackdropSkeleton,
+} satisfies Record<ShowCardDesign, FC>;
+
+// The placeholder of a show card while results load, in the design of the showCard flag.
 export const SkeletonCard: FC = () => {
-    return (
-        <Box
-            aria-hidden="true"
-            display={{ base: "grid", md: "block" }}
-            gridTemplateColumns="{sizes.thumb} minmax(0, 1fr)"
-            columnGap="4"
-            alignItems="center"
-        >
-            <Skeleton shape="poster" gridRow="span 2" />
-            <Skeleton shape="line" alignSelf="end" mt={{ base: "0", md: "4" }} />
-            <Skeleton shape="lineShort" alignSelf="start" />
-        </Box>
-    );
+    const { design } = usePresenter();
+    const Skeleton = SKELETONS[design];
+
+    return <Skeleton />;
 };
