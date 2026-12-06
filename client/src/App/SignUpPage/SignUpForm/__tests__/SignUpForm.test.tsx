@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
-import { SignUpPage } from "../SignUpPage";
+import { SignUpForm } from "../SignUpForm";
 
 const SESSION: SessionResponse = {
     accessToken: "access",
@@ -22,12 +22,12 @@ const fillAndSubmit = (): void => {
     fireEvent.click(submit());
 };
 
-describe("SignUpPage", () => {
+describe("SignUpForm", () => {
     beforeEach(() => {
         sessionStore.setState(NO_SESSION);
         render(
             <Provider>
-                <SignUpPage />
+                <SignUpForm />
             </Provider>,
         );
     });
