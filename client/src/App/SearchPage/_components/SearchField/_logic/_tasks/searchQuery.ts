@@ -1,5 +1,5 @@
 import { askQueryInStore, getAnswer, getIsLoading, getAskedQuery, getSearchValue } from "~/stores/searchStore";
-import { loadShows } from "~/tasks/search/loadShows";
+import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import type { PresentChange } from "~/types/PresentChange";
 
 // Searches for what the field holds, trimmed; the genre and the page start over. Called once typing has stopped, so

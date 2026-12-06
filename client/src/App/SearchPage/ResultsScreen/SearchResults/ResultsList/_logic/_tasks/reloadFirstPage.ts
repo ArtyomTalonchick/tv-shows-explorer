@@ -1,5 +1,5 @@
 import { askPageInStore } from "~/stores/searchStore";
-import { loadShows } from "~/tasks/search/loadShows";
+import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import type { PresentChange } from "~/types/PresentChange";
 
 // Asks page 1 of the shown search again, as long as the cards now chosen by the showCard flag fill: the page size

@@ -1,9 +1,9 @@
 import { getAskedGenre } from "~/stores/searchStore";
 import { searchStore } from "~/stores/searchStore/searchStore";
-import { loadShows } from "~/tasks/search/loadShows";
+import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import { selectGenre } from "../selectGenre";
 
-vi.mock("~/tasks/search/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
+vi.mock("~/tasks/search/loadShows/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
 
 const present = async (show: () => void): Promise<void> => show();
 

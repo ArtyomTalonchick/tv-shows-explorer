@@ -1,9 +1,9 @@
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
-import { loadShows } from "~/tasks/search/loadShows";
+import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import { searchQuery } from "../searchQuery";
 
-vi.mock("~/tasks/search/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
+vi.mock("~/tasks/search/loadShows/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
 
 const present = async (change: () => void): Promise<void> => {
     change();

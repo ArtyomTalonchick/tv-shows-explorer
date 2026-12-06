@@ -3,7 +3,7 @@ import { getShows } from "~/lib/api";
 import { getFeatureFlag, loadFeatureFlags } from "~/lib/featureFlags";
 import { forgetSearchInStore, getAnswer, getIsLoading, getAskedPage } from "~/stores/searchStore";
 import { searchStore } from "~/stores/searchStore/searchStore";
-import { clearSearch } from "../clearSearch";
+import { clearSearch } from "~/tasks/search/clearSearch";
 import { loadShows } from "../loadShows";
 
 vi.mock("~/lib/api", () => ({ getShows: vi.fn() }));

@@ -1,5 +1,5 @@
 import { withViewTransition } from "~/lib/viewTransition";
-import { loadShows } from "~/tasks/search/loadShows";
+import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
 
 type UsePresenterResult = {

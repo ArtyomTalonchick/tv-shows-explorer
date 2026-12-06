@@ -1,5 +1,5 @@
 import { askGenreInStore, getAskedGenre } from "~/stores/searchStore";
-import { loadShows } from "~/tasks/search/loadShows";
+import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import type { PresentChange } from "~/types/PresentChange";
 
 // Shows the found shows of a genre from page 1. The selected genre again resets the filter, as «All» does. The genre

@@ -1,5 +1,3 @@
-import { getShows } from "~/lib/api";
-import { getFeatureFlag, loadFeatureFlags } from "~/lib/featureFlags";
 import {
     dropAnswerInStore,
     finishRequestInStore,
@@ -13,8 +11,8 @@ import {
     startRequestInStore,
 } from "~/stores/searchStore";
 import type { PresentChange } from "~/types/PresentChange";
-import { getPerPage } from "~/logic/search/getPerPage";
 import { hasShows } from "~/logic/search/hasShows";
+import { requestShows } from "./requestShows";
 
 // How long an answer may take before the results show that it loads: a faster one replaces them with no skeletons
 // between. Tuned by hand, with the network throttled in DevTools.
@@ -85,11 +83,7 @@ export const loadShows = async ({
           }, LATE_ANSWER_DELAY);
 
     try {
-        // The page size depends on the cards of the flag: a search right after the start waits for its value, rather
-        // than asking for a page of the default cards.
-        await loadFeatureFlags();
-        const perPage = getPerPage(getFeatureFlag("showCard"));
-        const data = await getShows({ query, genre, page, perPage, signal: controller.signal });
+        const data = await requestShows({ query, genre, page, signal: controller.signal });
         // Stopped as soon as the answer is here, so the answer does not meet the skeletons on its way.
         clearTimeout(lateTimer);
         await showIfCurrent(() => finishRequestInStore({ query, data, failed: false }));
