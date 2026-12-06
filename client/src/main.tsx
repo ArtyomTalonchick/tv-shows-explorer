@@ -8,6 +8,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App/App";
 import { Provider } from "./App/Provider/Provider";
+import { loadFeatureFlags } from "./lib/featureFlags";
 import { connectApiToSession } from "./tasks/session/connectApiToSession";
 
 const root = document.getElementById("root");
@@ -16,6 +17,8 @@ if (!root) {
 }
 
 connectApiToSession();
+// The flags are asked for at once, so a page knows them before the first action that depends on one.
+void loadFeatureFlags();
 
 createRoot(root).render(
     <StrictMode>

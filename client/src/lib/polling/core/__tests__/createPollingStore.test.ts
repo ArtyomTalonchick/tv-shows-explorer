@@ -112,4 +112,34 @@ describe("createPollingStore", () => {
         await expect(store.refresh()).resolves.toBeUndefined();
         expect(store.getSnapshot()).toBe(INITIAL);
     });
+
+    it("asks for the first answer when ready is called with no request yet, and resolves when it is read", async () => {
+        const load = answer("blue");
+        const store = createPollingStore({ load, interval: INTERVAL, initial: INITIAL });
+
+        await store.ready();
+
+        expect(load).toHaveBeenCalledOnce();
+        expect(store.getSnapshot()).toEqual({ color: "blue" });
+    });
+
+    it("waits for the first request on its way rather than asking again", async () => {
+        const load = answer("blue");
+        const store = createPollingStore({ load, interval: INTERVAL, initial: INITIAL });
+        store.subscribe(vi.fn());
+
+        await store.ready();
+        await store.ready();
+
+        expect(load).toHaveBeenCalledOnce();
+        expect(store.getSnapshot()).toEqual({ color: "blue" });
+    });
+
+    it("resolves ready when the first request fails, keeping the initial value", async () => {
+        const load = vi.fn().mockRejectedValue(new Error("offline"));
+        const store = createPollingStore({ load, interval: INTERVAL, initial: INITIAL });
+
+        await expect(store.ready()).resolves.toBeUndefined();
+        expect(store.getSnapshot()).toBe(INITIAL);
+    });
 });
