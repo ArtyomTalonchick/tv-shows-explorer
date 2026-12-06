@@ -1,4 +1,5 @@
 import { getShows } from "~/lib/api";
+import { getFeatureFlag, loadFeatureFlags } from "~/lib/featureFlags";
 import {
     dropAnswerInStore,
     finishRequestInStore,
@@ -12,14 +13,12 @@ import {
     startRequestInStore,
 } from "~/stores/searchStore";
 import type { PresentChange } from "~/types/PresentChange";
+import { getPerPage } from "~/logic/search/getPerPage";
 import { hasShows } from "~/logic/search/hasShows";
 
 // How long an answer may take before the results show that it loads: a faster one replaces them with no skeletons
 // between. Tuned by hand, with the network throttled in DevTools.
 const LATE_ANSWER_DELAY = 200;
-
-// The shows a page holds: a row of cards.
-const PER_PAGE = 3;
 
 type LoadShowsOptions = {
     // A failure keeps the found shows on screen and brings back their genre and page, and the task rejects, so the
@@ -32,9 +31,10 @@ type LoadShowsOptions = {
     present?: PresentChange;
 };
 
-// Asks the server for the query, the genre and the page of the search store, `PER_PAGE` shows long, and keeps the
-// answer there. The latest call wins: it cancels the request on its way, and an answer to a request no longer current
-// is dropped. Found shows stay on screen while it loads, until the answer is late; an empty or failed answer does not.
+// Asks the server for the query, the genre and the page of the search store, a page as long as the cards of the
+// showCard flag fill, and keeps the answer there. The latest call wins: it cancels the request on its way, and an
+// answer to a request no longer current is dropped. Found shows stay on screen while it loads, until the answer is
+// late; an empty or failed answer does not.
 export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions = {}): Promise<void> => {
     const query = getAskedQuery();
     const genre = getAskedGenre();
@@ -71,7 +71,11 @@ export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions
     }, LATE_ANSWER_DELAY);
 
     try {
-        const data = await getShows({ query, genre, page, perPage: PER_PAGE, signal: controller.signal });
+        // The page size depends on the cards of the flag: a search right after the start waits for its value, rather
+        // than asking for a page of the default cards.
+        await loadFeatureFlags();
+        const perPage = getPerPage(getFeatureFlag("showCard"));
+        const data = await getShows({ query, genre, page, perPage, signal: controller.signal });
         // Stopped as soon as the answer is here, so the answer does not meet the skeletons on its way.
         clearTimeout(lateTimer);
         await show(ifCurrent(() => finishRequestInStore({ query, data, failed: false })));

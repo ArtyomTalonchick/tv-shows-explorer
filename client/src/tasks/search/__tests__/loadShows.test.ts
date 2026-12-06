@@ -1,11 +1,13 @@
 import type { ShowsPage } from "@tv-shows-explorer/shared";
 import { getShows } from "~/lib/api";
+import { getFeatureFlag, loadFeatureFlags } from "~/lib/featureFlags";
 import { forgetSearchInStore, getAnswer, getIsLoading, getAskedPage } from "~/stores/searchStore";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "../clearSearch";
 import { loadShows } from "../loadShows";
 
 vi.mock("~/lib/api", () => ({ getShows: vi.fn() }));
+vi.mock("~/lib/featureFlags", () => ({ getFeatureFlag: vi.fn(), loadFeatureFlags: vi.fn() }));
 
 const pageOf = (found: number): ShowsPage => ({
     shows: [],
@@ -35,6 +37,8 @@ describe("loadShows", () => {
         clearSearch();
         searchStore.setState({ value: "dark", query: "dark", genre: "Drama", page: 2 });
         vi.mocked(getShows).mockReset();
+        vi.mocked(getFeatureFlag).mockReturnValue("poster");
+        vi.mocked(loadFeatureFlags).mockResolvedValue();
     });
 
     it("asks for the query, the genre and the page of the store, and keeps the answer", async () => {
@@ -54,6 +58,34 @@ describe("loadShows", () => {
             isLoading: false,
             answer: { query: "dark", data: pageOf(4), failed: false },
         });
+    });
+
+    it("asks for a page as long as the backdrop cards fill", async () => {
+        vi.mocked(getFeatureFlag).mockReturnValue("backdrop");
+        vi.mocked(getShows).mockResolvedValue(pageOf(4));
+
+        await loadShows();
+
+        expect(getShows).toHaveBeenCalledWith(expect.objectContaining({ perPage: 4 }));
+    });
+
+    it("waits for the flags before it asks, and takes the page size of their answer", async () => {
+        const flags = { resolve: () => {} };
+        vi.mocked(loadFeatureFlags).mockReturnValue(
+            new Promise<void>((resolve) => {
+                flags.resolve = resolve;
+            }),
+        );
+        vi.mocked(getShows).mockResolvedValue(pageOf(4));
+
+        const load = loadShows();
+        await Promise.resolve();
+        expect(getShows).not.toHaveBeenCalled();
+        vi.mocked(getFeatureFlag).mockReturnValue("backdrop");
+        flags.resolve();
+        await load;
+
+        expect(getShows).toHaveBeenCalledWith(expect.objectContaining({ perPage: 4 }));
     });
 
     it("hands a found answer to present, which puts it into the store", async () => {
@@ -104,7 +136,7 @@ describe("loadShows", () => {
         expect(getAnswer()).toBeNull();
     });
 
-    it("hands the drop of a failed answer to present, and sends the request at once", () => {
+    it("hands the drop of a failed answer to present, and sends the request without waiting for it", async () => {
         vi.mocked(getShows).mockReturnValue(deferred().promise);
         const failed = { query: "dark", data: null, failed: true };
         searchStore.setState({ answer: failed });
@@ -115,7 +147,7 @@ describe("loadShows", () => {
 
         void loadShows({ present });
 
-        expect(getShows).toHaveBeenCalledOnce();
+        await vi.waitFor(() => expect(getShows).toHaveBeenCalledOnce());
         expect(getAnswer()).toBe(failed);
         changes[0]?.();
         expect(getAnswer()).toBeNull();
@@ -127,6 +159,7 @@ describe("loadShows", () => {
         vi.mocked(getShows).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
 
         const firstLoad = loadShows();
+        await vi.waitFor(() => expect(getShows).toHaveBeenCalledOnce());
         const firstSignal = vi.mocked(getShows).mock.calls[0]?.[0].signal;
         searchStore.setState({ page: 3 });
         const secondLoad = loadShows();
