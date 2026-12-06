@@ -22,6 +22,10 @@ server's routes. How the preferences are collected: `code-style.md`.
   on a refused token as on any failure). What a refused refresh means is told by `lib/api` itself: it hands the task
   `refreshSession` a handler (`refreshRequestHandler`) that sends the request and answers `null` for a 401 or 400, so
   neither the adapter nor the task checks status codes. (#109)
+- A server's check of a state the client also reads (a closed sign-up, by a flag) is only a guard: the client follows
+  the state itself, and the guard's answer gets no handling of its own (no `"closed"` result for the `403`); a
+  request sent in the moment the state changes fails as any request does, and the next read of the state puts the
+  page right. (#97)
 - The condition on the app's data for calling a task lives in the task (`setFlag` refuses a second save of a flag
   that is being saved); the Presenter keeps only what it shows (`isChanged`, which turns Save on). (#99)
 - The app's tasks folder is grouped by subject, a subject inside a wider one where it belongs to it:
