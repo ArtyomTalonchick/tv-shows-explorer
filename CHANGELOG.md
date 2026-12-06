@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `showCard` flag, and open pages switch to it with no reload.
 - The owner can close the sign-up with the `signUp` flag: while it is off, the server makes no new accounts. Sign-in
   works as before.
+- While the sign-up is closed, the app no longer offers it: no «Sign up» on the sign-in page or in a guest's
+  favourites, and the sign-up page says «Sign-up is closed» with the way to sign in. Open pages follow the flag with
+  no reload.
 - The owner changes the feature flags on an admin page, `/admin/flags`, opened by a link with the flags token: a
   control per flag, its live value, and «Reset to default».
 

@@ -3,7 +3,7 @@
 ## Purpose
 
 A visitor gets an account with an email and a password, so their data can belong to them instead of to one browser.
-Behaviour 1–8 are the server side, 9–16 the pages and the header of the client. (#61, #62)
+Behaviour 1–8 are the server side, 9–18 the pages and the header of the client. (#61, #62)
 
 A session is a pair of tokens: a short access token that travels with every request, and a long refresh token that
 travels only on sign-in and on its exchange for a new pair, so it is harder to steal. (#69)
@@ -68,6 +68,11 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
     goes at once, so the two texts never lie on top of each other. Back and forward in the browser, the move after a
     sign-in or a sign-up (#82), a browser without view transitions and a user who asks for reduced motion change the
     page at once. (#78)
+18. **While sign-up is closed** (the `signUp` flag off, `requirements/feature-flags.md`) the client invites no one to
+    make an account: the sign-in page has no «No account yet? Sign up» under the card, a guest's favourites drawer
+    shows only «Sign in», and `/sign-up` shows «Sign-up is closed» in place of the form, with «Sign in», which takes
+    a show bookmarked as a guest on to the sign-in. Open pages follow the flag with no reload, within one poll of the
+    flags. (#97)
 
 ## States
 
@@ -98,6 +103,8 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
 | Sign-up with a taken email | «This email already has an account. Sign in» under the email, until it changes |
 | Sign-in with a wrong email or password | «Wrong email or password.» over the form |
 | The form gets no answer | «Couldn’t reach the server. Check your connection and try again.» over the form |
+| Sign-up is closed | No «Sign up» on the sign-in page or in a guest's drawer; `/sign-up`: «Sign-up is closed» and «Sign in» |
+| A sign-up sent as sign-up closes | «Couldn’t reach the server. …» over the form, then «Sign-up is closed» at the next poll |
 
 ## Edge cases
 
@@ -135,6 +142,10 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
   shows a stale form still makes no account. The check is a middleware, `requireSignUpOpen`, named on the route's
   line of the table, as `requireFlagsToken` closes the flag writes. The answer is `{ error }` as every other error
   of the API, with no code of its own: the client tells it by the status, the only `403` of this route. (#94)
+- The client closes sign-up by the flag alone, read as every page reads a flag; the server's `403` is only a guard
+  and has no state of its own on the client: a sign-up sent in the moment the flag turns off fails as any failed
+  request does, and the next poll of the flags, within 3 seconds, shows the closed page. Accepted as rare, by the
+  code-style rule of the simplest code (#41). (#97)
 - An unknown email and a wrong password give one `401` with one message, so the answer does not tell which emails
   have accounts. The answer time still may: an unknown email skips the `scrypt` check. Accepted; no dummy hash. (#61)
 - A pair of tokens: the access token travels with every request, so it lives
