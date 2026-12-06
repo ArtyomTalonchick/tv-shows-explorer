@@ -28,6 +28,7 @@ describe("lib/featureFlags", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         vi.mocked(getFlags).mockReset();
+        localStorage.clear();
     });
 
     afterEach(() => {
@@ -78,5 +79,53 @@ describe("lib/featureFlags", () => {
         await settle();
 
         expect(getFlags).toHaveBeenCalledWith({});
+    });
+
+    it("starts from the values kept from the last visit, before the first answer", async () => {
+        localStorage.setItem("featureFlags", JSON.stringify({ ...DEFAULTS, announcement: "Maintenance tonight" }));
+        answer({ announcement: "Maintenance tonight" });
+        const { useFeatureFlag } = await loadModule();
+
+        const { result } = renderHook(() => useFeatureFlag("announcement"));
+
+        expect(result.current).toBe("Maintenance tonight");
+    });
+
+    it("keeps each answer for the next start", async () => {
+        answer({ signUp: false });
+        const { useFeatureFlag } = await loadModule();
+
+        renderHook(() => useFeatureFlag("signUp"));
+        await settle();
+
+        expect(JSON.parse(localStorage.getItem("featureFlags") ?? "null")).toEqual({ ...DEFAULTS, signUp: false });
+    });
+
+    it.each([
+        ["a value the schema refuses", JSON.stringify({ ...DEFAULTS, showCard: "grid", signUp: false })],
+        ["a text that is not JSON", "{not json"],
+    ])("starts from the defaults when the stored values are %s", async (_case, stored) => {
+        localStorage.setItem("featureFlags", stored);
+        answer({});
+        const { getFeatureFlag } = await loadModule();
+
+        expect(getFeatureFlag("signUp")).toBe(true);
+        expect(getFeatureFlag("showCard")).toBe("poster");
+    });
+
+    it("loads the flags only on the first answer, even with values kept", async () => {
+        localStorage.setItem("featureFlags", JSON.stringify({ ...DEFAULTS, showCard: "backdrop" }));
+        answer({ showCard: "backdrop" });
+        const { loadFeatureFlags } = await loadModule();
+        const loaded = vi.fn();
+
+        void (async (): Promise<void> => {
+            await loadFeatureFlags();
+            loaded();
+        })();
+        expect(loaded).not.toHaveBeenCalled();
+
+        await settle();
+        expect(loaded).toHaveBeenCalledOnce();
     });
 });

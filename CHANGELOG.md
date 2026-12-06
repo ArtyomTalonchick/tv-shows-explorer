@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   open pages show, change and take down with no reload.
 - The owner changes the feature flags on an admin page, `/admin/flags`, opened by a link with the flags token: a
   control per flag, its live value, and «Reset to default».
+- A page opened again starts from the flags as they last were: the banner shows at once, and «Sign up» no longer
+  shows and goes while the sign-up is closed.
 
 ## 0.3.3 — 2026-12-01
 

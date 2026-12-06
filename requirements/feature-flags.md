@@ -45,11 +45,13 @@ release. A flag is a named setting with a default that both the client and the s
    - a poll every 3 s, only while the tab is visible (`document.visibilityState`, not the focus: two windows side by
      side both poll); a hidden tab makes no request, and a tab shown again asks at once;
    - the request goes without the access token: the flags are public;
-   - until the first answer the defaults of the registry are read;
+   - every answer is kept in the browser (`localStorage`), and until the first answer the values kept from the last
+     visit are read, or the defaults of the registry when none are kept: a flag set away from its default shows
+     from the first render, with no flash of the default (#113);
    - a component re-renders only when the flag it reads changes.
 
    `getFeatureFlag(name)` reads a flag once, outside a render; `loadFeatureFlags()` resolves when the first answer
-   is read, or has failed and left the defaults.
+   is read, or has failed and left the values it started from, even when values were kept.
 
 ## Banner
 
@@ -97,7 +99,10 @@ release. A flag is a named setting with a default that both the client and the s
 
 - A failed poll keeps the last values and waits for the next one; it shows no error.
 - `getFeatureFlag` starts no polling: with no component reading the flags it gives the last values known, or the
-  defaults before any answer.
+  values kept from the last visit before any answer.
+- Kept values that the schema refuses as a whole (a flag of the registry changed its kind), a kept text that is not
+  JSON, or a browser that denies the storage: the client starts from the defaults. A storage that denies the write
+  keeps nothing, and the flags work as before. (#113)
 - A flag missing from the stored values reads as its default.
 - A stored value under a name the registry does not list is dropped.
 - A value of the wrong kind (`showCard: "grid"`, `signUp: "yes"`) is refused.
@@ -181,6 +186,12 @@ release. A flag is a named setting with a default that both the client and the s
   for a page of the default cards and then again. Only the first search waits; after it the answer is known. A
   failed first answer lets it go on with the defaults; a request that hangs holds it, as a hanging search would
   anyway. (#96)
+- The client starts from the values kept from the last visit, not the defaults: a flag away from its default no
+  longer flashes on start (the banner coming late, «Sign up» showing and going). A kept value that changed while the
+  tab was closed shows until the first answer puts it right: rarer than a default that differs from the server, and
+  accepted. Values the schema refuses drop every kept flag, not only the broken one: the simplest code, and the first
+  answer restores them. Only the UI reads the kept values: the server still closes the sign-up itself (#94), and the
+  first search still waits for the first answer. (#113)
 - The banner lies above the pages, outside the route that animates a change of the page, and has a view transition
   name of its own, as the logo has: while the page under it changes — a change of the page, the start and the
   results swapping — it stays in place rather than moving with the old and the new page. (#98)
