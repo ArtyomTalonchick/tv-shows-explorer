@@ -9,14 +9,14 @@ import { usePresenter } from "./_logic/usePresenter";
 // The sign-in page at /sign-in: .auth-card__form of design/v0.3 with the alert of the last request, the fields and
 // «Sign in».
 export const SignInPage: FC = () => {
-    const { alert, email, password, isLoading, handleSubmit } = usePresenter();
+    const { alert, email, password, isLoading, handleSubmit, footer } = usePresenter();
 
     return (
         <AuthPage
             eyebrow="Welcome back"
             title="Sign in"
             text="Your favourites are kept with your account."
-            footer={{ text: "No account yet?", link: "Sign up", to: "/sign-up" }}
+            footer={footer}
         >
             <chakra.form display="grid" gap="6" noValidate onSubmit={handleSubmit}>
                 {alert && <FormAlert>{alert}</FormAlert>}

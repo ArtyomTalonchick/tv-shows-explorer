@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
+import { useFeatureFlag } from "~/lib/featureFlags";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
 import { SignInPage } from "../SignInPage";
+
+vi.mock("~/lib/featureFlags", () => ({ useFeatureFlag: vi.fn() }));
 
 const SESSION: SessionResponse = {
     accessToken: "access",
@@ -22,6 +25,14 @@ const deferred = () => {
 const email = (): HTMLElement => screen.getByLabelText("Email");
 const password = (): HTMLElement => screen.getByLabelText("Password");
 
+const renderPage = (): void => {
+    render(
+        <Provider>
+            <SignInPage />
+        </Provider>,
+    );
+};
+
 const fillAndSubmit = (): void => {
     fireEvent.change(email(), { target: { value: "anna@example.com" } });
     fireEvent.change(password(), { target: { value: "severance" } });
@@ -31,15 +42,23 @@ const fillAndSubmit = (): void => {
 describe("SignInPage", () => {
     beforeEach(() => {
         sessionStore.setState(NO_SESSION);
-        render(
-            <Provider>
-                <SignInPage />
-            </Provider>,
-        );
+        vi.mocked(useFeatureFlag).mockReturnValue(true);
+        renderPage();
     });
 
     afterEach(() => {
         vi.unstubAllGlobals();
+    });
+
+    it("leads to the sign-up while sign-up is open, and not while it is closed", () => {
+        expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/sign-up");
+
+        cleanup();
+        vi.mocked(useFeatureFlag).mockReturnValue(false);
+        renderPage();
+
+        expect(screen.queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     });
 
     it("checks the fields on «Sign in», sends nothing while one is wrong and drops an error once right", async () => {

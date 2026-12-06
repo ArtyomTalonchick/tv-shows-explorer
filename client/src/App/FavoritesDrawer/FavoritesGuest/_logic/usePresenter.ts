@@ -1,7 +1,7 @@
 import { closeDrawerInStore } from "~/App/_stores/favoritesDrawerStore";
 
 type UsePresenterResult = {
-    // Both links leave the page under the drawer, so they close it.
+    // «Sign in» leaves the page under the drawer, so it closes it.
     close: () => void;
 };
 

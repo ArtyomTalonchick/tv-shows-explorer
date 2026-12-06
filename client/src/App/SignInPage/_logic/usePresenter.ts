@@ -4,8 +4,10 @@ import type { SubmitEvent } from "react";
 import { useController, useForm } from "react-hook-form";
 import { useLocation } from "react-router";
 import { EMAIL_FORMAT_ERROR, SERVER_FAILED_ALERT } from "~/App/constants";
+import type { AuthPageProps } from "~/App/_components/AuthPage/AuthPage";
 import type { FieldProps } from "~/ui-kit/Field/Field";
 import type { PasswordFieldProps } from "~/ui-kit/PasswordField/PasswordField";
+import { useFeatureFlag } from "~/lib/featureFlags";
 import { toPendingFavorite } from "~/logic/favorites/toPendingFavorite";
 import { signInFormSchema } from "./signInFormSchema";
 import { signIn, type SignInResult } from "./_tasks/signIn";
@@ -30,6 +32,8 @@ type UsePresenterResult = {
     // A request is on its way: the fields are disabled and the button shows a spinner.
     isLoading: boolean;
     handleSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
+    // The way to the sign-up under the card; none while sign-up is closed.
+    footer: AuthPageProps["footer"];
 };
 
 // The sign-in form, checked by `signInFormSchema`. The fields are checked on «Sign in», and from then on as they
@@ -47,6 +51,7 @@ export const usePresenter = (): UsePresenterResult => {
     const isLoading = formState.isSubmitting;
     // The show a guest bookmarked, when they came by the «Sign in» of its toast.
     const pending = toPendingFavorite(useLocation().state);
+    const isSignUpOpen = useFeatureFlag("signUp");
 
     const submit = async (credentials: Credentials): Promise<void> => {
         const result = await signIn(credentials, pending);
@@ -75,5 +80,6 @@ export const usePresenter = (): UsePresenterResult => {
         },
         isLoading,
         handleSubmit: (event: SubmitEvent<HTMLFormElement>) => void handleSubmit(submit)(event),
+        footer: isSignUpOpen ? { text: "No account yet?", link: "Sign up", to: "/sign-up" } : null,
     };
 };

@@ -1,11 +1,12 @@
-import { Box, Button, Link, Text } from "@chakra-ui/react";
+import { Box, Button } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Link as RouterLink } from "react-router";
 import { StateMessage } from "~/ui-kit/StateMessage/StateMessage";
+import { SignUpLink } from "./SignUpLink/SignUpLink";
 import { usePresenter } from "./_logic/usePresenter";
 
-// A guest has no list: what favourites need, «Sign in» and the way to sign up. Both lead off the page and close the
-// drawer.
+// A guest has no list: what favourites need, «Sign in» and, while sign-up is open, the way to sign up. Both lead off
+// the page and close the drawer.
 export const FavoritesGuest: FC = () => {
     const { close } = usePresenter();
 
@@ -22,14 +23,7 @@ export const FavoritesGuest: FC = () => {
                                 Sign in
                             </RouterLink>
                         </Button>
-                        <Text color="fg.muted">
-                            No account yet?{" "}
-                            <Link asChild variant="accent">
-                                <RouterLink to="/sign-up" onClick={close}>
-                                    Sign up
-                                </RouterLink>
-                            </Link>
-                        </Text>
+                        <SignUpLink />
                     </Box>
                 }
             />

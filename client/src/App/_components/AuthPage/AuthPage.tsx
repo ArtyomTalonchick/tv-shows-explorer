@@ -74,14 +74,16 @@ export const AuthPage: FC<AuthPageProps> = (props) => {
                                 </Text>
                             </header>
                             {children}
-                            <Text color="fg.muted" fontSize="sm" textAlign="center">
-                                {footer.text}{" "}
-                                <Link asChild variant="accent">
-                                    <RouterLink to={footer.to} state={footer.state}>
-                                        {footer.link}
-                                    </RouterLink>
-                                </Link>
-                            </Text>
+                            {footer && (
+                                <Text color="fg.muted" fontSize="sm" textAlign="center">
+                                    {footer.text}{" "}
+                                    <Link asChild variant="accent">
+                                        <RouterLink to={footer.to} state={footer.state}>
+                                            {footer.link}
+                                        </RouterLink>
+                                    </Link>
+                                </Text>
+                            )}
                         </Box>
                     </ViewTransition>
                 </Box>
