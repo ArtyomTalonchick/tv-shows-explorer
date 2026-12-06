@@ -11,11 +11,11 @@ import { flagBodySchema } from "./flagBodySchema";
 export const putFlagsByName = withValid(
     { param: flagParamsSchema, json: flagBodySchema },
     async (context, { param, json }) => {
-        const checked = z.object({ value: featureFlags[param.name].schema.unwrap() }).safeParse(json);
+        const checked = featureFlags[param.name].schema.unwrap().safeParse(json.value);
         if (!checked.success) {
             return context.json({ error: z.prettifyError(checked.error) }, 400);
         }
-        await setFeatureFlag(param.name, checked.data.value);
+        await setFeatureFlag(param.name, checked.data);
         return context.body(null, 204);
     },
 );
