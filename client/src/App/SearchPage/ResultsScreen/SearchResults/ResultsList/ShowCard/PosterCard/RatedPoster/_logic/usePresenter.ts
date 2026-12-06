@@ -1,4 +1,5 @@
 import type { Show } from "@tv-shows-explorer/shared";
+import { formatRating } from "~/logic/shows/formatRating";
 
 export type RatedPosterProps = {
     show: Pick<Show, "name" | "image" | "rating">;
@@ -7,7 +8,7 @@ export type RatedPosterProps = {
 type UsePresenterResult = {
     imageSrc: string | undefined;
     imageAlt: string;
-    // A whole rating keeps its decimal: «★ 8.0», like «★ 8.2».
+    // «★ 8.2».
     ratingLabel: string | null;
 };
 
@@ -15,6 +16,6 @@ export const usePresenter = ({ show: { name, image, rating } }: RatedPosterProps
     return {
         imageSrc: image ?? undefined,
         imageAlt: `${name} poster`,
-        ratingLabel: rating === null ? null : `★ ${rating.toFixed(1)}`,
+        ratingLabel: formatRating(rating),
     };
 };

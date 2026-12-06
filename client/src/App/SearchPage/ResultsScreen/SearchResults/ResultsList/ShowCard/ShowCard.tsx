@@ -1,9 +1,20 @@
 import type { FC } from "react";
-import { PosterCard, type PosterCardProps } from "./PosterCard/PosterCard";
+import type { ShowCardDesign } from "~/types/ShowCardDesign";
+import { BackdropCard } from "./BackdropCard/BackdropCard";
+import { PosterCard } from "./PosterCard/PosterCard";
+import { usePresenter, type ShowCardProps } from "./_logic/usePresenter";
 
-export type ShowCardProps = PosterCardProps;
+export type { ShowCardProps } from "./_logic/usePresenter";
 
-// A show card of the results.
+const CARDS = {
+    poster: PosterCard,
+    backdrop: BackdropCard,
+} satisfies Record<ShowCardDesign, FC<ShowCardProps>>;
+
+// A show card of the results, in the design of the showCard flag.
 export const ShowCard: FC<ShowCardProps> = (props) => {
-    return <PosterCard {...props} />;
+    const { design } = usePresenter();
+    const Card = CARDS[design];
+
+    return <Card {...props} />;
 };
