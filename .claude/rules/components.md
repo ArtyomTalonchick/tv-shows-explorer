@@ -15,6 +15,8 @@ preferences are collected: `code-style.md`.
 - The ui-kit is built of small pieces that extend each other: a base `TextInput` (frame, input, end element), and on
   it `Field`, `PasswordField`, `ClearableInput`; a small part (`FieldButton`) rather than one big component that
   does it all (a `SaveField` with Save inside was refused). (#99)
+- A part is named by what it shows, not by its parent's name reshuffled: `RatedPoster`, `SharpPoster`,
+  `BlurredBackground`, `ShowDetails`, not `CardPoster` inside `PosterCard`; no prefix of the parent's name. (#96)
 
 ## Presenter and View
 
