@@ -20,6 +20,11 @@ import { hasShows } from "~/logic/search/hasShows";
 // between. Tuned by hand, with the network throttled in DevTools.
 const LATE_ANSWER_DELAY = 200;
 
+// Puts each change into the store at once: the way of a caller with no `present`, and of a change with nothing to show.
+const presentAtOnce: PresentChange = async (change) => {
+    change();
+};
+
 type LoadShowsOptions = {
     // A failure keeps the found shows on screen and brings back their genre and page, and the task rejects, so the
     // caller can say so: another genre or page that did not load. Without it, or with no found shows on screen, a
@@ -40,7 +45,7 @@ type LoadShowsOptions = {
 // late; an empty or failed answer does not.
 export const loadShows = async ({
     keepShown = false,
-    present,
+    present = presentAtOnce,
     lateAtOnce = false,
 }: LoadShowsOptions = {}): Promise<void> => {
     const query = getAskedQuery();
@@ -53,33 +58,30 @@ export const loadShows = async ({
     const kept = hasShows(answer) ? answer : null;
     startRequestInStore(controller);
 
-    const showAtOnce: PresentChange = async (change) => {
-        change();
-    };
-    const show = present ?? showAtOnce;
+    const isCurrent = (): boolean => getRequest() === controller;
     // Each change asks again whether this call is current: `present` may run it later (after a running view
     // transition, say), when a later call has started.
-    const isCurrent = (): boolean => getRequest() === controller;
-    const ifCurrent = (change: () => void) => (): void => {
-        if (isCurrent()) {
-            change();
-        }
+    const showIfCurrent = (change: () => void, how = present): Promise<void> => {
+        return how(() => {
+            if (isCurrent()) {
+                change();
+            }
+        });
     };
 
     // An empty or a failed answer goes as the request starts: the results load until the answer.
     if (answer !== null && kept === null) {
-        void show(ifCurrent(dropAnswerInStore));
+        void showIfCurrent(dropAnswerInStore);
     }
 
-    // With no found shows kept on screen the loading state is there already, and nothing changes to show.
-    const showLate = kept === null ? showAtOnce : show;
     if (lateAtOnce) {
         markLateInStore();
     }
+    // With no found shows kept on screen the loading state is there already, and nothing changes to show.
     const lateTimer = lateAtOnce
         ? undefined
         : setTimeout(() => {
-              void showLate(ifCurrent(markLateInStore));
+              void showIfCurrent(markLateInStore, kept ? present : presentAtOnce);
           }, LATE_ANSWER_DELAY);
 
     try {
@@ -90,16 +92,16 @@ export const loadShows = async ({
         const data = await getShows({ query, genre, page, perPage, signal: controller.signal });
         // Stopped as soon as the answer is here, so the answer does not meet the skeletons on its way.
         clearTimeout(lateTimer);
-        await show(ifCurrent(() => finishRequestInStore({ query, data, failed: false })));
+        await showIfCurrent(() => finishRequestInStore({ query, data, failed: false }));
     } catch (error) {
         clearTimeout(lateTimer);
         if (!isCurrent()) {
             return;
         }
         if (keepShown && kept) {
-            await show(ifCurrent(() => keepShownInStore(kept.data)));
+            await showIfCurrent(() => keepShownInStore(kept.data));
             throw error;
         }
-        await show(ifCurrent(() => finishRequestInStore({ query, data: null, failed: true })));
+        await showIfCurrent(() => finishRequestInStore({ query, data: null, failed: true }));
     }
 };
