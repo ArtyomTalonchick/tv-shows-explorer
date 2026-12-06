@@ -77,6 +77,9 @@ followed by hand. A new preference the owner states during a task is added when 
 
 - A result that can succeed or fail is a flat object with a flag and a nullable field, not a union checked with
   `in`: `{ data: T | null; failed: boolean }`, read as `if (shown.failed)` and `shown?.data ?? []`. (#16)
+  - When the caller needs only a value and no case of the failure, the function takes the value to fall back on and
+    returns it in place of a failure: `readStoredValue(key, schema, fallback)`, not `{ data, failed }` or `null` that
+    every caller turns into the same default. (#113)
 - The simplest code that does the job. A rare case that the next load puts right (two presses within a fraction of a
   second) is accepted and written down under `## Decisions`, not handled with machinery of its own: no request
   queue, no store of pending requests. (#41)
