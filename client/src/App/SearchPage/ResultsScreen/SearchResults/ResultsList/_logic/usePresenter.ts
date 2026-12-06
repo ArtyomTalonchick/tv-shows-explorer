@@ -1,5 +1,5 @@
 import type { Show } from "@tv-shows-explorer/shared";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useFeatureFlag } from "~/lib/featureFlags";
 import { withViewTransition } from "~/lib/viewTransition";
 import { useAnswer, useIsLate } from "~/stores/searchStore";
@@ -20,8 +20,9 @@ export const usePresenter = (): UsePresenterResult => {
     const shownDesign = useRef(design);
 
     // Another design of the cards holds another number of shows a page: the shown results ask page 1 again, in the
-    // new size. The cards change their look at once, with the flag.
-    useEffect(() => {
+    // new size. A layout effect runs before the paint: the skeletons of the new design come in the frame of the new
+    // flag, with no frame of the shown cards rebuilt in the new grid.
+    useLayoutEffect(() => {
         if (shownDesign.current === design) {
             return;
         }

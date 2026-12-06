@@ -29,13 +29,20 @@ type LoadShowsOptions = {
     // shown results brought back: each store change goes through it, inside a view transition, say. Without it, each
     // goes into the store at once.
     present?: PresentChange;
+    // The answer is late at once: found shows of the query go under card skeletons as the request starts, with no
+    // `present` and no wait, as the change that asked for them is on screen already (another design of the cards).
+    lateAtOnce?: boolean;
 };
 
 // Asks the server for the query, the genre and the page of the search store, a page as long as the cards of the
 // showCard flag fill, and keeps the answer there. The latest call wins: it cancels the request on its way, and an
 // answer to a request no longer current is dropped. Found shows stay on screen while it loads, until the answer is
 // late; an empty or failed answer does not.
-export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions = {}): Promise<void> => {
+export const loadShows = async ({
+    keepShown = false,
+    present,
+    lateAtOnce = false,
+}: LoadShowsOptions = {}): Promise<void> => {
     const query = getAskedQuery();
     const genre = getAskedGenre();
     const page = getAskedPage();
@@ -66,9 +73,14 @@ export const loadShows = async ({ keepShown = false, present }: LoadShowsOptions
 
     // With no found shows kept on screen the loading state is there already, and nothing changes to show.
     const showLate = kept === null ? showAtOnce : show;
-    const lateTimer = setTimeout(() => {
-        void showLate(ifCurrent(markLateInStore));
-    }, LATE_ANSWER_DELAY);
+    if (lateAtOnce) {
+        markLateInStore();
+    }
+    const lateTimer = lateAtOnce
+        ? undefined
+        : setTimeout(() => {
+              void showLate(ifCurrent(markLateInStore));
+          }, LATE_ANSWER_DELAY);
 
     try {
         // The page size depends on the cards of the flag: a search right after the start waits for its value, rather

@@ -327,6 +327,21 @@ describe("loadShows", () => {
             expect(getAnswer()).toEqual({ query: "dark", data: pageOf(4), failed: false });
         });
 
+        it("on lateAtOnce, puts the found shows of the query under skeletons as it starts, not through present", async () => {
+            const shown = { query: "dark", data: pageOf(4), failed: false };
+            searchStore.setState({ answer: shown });
+            vi.mocked(getShows).mockReturnValue(deferred().promise);
+            const present = vi.fn(async (change: () => void) => {
+                change();
+            });
+
+            void loadShows({ present, lateAtOnce: true });
+            expect(searchStore.getState()).toMatchObject({ answer: shown, isLoading: true, isLate: true });
+            await vi.advanceTimersByTimeAsync(300);
+
+            expect(present).not.toHaveBeenCalled();
+        });
+
         it("keeps the found shows of the query under skeletons, and brings them back if the genre fails", async () => {
             const shown = { query: "dark", data: { ...pageOf(4), genre: "Comedy", page: 1 }, failed: false };
             searchStore.setState({ answer: shown });

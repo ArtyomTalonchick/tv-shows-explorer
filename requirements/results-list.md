@@ -29,9 +29,9 @@ picks the design of the cards: the tall poster card, three per page, or the wide
    The card skeletons of a late page slide in the same way, and the cards slide in over them. (#106)
 8. A new search result opens page 1, and so does a change of the genre filter: the list shows the shows of the
    selected genre (see `genre-filter.md`).
-9. A change of the `showCard` flag reaches an open page with no reload: the cards and their skeletons take the new
-   design at once, and the shown results ask page 1 again, as long as the new cards fill; the answer comes as a
-   genre change does. (#96)
+9. A change of the `showCard` flag reaches an open page with no reload: the shown results ask page 1 again, as long
+   as the new cards fill, and in the same frame the cards go under card skeletons of the new design, the heading,
+   the count and the pagination staying; the answer comes as a genre change does. (#96)
 
 ## States
 
@@ -82,3 +82,6 @@ The loading, no-results and error states belong to the search: see `search.md`.
 - A change of `showCard` with results on screen asks page 1 again rather than keeping the page: the pages of
   another size hold other shows, and page 2 of three is not page 2 of four. A failure shows as a failed answer
   with Retry, as a new search does. (#96)
+- The skeletons of a flag change come at once, not after the 200 ms a late answer waits: the grid has changed with
+  the flag, and the shown cards rebuilt in it for a moment would be a step with nothing to show. The flag change
+  starts the request before the paint (a layout effect), so no frame shows the old cards in the new grid. (#96)
