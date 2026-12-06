@@ -88,6 +88,10 @@ preferences are collected: `code-style.md`.
   // View: const { size } = usePresenter(props); <chakra.label … {...SIZE_STYLES[size].root}>
   ```
 
+- What lies above every page (the announcement banner) shares the screen with the page, not adds a scroll to it: the
+  app is a column of the viewport's height, and a page that fills the screen takes the height left (`flex="1"`),
+  not a `minH="100dvh"` of its own. (#98)
+
 ## Loading
 
 - A loader shows on what was pressed, and only for its own action: each control keeps its own loading state
