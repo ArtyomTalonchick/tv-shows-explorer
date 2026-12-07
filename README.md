@@ -1,11 +1,11 @@
 # TV Shows Explorer
 
 A small app to search TV shows from the public [TVmaze API](https://www.tvmaze.com/api): type a query, browse
-the results three per page, filter them by genre, sign up, and keep the shows you like in your favourites. The app
+the results a page at a time, filter them by genre, sign up, and keep the shows you like in your favourites. The app
 has its own server: the client never calls TVmaze itself.
 
 **Live:** https://tv-shows-explorer.web.app — on Firebase Hosting; its server answers on the same domain at `/api`
-(a Cloud Function on Firebase; the users and their favourites are kept in Firestore).
+(a Cloud Function on Firebase; the users, their favourites and the feature flags are kept in Firestore).
 
 The app is built step by step on the Simple Architecture approach. The architecture rules written along the way
 are turned into AI rules (see [AI Rules](#ai-rules)).
@@ -14,8 +14,8 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
 
 - **Search.** The app starts with an empty list and a search field. The query goes to the app's server, which asks
   TVmaze.
-- **List and pagination.** Results are shown as cards, three per page, with page switching. The server cuts the
-  pages.
+- **List and pagination.** Results are shown as cards with page switching: tall poster cards, three per page, or
+  wide backdrop cards, four per page, as the `showCard` flag says. The server cuts the pages.
 - **Genre filter.** The genres of the found shows are shown as chips above the list. A chip keeps only the shows of
   that genre; the filter can be reset. The server does the filtering.
 - **Cache.** The server keeps the answer of TVmaze for 5 minutes: the same search — with any genre or page — is
@@ -47,6 +47,12 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
 - **Quick first search.** The app wakes its server as soon as it opens, so the first search after a pause does not
   wait for a cold start.
 - **Installable.** The app has its own icon and can be installed on a phone or a desktop.
+- **Feature flags.** The owner changes the app with no new release: `showCard` picks the design of the show cards,
+  `signUp` opens or closes the creation of accounts (the server refuses it too), `announcement` puts a banner with
+  its text above every page. Open pages follow a change within a few seconds, with no reload, and a page opened
+  again starts from the flags as they last were.
+- **Flags admin page.** `/admin/flags`, opened by a link with the flags token, has a control per flag, its live
+  value and «Reset to default». The same token changes a flag through the API or by a link.
 
 What each feature does is described in [`requirements/`](requirements/README.md).
 
@@ -55,7 +61,7 @@ What each feature does is described in [`requirements/`](requirements/README.md)
 The architecture rules live in their own repository, a Claude Code plugin:
 [`claude-simple-architecture`](https://github.com/ArtyomTalonchick/claude-simple-architecture).
 This version is built by the rules of
-[`v0.3.4`](https://github.com/ArtyomTalonchick/claude-simple-architecture/tree/v0.3.4). The client and the server
+[`v0.4.0`](https://github.com/ArtyomTalonchick/claude-simple-architecture/tree/v0.4.0). The client and the server
 both follow them: the same levels, tasks and stores on each side.
 
 In this repository:
@@ -74,7 +80,7 @@ An npm workspaces monorepo in TypeScript:
 - **Client:** React 19, React Router, Chakra UI v3, Zustand, react-hook-form, Zod, Vite, Vitest with Testing
   Library; served by Firebase Hosting.
 - **Server:** Node, Hono (JWT from `hono/jwt`), Zod, Firebase Admin SDK, Vitest; a Cloud Function on Firebase, with
-  the users and their favourites in Firestore.
+  the users, their favourites and the feature flags in Firestore.
 - **Shared:** the Zod schemas of the data the client and the server exchange, and the request helper both use.
 - **Tooling:** ESLint and Prettier for the whole repository.
 
@@ -84,7 +90,7 @@ An npm workspaces monorepo in TypeScript:
 |---|---|
 | `client/` | The app (Vite, React); deployed to Firebase Hosting |
 | `server/` | The API server (Hono); deployed to Firebase as a Cloud Function |
-| `shared/` | What the client and the server share: the Zod schemas of the API and its types, a folder per subject, and the JSON request helper |
+| `shared/` | What the client and the server share: the Zod schemas of the API and its types, a folder per subject, the registry of the feature flags, and the JSON request helper |
 | `design/` | Design tokens, mockups and screenshots of each version |
 | `requirements/` | What each feature does: the source of truth for the code |
 | `.github/workflows/` | CI (lint, format, type check, tests of every package), and the deploy of the client and the server to Firebase; the deploy needs the secret `FIREBASE_SERVICE_ACCOUNT` |
@@ -94,7 +100,7 @@ An npm workspaces monorepo in TypeScript:
 
 ## Scripts
 
-Locally the server keeps the users and the favourites in the same Firestore as the deployed function, so **local
+Locally the server keeps the users, the favourites and the flags in the same Firestore as the deployed function, so **local
 development changes the real data**. Set it up once, with the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install):
 
 ```sh
