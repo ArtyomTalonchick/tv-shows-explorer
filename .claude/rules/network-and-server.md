@@ -19,9 +19,10 @@ server's routes. How the preferences are collected: `code-style.md`.
   `withSession` to `requestApi`, and `lib/api` sends the token and refreshes it on a `401` itself: no task passes a
   token. (#109)
 - An adapter is the request alone: it sends and answers, with no logic over the answer (`postSessionRefresh` rejects
-  on a refused token as on any failure). What a refused refresh means is told by `lib/api` itself: it hands the task
-  `refreshSession` a handler (`refreshRequestHandler`) that sends the request and answers `null` for a 401 or 400, so
-  neither the adapter nor the task checks status codes. (#109)
+  on a refused token as on any failure). What a refused refresh means is told by `lib/api` itself: an adapter of its own
+  (`refreshRequestHandler`), through which the task `refreshSession` sends the request, answers `null` for a 401 or
+  400, so neither the request's adapter nor the task checks status codes; the core knows no endpoint's answer. (#109,
+  #114)
 - A server's check of a state the client also reads (a closed sign-up, by a flag) is only a guard: the client follows
   the state itself, and the guard's answer gets no handling of its own (no `"closed"` result for the `403`); a
   request sent in the moment the state changes fails as any request does, and the next read of the state puts the

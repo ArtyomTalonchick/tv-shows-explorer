@@ -1,4 +1,4 @@
-export { configureApiSession, type RefreshRequestHandler } from "./core/session";
+export { configureApiSession } from "./core/session";
 export * from "./adapters/deleteFavoritesById";
 export * from "./adapters/deleteFlagsByName";
 export * from "./adapters/getFavorites";
@@ -11,3 +11,4 @@ export * from "./adapters/postSessionRefresh";
 export * from "./adapters/postUsers";
 export * from "./adapters/putFavoritesById";
 export * from "./adapters/putFlagsByName";
+export * from "./adapters/refreshRequestHandler";

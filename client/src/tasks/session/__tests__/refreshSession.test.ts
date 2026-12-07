@@ -1,5 +1,4 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
-import { refreshRequestHandler } from "~/lib/api/core/session/refreshRequestHandler";
 import { getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
@@ -40,7 +39,7 @@ describe("refreshSession", () => {
         const fetchMock = vi.fn(async () => answer(200, FRESH));
         vi.stubGlobal("fetch", fetchMock);
 
-        await refreshSession(refreshRequestHandler);
+        await refreshSession();
 
         const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         expect(url).toBe("/api/session/refresh");
@@ -54,7 +53,7 @@ describe("refreshSession", () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
 
-        await refreshSession(refreshRequestHandler);
+        await refreshSession();
 
         expect(fetchMock).not.toHaveBeenCalled();
         expect(sessionStore.getState()).toEqual(NO_SESSION);
@@ -63,7 +62,7 @@ describe("refreshSession", () => {
     it.each([401, 400])("signs the user out when the server refuses the token with %i", async (status) => {
         vi.stubGlobal("fetch", async () => answer(status, { error: "refused" }));
 
-        await refreshSession(refreshRequestHandler);
+        await refreshSession();
 
         expect(sessionStore.getState()).toEqual(NO_SESSION);
         expect(getFavorites()).toEqual([]);
@@ -75,8 +74,8 @@ describe("refreshSession", () => {
             vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockResolvedValue(answer(500, {})),
         );
 
-        await expect(refreshSession(refreshRequestHandler)).rejects.toThrow("offline");
-        await expect(refreshSession(refreshRequestHandler)).rejects.toThrow("500");
+        await expect(refreshSession()).rejects.toThrow("offline");
+        await expect(refreshSession()).rejects.toThrow("500");
 
         expect(sessionStore.getState()).toEqual(KEPT);
         expect(getFavorites()).toEqual([DARK]);
@@ -91,7 +90,7 @@ describe("refreshSession", () => {
             return answer(status, body);
         });
 
-        await refreshSession(refreshRequestHandler);
+        await refreshSession();
 
         expect(sessionStore.getState()).toEqual(now);
     });
