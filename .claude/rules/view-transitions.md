@@ -16,7 +16,7 @@ collected: `code-style.md`.
   - Each scenario turns off its own animations for reduced motion, by the same selectors.
 - A part of the page that several scenarios treat alike is a shared transition the scenarios render with their type,
   not a rule repeated in each, and not a rule in the part itself, which would then know every scenario:
-  `ResultsScreen/_components/SearchBarOnTopTransition` keeps the header above the results that move under it. (#79)
+  `SearchResults/_components/SearchBarOnTopTransition` keeps the header above the results that move under it. (#79)
 
 ## How it moves
 

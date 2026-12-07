@@ -1,6 +1,6 @@
 import { Global } from "@emotion/react";
 import type { FC } from "react";
-import { SearchBarOnTopTransition } from "~/App/SearchPage/ResultsScreen/_components/SearchBarOnTopTransition/SearchBarOnTopTransition";
+import { SearchBarOnTopTransition } from "~/App/SearchPage/ResultsScreen/SearchResults/_components/SearchBarOnTopTransition/SearchBarOnTopTransition";
 import {
     PAGE_BACK_TRANSITION,
     PAGE_FORWARD_TRANSITION,
