@@ -9,7 +9,7 @@ export type BlurredBackgroundProps = {
 // The background of a backdrop card: its poster, blurred and grown so the blur has no edge; it grows a little more on
 // the card's hover. The card's veil darkens it under the text. Nothing for a show with no poster.
 export const BlurredBackground: FC<BlurredBackgroundProps> = ({ show }) => {
-    if (show.image === null) {
+    if (!show.image) {
         return null;
     }
     return (
