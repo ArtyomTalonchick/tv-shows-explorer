@@ -9,13 +9,24 @@ import { ResultsHead } from "./ResultsHead/ResultsHead";
 import { ResultsIdle } from "./ResultsIdle/ResultsIdle";
 import { ResultsList } from "./ResultsList/ResultsList";
 import { ResultsLoading } from "./ResultsLoading/ResultsLoading";
+import type { SearchStatus } from "./_logic/getSearchStatus";
 import { usePresenter } from "./_logic/usePresenter";
+
+// The state below the list, by the status of the search. Found shows are the list itself: no state below it.
+const STATES = {
+    idle: ResultsIdle,
+    loading: ResultsLoading,
+    results: null,
+    empty: ResultsEmpty,
+    error: ResultsError,
+} satisfies Record<SearchStatus, FC | null>;
 
 // The results area: the heading and the genre chips, then the component of the current state. An empty field
 // shows only the idle message. While the shown results wait for the next answer they cannot be pressed; they are not
 // dimmed, as the answer comes in a view transition, whose pictures of the cards are taken without a dim around them.
 export const SearchResults: FC = () => {
-    const { hasHead, hasGenres, hasList, isBusy, isIdle, isLoading, isEmpty, isError } = usePresenter();
+    const { hasHead, hasGenres, hasList, isBusy, status } = usePresenter();
+    const State = STATES[status];
 
     return (
         <Container
@@ -37,10 +48,7 @@ export const SearchResults: FC = () => {
             </Box>
             {/* No box of its own: each state lays itself out in the area. */}
             <Box id={RESULTS_STATE_ID} display="contents">
-                {isIdle && <ResultsIdle />}
-                {isLoading && <ResultsLoading />}
-                {isEmpty && <ResultsEmpty />}
-                {isError && <ResultsError />}
+                {State && <State />}
             </Box>
         </Container>
     );

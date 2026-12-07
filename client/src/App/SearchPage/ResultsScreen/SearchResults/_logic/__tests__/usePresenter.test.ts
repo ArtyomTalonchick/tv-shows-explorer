@@ -24,7 +24,7 @@ describe("SearchResults usePresenter", () => {
     it("shows only the idle message for an empty field", () => {
         const { result } = renderHook(() => usePresenter());
 
-        expect(result.current).toMatchObject({ isIdle: true, hasHead: false, hasList: false, isBusy: false });
+        expect(result.current).toMatchObject({ status: "idle", hasHead: false, hasList: false, isBusy: false });
     });
 
     it("shows the heading, the chips and the list of the found shows", () => {
@@ -56,12 +56,12 @@ describe("SearchResults usePresenter", () => {
 
     it("shows the loading, empty and error states with the heading", () => {
         searchStore.setState({ value: "dark", query: "dark", isLoading: true });
-        expect(renderHook(() => usePresenter()).result.current).toMatchObject({ isLoading: true, hasHead: true });
+        expect(renderHook(() => usePresenter()).result.current).toMatchObject({ status: "loading", hasHead: true });
 
         searchStore.setState({ isLoading: false, answer: { ...FOUND, data: pageOf(0) } });
-        expect(renderHook(() => usePresenter()).result.current).toMatchObject({ isEmpty: true, hasList: false });
+        expect(renderHook(() => usePresenter()).result.current).toMatchObject({ status: "empty", hasList: false });
 
         searchStore.setState({ answer: { query: "dark", data: null, failed: true } });
-        expect(renderHook(() => usePresenter()).result.current).toMatchObject({ isError: true, hasList: false });
+        expect(renderHook(() => usePresenter()).result.current).toMatchObject({ status: "error", hasList: false });
     });
 });

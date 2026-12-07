@@ -1,5 +1,5 @@
 import { useAnswer, useIsLoading, useAskedQuery, useSearchValue } from "~/stores/searchStore";
-import { getSearchStatus } from "./getSearchStatus";
+import { getSearchStatus, type SearchStatus } from "./getSearchStatus";
 
 type UsePresenterResult = {
     // «Shows for “dark”» with the count; hidden with an empty field.
@@ -9,10 +9,8 @@ type UsePresenterResult = {
     hasList: boolean;
     // The shown results wait for the next answer: nothing in them can be pressed.
     isBusy: boolean;
-    isIdle: boolean;
-    isLoading: boolean;
-    isEmpty: boolean;
-    isError: boolean;
+    // Which state the area shows below the list: none while found shows are on screen.
+    status: SearchStatus;
 };
 
 // The results area only chooses which state to show; each state reads the search store itself.
@@ -31,9 +29,6 @@ export const usePresenter = (): UsePresenterResult => {
         hasGenres: hasList && (answer?.data?.genres.length ?? 0) > 0,
         hasList,
         isBusy: hasList && isPending,
-        isIdle: status === "idle",
-        isLoading: status === "loading",
-        isEmpty: status === "empty",
-        isError: status === "error",
+        status,
     };
 };
