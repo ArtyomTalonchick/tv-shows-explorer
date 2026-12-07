@@ -10,11 +10,11 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const handleOpen = () => void openResults({ fromTap: false });
+    const handleOpen = () => void openResults({ openKeyboardFirst: false });
 
     const handleTouchEnd = (event: TouchEvent<HTMLInputElement>): void => {
         event.preventDefault();
-        void openResults({ fromTap: true });
+        void openResults({ openKeyboardFirst: true });
     };
 
     return { onOpen: handleOpen, handleTouchEnd };

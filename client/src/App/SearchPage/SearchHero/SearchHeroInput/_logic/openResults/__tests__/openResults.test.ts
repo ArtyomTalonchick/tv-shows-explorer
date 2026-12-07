@@ -29,7 +29,7 @@ describe("openResults", () => {
     });
 
     it("opens the results screen with a transition, then shows and redraws the caret", async () => {
-        await openResults({ fromTap: false });
+        await openResults({ openKeyboardFirst: false });
 
         expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(SCREEN_SWAP_TRANSITION);
         expect(screenStore.getState()).toMatchObject({ isStart: false, isSwapping: false });
@@ -42,7 +42,7 @@ describe("openResults", () => {
             expect(getIsSwapping()).toBe(true);
         });
 
-        await openResults({ fromTap: false });
+        await openResults({ openKeyboardFirst: false });
 
         expect(getIsSwapping()).toBe(false);
     });
@@ -54,7 +54,7 @@ describe("openResults", () => {
             expect(withViewTransition).not.toHaveBeenCalled();
         });
 
-        await openResults({ fromTap: true });
+        await openResults({ openKeyboardFirst: true });
 
         expect(waitForKeyboard).toHaveBeenCalledTimes(1);
         expect(withViewTransition).toHaveBeenCalledTimes(1);
@@ -65,7 +65,7 @@ describe("openResults", () => {
     it("on a click or Tab, swaps the screens at once, without the keeper", async () => {
         const keeper = addKeeper();
 
-        await openResults({ fromTap: false });
+        await openResults({ openKeyboardFirst: false });
 
         expect(waitForKeyboard).not.toHaveBeenCalled();
         expect(keeper).not.toHaveFocus();
