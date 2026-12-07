@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.4.1 — 2026-12-07
+
+- Internal changes only; nothing changes for the user.
+
 ## 0.4.0 — 2026-12-07
 
 - The search results have a second design, the wide backdrop card: the poster blurred as the background, the rating,
