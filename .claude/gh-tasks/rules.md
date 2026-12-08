@@ -24,7 +24,8 @@ site after it, or «refactor».
 
 ## Implement
 <!-- next-task, before coding: project rules, schema or migration conventions -->
-- A design task changes only files under `design/`.
+- A design task changes only files under `design/`, and the list of icons that the client checks against the
+  sprite (`ICON_NAMES` in `client/src/ui-kit/Icon/_logic/usePresenter.ts`) when it adds or removes an icon. (#117)
 - An implementation task first reads the mockup in `design/vX.Y/` (X.Y = the milestone version) and the
   `requirements/` files the issue names, then follows the `simple-architecture` skill.
 - Tests live in a `__tests__/` folder next to the code they test: see `## Imports and files` in
