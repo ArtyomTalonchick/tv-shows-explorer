@@ -20,6 +20,11 @@ export const ICON_NAMES = [
     "megaphone",
     "lock",
     "rotate-ccw",
+    "flag",
+    "activity",
+    "users",
+    "monitor",
+    "smartphone",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

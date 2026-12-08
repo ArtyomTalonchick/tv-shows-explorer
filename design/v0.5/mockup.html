@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premiere — v0.5 mockup: the admin area and analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../library/components.css">
+<link rel="icon" href="../icon/favicon-32.png" sizes="32x32">
+<script src="../library/library.js"></script>
+<!--
+  v0.5: the admin area - one navigation between the flags page of v0.4 and the new analytics page, where the owner
+  reads who has analytics and the history of each of them, newest first.
+  Components come from ../library/components.css only; the styles below are page layout (screens, header, the admin
+  pages and their two panes) and the captions.
+  Open through a local server: npx http-server design, then /v0.5/mockup.html
+  Each state is a .screen with an id (see SCREENS below). The screens of v0.4 outside the admin area do not change.
+-->
+<style>
+  .caption { max-width: var(--sizes-content); margin: 0 auto; padding: var(--spacing-12) var(--spacing-12) var(--spacing-4); color: var(--colors-fg-subtle); font-size: var(--fontSizes-xs); letter-spacing: var(--letterSpacings-eyebrow); text-transform: uppercase; }
+  .caption b { color: var(--colors-fg); }
+  .screen { position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: hidden; border-top: 1px solid var(--colors-border); border-bottom: 1px solid var(--colors-border); background: var(--colors-bg); }
+  .container { max-width: var(--sizes-content); margin: 0 auto; padding: 0 var(--spacing-12); }
+  .screen .toast-region { position: absolute; }
+
+  /* The header of the admin area: the logo and the navigation between its pages */
+  .bar { position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--colors-border); background: var(--colors-bg-glass); backdrop-filter: blur(var(--blurs-glass)); }
+  .bar .container { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-8); padding-top: var(--spacing-4); padding-bottom: var(--spacing-4); }
+
+  /* A page of the admin area: the title, then the content; the flags in a narrow column, the analytics wide */
+  .admin { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: var(--sizes-admin); margin: 0 auto; padding: var(--spacing-12) var(--spacing-12) var(--spacing-16); }
+  .admin--wide { max-width: var(--sizes-content); }
+  .admin > header { margin-bottom: var(--spacing-8); }
+  .admin .title { margin: var(--spacing-3) 0; }
+  /* A bad link: the error fills the page below the title */
+  .admin > .state { flex: 1; align-content: center; }
+  .flag-row .skeleton--line { margin-top: 0; width: 60%; }
+  .flag-row .skeleton--line-short { margin-top: 0; }
+  .flag-row .skeleton--chip { width: var(--spacing-30); }
+
+  /* Analytics: the users on the left, the history of the chosen one on the right */
+  .analytics { flex: 1; display: grid; grid-template-columns: var(--sizes-userList) minmax(0, 1fr); gap: var(--spacing-6); align-items: start; }
+  .analytics > .panel { min-height: 32rem; }
+  .analytics__history { display: grid; gap: var(--spacing-4); }
+  .analytics__history > .panel { min-height: 32rem; }
+  .analytics__back { display: none; justify-self: start; }
+  .user-row .skeleton--line { margin-top: 0; }
+
+  @media (max-width: 760px) {
+    .caption { padding: var(--spacing-10) var(--spacing-4) var(--spacing-4); }
+    .container { padding: 0 var(--spacing-4); }
+    .bar .container { gap: var(--spacing-3); }
+    .admin { padding: var(--spacing-8) var(--spacing-4) var(--spacing-10); }
+    .admin > header { margin-bottom: var(--spacing-6); }
+    /* A phone shows one pane: the list, or, once a user is chosen, the history with the way back */
+    .analytics { grid-template-columns: minmax(0, 1fr); }
+    .analytics > .panel, .analytics__history > .panel { min-height: 0; }
+    .analytics--list .analytics__history { display: none; }
+    .analytics--chosen > .panel { display: none; }
+    .analytics__back { display: inline-flex; }
+  }
+</style>
+</head>
+<body class="tokens-pending">
+<main id="app"></main>
+
+<script>
+  const icon = (id) => `<svg class="icon"><use href="#${id}"/></svg>`;
+  const logo = () => `<a class="logo" href="#" aria-label="tv/explorer — back to start">tv<span>/</span>explorer</a>`;
+
+  // The header of the admin area: the logo and the pages; the current one marked.
+  const nav = (page) => `
+    <header class="bar"><div class="container">${logo()}
+      <nav class="admin-nav" aria-label="Admin">
+        <a class="admin-nav__item" href="#" ${page === "flags" ? `aria-current="page"` : ""}>${icon("flag")}Flags</a>
+        <a class="admin-nav__item" href="#" ${page === "analytics" ? `aria-current="page"` : ""}>${icon("activity")}Analytics</a>
+      </nav></div></header>`;
+  const pageHead = (title, lead) => `<header><div class="eyebrow">Admin</div><h1 class="title">${title}</h1><p class="lead">${lead}</p></header>`;
+  // One token opens both pages, so a bad link reads the same on each.
+  const invalid = () => `<div class="state state--error" role="alert"><div class="state__icon">${icon("lock")}</div>
+      <h2 class="state__title">Open this page by the admin link</h2>
+      <p class="state__text">This link has no admin token, or its token is wrong. Ask for the link again.</p></div>`;
+
+  // ---------- Flags: the page of v0.4, now under the navigation ----------
+  const FLAGS = [
+    { key: "showCard", kind: "choice", title: "Design of the show cards", options: ["poster", "backdrop"], fallback: "poster" },
+    { key: "signUp", kind: "toggle", title: "New accounts can be created", fallback: true },
+    { key: "announcement", kind: "text", title: "Banner shown to everyone", fallback: null },
+  ];
+  const defaultText = (f) => f.kind === "toggle" ? (f.fallback ? "on" : "off") : f.fallback === null ? "no banner" : f.fallback;
+  const control = (f) => {
+    if (f.kind === "choice") {
+      return `<div class="segments" role="radiogroup" aria-label="${f.title}">${f.options.map((o) =>
+        `<button class="segments__item" role="radio" aria-checked="${o === f.fallback}">${o}</button>`).join("")}</div>`;
+    }
+    if (f.kind === "toggle") {
+      return `<button class="switch" role="switch" aria-checked="true" aria-label="${f.title}"><span class="switch__track"><span class="switch__thumb"></span></span>On</button>`;
+    }
+    return `<span class="field__control"><input aria-label="${f.title}" placeholder="No banner" value="">
+      <button class="field__toggle" type="button" aria-label="Clear the text">${icon("close")}</button></span><button class="btn btn--sm" disabled>Save</button>`;
+  };
+  const flagRow = (f) => `<li class="flag-row ${f.kind === "text" ? "flag-row--text" : ""}"><div class="flag-row__head">
+      <span class="flag-row__key">${f.key} · ${f.kind} <span class="flag-row__badge">Default</span></span>
+      <h3 class="flag-row__title">${f.title}</h3><p class="flag-row__default">Default: ${defaultText(f)}</p></div>
+    <div class="flag-row__control">${control(f)}<button class="flag-row__reset" disabled>${icon("rotate-ccw")}Reset to default</button></div></li>`;
+  const flags = () => `${nav("flags")}
+    <section class="admin">${pageHead("Feature flags", "A change reaches every open page at once.")}
+      <ul class="flag-list">${FLAGS.map(flagRow).join("")}</ul></section>`;
+
+  // ---------- Analytics ----------
+  const ANONYMOUS = { id: "anonymous", name: "Anonymous", events: "1 204", last: "2 min ago" };
+  const USERS = [
+    { id: "anna", name: "anna@example.com", events: "248", last: "5 min ago", since: "2 Dec" },
+    { id: "oleg", name: "oleg@example.com", events: "96", last: "yesterday, 21:40", since: "30 Nov" },
+    { id: "max", name: "maximilian.longname@example.com", events: "31", last: "3 Dec", since: "1 Dec" },
+    { id: "kate", name: "kate@example.com", events: "7", last: "28 Nov", since: "28 Nov" },
+  ];
+
+  const userRow = (u, chosen) => `<li><a class="user-row" href="#" ${u.id === chosen ? `aria-current="true"` : ""}>
+      ${u === ANONYMOUS ? `<span class="user-row__avatar user-row__avatar--anonymous" aria-hidden="true">${icon("users")}</span>`
+        : `<span class="user-row__avatar" aria-hidden="true">${u.name[0]}</span>`}
+      <span class="user-row__text"><span class="user-row__name">${u.name}</span>
+        <span class="user-row__meta">${u.events} events · ${u.last}</span></span></a></li>`;
+  const rowSkeleton = () => `<li class="user-row" aria-hidden="true"><div class="skeleton user-row__avatar"></div>
+      <div class="user-row__text"><div class="skeleton skeleton--line"></div><div class="skeleton skeleton--line-short"></div></div></li>`;
+  const usersPanel = ({ state = "list", chosen = null } = {}) => {
+    const body = (() => {
+      if (state === "loading") {
+        return `<ul class="user-list" aria-busy="true">${Array(5).fill(rowSkeleton()).join("")}</ul>`;
+      }
+      if (state === "empty") {
+        return `<div class="state"><div class="state__icon">${icon("activity")}</div><h3 class="state__title">No events yet</h3>
+          <p class="state__text">The first visit to the app shows up here.</p></div>`;
+      }
+      if (state === "failed") {
+        return `<div class="state state--error" role="alert"><div class="state__icon">${icon("alert")}</div>
+          <h3 class="state__title">Couldn’t load the users</h3><p class="state__text">Check your connection and try again.</p>
+          <button class="btn btn--sm">${icon("retry")}Retry</button></div>`;
+      }
+      return `<p class="user-list__label">Not signed in</p><ul class="user-list">${userRow(ANONYMOUS, chosen)}</ul>
+        <p class="user-list__label">Users · newest activity first</p>
+        <ul class="user-list">${USERS.map((u) => userRow(u, chosen)).join("")}</ul>`;
+    })();
+    const meta = { list: "4 users and the anonymous visitors", loading: `<div class="skeleton skeleton--line-short"></div>`,
+      empty: "No events yet", failed: "" }[state];
+    return `<section class="panel" aria-label="Users"><header class="panel__header"><div class="eyebrow">Who</div>
+        <h2 class="panel__title">Users</h2>${meta ? `<p class="panel__meta">${meta}</p>` : ""}</header>
+      <div class="panel__body">${body}</div></section>`;
+  };
+
+  // The history: days, sessions and events, newest first everywhere.
+  // An event: [time, text, detail?, failed?]; a flag change: { flag, from, to }, above the first event with the new value.
+  const ev = (time, text, detail = "", failed = false) => ({ time, text, detail, failed });
+  const flagChange = (flag, from, to) => ({ flag, from, to });
+  const HISTORIES = {
+    anna: [
+      { date: "Today · Tue 8 Dec", sessions: [
+        { time: "14:02 – 14:31", device: "monitor", where: "Desktop · the installed app", events: [
+          ev("14:31", "Opened the favourites"),
+          ev("14:30", "Added <b>The Office</b> to favourites", "from the results"),
+          ev("14:29", "Went from page 1 to page 2", "by the arrow"),
+          ev("14:28", "Chose the genre <b>Comedy</b>", "— 5 shows left"),
+          ev("14:28", "Searched for <b>“office”</b>", "— 12 results"),
+          ev("14:27", "Typed <b>“office”</b>"),
+          flagChange("showCard", "poster", "backdrop"),
+          ev("14:12", "Search for <b>“dark”</b> failed", "— TVmaze did not answer", true),
+          ev("14:11", "Typed <b>“dark”</b>"),
+          ev("14:11", "Opened the search"),
+          ev("14:03", "Signed in"),
+          ev("14:02", "Started a session"),
+        ] },
+      ] },
+      { date: "Yesterday · Mon 7 Dec", sessions: [
+        { time: "21:15 – 21:40", device: "smartphone", where: "Phone · in the browser", events: [
+          ev("21:40", "Signed out"),
+          ev("21:38", "Removed <b>Dark</b> from favourites", "in the drawer"),
+          ev("21:37", "Opened the favourites"),
+          ev("21:36", "Saw the banner <b>“New: favourites now sync between your devices.”</b>"),
+          flagChange("announcement", "none", "“New: favourites now sync…”"),
+          ev("21:20", "Came back to the tab", "after 14 min"),
+          ev("21:15", "Started a session"),
+        ] },
+        { time: "09:02 – 09:10", device: "monitor", where: "Desktop · in the browser", events: [
+          ev("09:10", "Adding <b>Severance</b> to favourites failed", "— no connection", true),
+          ev("09:06", "Saw the error <b>“Could not load shows”</b>"),
+          ev("09:04", "Searched for <b>“severance”</b>", "— 2 results"),
+          ev("09:02", "Started a session"),
+        ] },
+      ] },
+    ],
+    anonymous: [
+      { date: "Today · Tue 8 Dec", sessions: [
+        { time: "14:20 – 14:33", device: "smartphone", where: "Visitor 9f3a · Phone · in the browser", events: [
+          ev("14:33", "Installed the app"),
+          ev("14:31", "Saw the closed sign-up page"),
+          ev("14:31", "Sign-up failed", "— the sign-up is closed", true),
+          ev("14:30", "Sent the sign-up form"),
+          ev("14:29", "Filled the <b>email</b> field"),
+          ev("14:28", "Opened the sign-up page"),
+          ev("14:26", "Tried to add <b>Dark</b> to favourites", "— asked to sign in"),
+          ev("14:25", "Searched for <b>“dark”</b>", "— 9 results"),
+          ev("14:20", "Started a session"),
+        ] },
+        { time: "11:02 – 11:09", device: "monitor", where: "Visitor 41c7 · Desktop · in the browser", events: [
+          ev("11:09", "Cleared the search"),
+          ev("11:07", "Searched for <b>“qwzx”</b>", "— nothing found"),
+          ev("11:05", "Reset the genre filter", "— 9 shows"),
+          ev("11:02", "Started a session"),
+        ] },
+      ] },
+    ],
+    kate: [
+      { date: "Sat 28 Nov", sessions: [
+        { time: "18:40 – 18:52", device: "monitor", where: "Desktop · in the browser", events: [
+          ev("18:52", "The session ended by itself"),
+          ev("18:47", "Added <b>Severance</b> to favourites", "from the results"),
+          ev("18:46", "Searched for <b>“severance”</b>", "— 2 results"),
+          ev("18:44", "Signed up"),
+          ev("18:43", "Sent the sign-up form"),
+          ev("18:41", "Opened the sign-up page"),
+          ev("18:40", "Started a session"),
+        ] },
+      ] },
+    ],
+  };
+
+  const item = (e) => e.flag
+    ? `<li class="flag-change">${icon("flag")}Flag <span class="flag-change__key">${e.flag}</span> changed:
+        <span class="flag-change__from">${e.from}</span> → <span class="flag-change__to">${e.to}</span></li>`
+    : `<li class="event ${e.failed ? "event--failed" : ""}"><span class="event__time">${e.time}</span><span class="event__dot"></span>
+        <span class="event__text">${e.text}${e.detail ? ` <span class="event__detail">${e.detail}</span>` : ""}</span></li>`;
+  const session = (s) => `<section class="session"><header class="session__head"><span class="session__time">${s.time}</span>
+      ${icon(s.device)}${s.where}</header><ul class="session__events">${s.events.map(item).join("")}</ul></section>`;
+  const day = (d) => `<div class="timeline__day"><h3 class="timeline__date">${d.date}</h3>${d.sessions.map(session).join("")}</div>`;
+  const sessionSkeleton = () => `<section class="session" aria-hidden="true"><header class="session__head">
+      <div class="skeleton skeleton--line-short" style="margin-top: 0; width: 40%"></div></header><ul class="session__events">
+      ${[70, 55, 80, 45].map((w) => `<li class="event"><div class="skeleton skeleton--line-short" style="margin-top: 0; width: 100%"></div><span></span>
+        <div class="skeleton skeleton--line-short" style="margin-top: 0; width: ${w}%"></div></li>`).join("")}</ul></section>`;
+
+  // The earlier events load by themselves when the history is scrolled to its end, on a desktop as on a phone.
+  // more: "more" (nothing shown yet), "loading", "failed" or "end" (the first event is shown).
+  const moreRow = (more, first) => ({
+    more: "",
+    loading: `<div class="timeline__more" aria-busy="true"><p class="timeline__note"><span class="spinner" aria-hidden="true"></span>Loading earlier events…</p></div>`,
+    failed: `<div class="timeline__more"><p class="timeline__note timeline__note--failed" role="alert">${icon("alert")}Couldn’t load earlier events. Check your connection and try again.</p>
+      <button class="btn btn--sm">${icon("retry")}Retry</button></div>`,
+    end: `<div class="timeline__more"><p class="timeline__note">The history starts here · ${first}</p></div>`,
+  })[more];
+
+  const historyPanel = ({ chosen, state = "list", more = "more" }) => {
+    const u = chosen === "anonymous" ? ANONYMOUS : USERS.find((x) => x.id === chosen);
+    const meta = chosen === "anonymous" ? `${u.events} events · every visitor who is not signed in, a session each`
+      : `${u.events} events · since ${u.since}`;
+    const body = (() => {
+      if (state === "loading") {
+        return `<div class="timeline" aria-busy="true"><div class="timeline__day"><div class="skeleton skeleton--line-short" style="margin-top: 0; width: 25%"></div>
+          ${sessionSkeleton()}${sessionSkeleton()}</div></div>`;
+      }
+      if (state === "failed") {
+        return `<div class="state state--error" role="alert"><div class="state__icon">${icon("alert")}</div>
+          <h3 class="state__title">Couldn’t load the history</h3><p class="state__text">Check your connection and try again.</p>
+          <button class="btn btn--sm">${icon("retry")}Retry</button></div>`;
+      }
+      const days = HISTORIES[chosen];
+      return `<div class="timeline">${days.map(day).join("")}${moreRow(more, "28 Nov, 18:40")}</div>`;
+    })();
+    return `<div class="analytics__history"><a class="btn btn--ghost btn--sm analytics__back" href="#">${icon("chevron-left")}All users</a>
+      <section class="panel" aria-label="History"><header class="panel__header"><div class="eyebrow">History · newest first</div>
+        <h2 class="panel__title">${u.name}</h2><p class="panel__meta">${meta}</p></header>
+      <div class="panel__body">${body}</div></section></div>`;
+  };
+  // Nobody chosen yet: on a desktop the history pane says what to do; a phone shows the list alone.
+  const choosePanel = () => `<div class="analytics__history"><section class="panel" aria-label="History"><div class="panel__body">
+      <div class="state"><div class="state__icon">${icon("user")}</div><h3 class="state__title">Choose a user</h3>
+        <p class="state__text">Their history shows here, newest first: by day, by session, an event per line.</p></div></div></section></div>`;
+
+  const analytics = ({ list = "list", chosen = null, history = "list", more = "more", state = "page" } = {}) => `${nav("analytics")}
+    <section class="admin admin--wide">${pageHead("Analytics", "What the users did, in plain words.")}
+      ${state === "invalid" ? invalid() : `<div class="analytics ${chosen ? "analytics--chosen" : "analytics--list"}">
+        ${usersPanel({ state: list, chosen })}
+        ${chosen ? historyPanel({ chosen, state: history, more }) : choosePanel()}</div>`}
+    </section>`;
+
+  // [id, caption, render]
+  const SCREENS = [
+    ["admin-flags", "Flags under the admin navigation — the page of v0.4, unchanged; the header now leads to its neighbour, Analytics. The same on a phone: two short items fit next to the logo", () => flags()],
+    ["admin-analytics", "Analytics, /admin/analytics#token=… — the users with analytics: the anonymous visitors apart, then the users, newest activity first; each with the number of events and the last activity. On a desktop the history pane asks to choose; a phone shows the list alone", () => analytics()],
+    ["admin-analytics-user", "A user chosen, /admin/analytics/:id — the history, newest first everywhere: the days, the sessions of a day (when, the device, installed or not), the events of a session, one sentence each. A failed action is marked; where a feature flag has another value than in the event below, a mark says which flag changed and how. On a phone the history takes the screen, with «All users» back", () => analytics({ chosen: "anna" })],
+    ["admin-analytics-anonymous", "The anonymous group — one timeline of every visitor who is not signed in; each session names its visitor, so two sessions of one visitor read as theirs", () => analytics({ chosen: "anonymous" })],
+    ["admin-analytics-loading", "Loading the users — the token is checked and the list read; a skeleton per row", () => analytics({ list: "loading" })],
+    ["admin-analytics-user-loading", "Loading a history — the list stays, the history shows skeletons of sessions", () => analytics({ chosen: "anna", history: "loading" })],
+    ["admin-analytics-more", "Loading earlier events — no button: scrolled to the end of the history, the earlier events load by themselves, on a desktop as on a phone; a spinner line below the ones shown, and the events come in its place", () => analytics({ chosen: "anna", more: "loading" })],
+    ["admin-analytics-more-failed", "Earlier events failed — what is shown stays; the line says what to do, Retry asks again", () => analytics({ chosen: "anna", more: "failed" })],
+    ["admin-analytics-end", "The whole history shown — no more to load; the last line says where the history starts", () => analytics({ chosen: "kate", more: "end" })],
+    ["admin-analytics-empty", "No analytics yet — no user and no anonymous visitor has an event", () => analytics({ list: "empty" })],
+    ["admin-analytics-failed", "The users failed to load — what to do and Retry", () => analytics({ list: "failed" })],
+    ["admin-analytics-user-failed", "A history failed to load — the list stays, the history pane says what to do; Retry", () => analytics({ chosen: "anna", history: "failed" })],
+    ["admin-analytics-invalid", "A bad link — no token, or a wrong one: one token opens both admin pages, so the text names the admin link, on the flags page too", () => analytics({ state: "invalid" })],
+  ];
+
+  document.getElementById("app").innerHTML = SCREENS.map(([id, text, html], i) =>
+    `<p class="caption"><b>${i + 1} · ${id}</b> — ${text}</p><div class="screen" id="${id}">${html()}</div>`).join("");
+</script>
+</body>
+</html>
