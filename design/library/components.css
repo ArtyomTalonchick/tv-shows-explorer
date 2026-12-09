@@ -346,6 +346,92 @@ body.tokens-pending { visibility: hidden; }
   .flag-row--text .field__control { flex-basis: 100%; }
 }
 
+/* ---------- AdminNav ---------- */
+/* The pages of the admin area, in its header next to the logo: links, the current one with aria-current="page". The
+   same on a phone: two short items fit next to the logo. */
+.admin-nav { display: flex; gap: var(--spacing-1); }
+.admin-nav__item { display: inline-flex; align-items: center; gap: var(--spacing-2); border-radius: var(--radii-full); padding: var(--spacing-2) var(--spacing-4); color: var(--colors-fg-muted); font: var(--fontWeights-semibold) var(--fontSizes-sm) / var(--lineHeights-tight) var(--fonts-body); text-decoration: none; white-space: nowrap; transition: background var(--durations-fast) var(--easings-standard), color var(--durations-fast) var(--easings-standard); }
+.admin-nav__item .icon { width: var(--spacing-4); height: var(--spacing-4); }
+.admin-nav__item:hover, .admin-nav__item.is-hover { background: var(--colors-bg-muted); color: var(--colors-fg); }
+.admin-nav__item[aria-current="page"] { background: var(--colors-bg-muted); color: var(--colors-fg); }
+.admin-nav__item[aria-current="page"] .icon { color: var(--colors-accent-fg); }
+@media (max-width: 760px) {
+  .admin-nav__item { padding: var(--spacing-2) var(--spacing-3); }
+}
+
+/* ---------- Panel ---------- */
+/* A raised box of a page that holds a list: a header (eyebrow, title, a line of numbers) and the body. The analytics
+   page has two: the users and the history of one. */
+.panel { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--colors-border); border-radius: var(--radii-lg); background: var(--colors-bg-subtle); }
+.panel__header { display: grid; gap: var(--spacing-1); padding: var(--spacing-6); border-bottom: 1px solid var(--colors-border); }
+.panel__title { margin-top: var(--spacing-1); font-size: var(--fontSizes-xl); font-weight: var(--fontWeights-extrabold); letter-spacing: var(--letterSpacings-tight); line-height: var(--lineHeights-tight); overflow-wrap: anywhere; }
+.panel__meta { color: var(--colors-fg-muted); font-size: var(--fontSizes-sm); }
+.panel__body { flex: 1; display: flex; flex-direction: column; padding: var(--spacing-3); }
+.panel__body > .state { flex: 1; align-content: center; margin: var(--spacing-3); }
+@media (max-width: 760px) {
+  .panel__header { padding: var(--spacing-4); }
+  .panel__body { padding: var(--spacing-2); }
+}
+
+/* ---------- UserList ---------- */
+/* Who has analytics: the initial (the users icon for the anonymous group), the email, the number of events and the
+   last activity. The chosen row (aria-current="true") is filled and marked by the accent on its left edge. __label
+   names a group of rows: the anonymous visitors apart from the users. */
+.user-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-1); padding: 0; list-style: none; }
+.user-list + .user-list { margin-top: var(--spacing-3); }
+.user-list__label { padding: var(--spacing-2) var(--spacing-3) var(--spacing-1); color: var(--colors-fg-subtle); font-size: var(--fontSizes-xs); font-weight: var(--fontWeights-semibold); letter-spacing: var(--letterSpacings-eyebrow); text-transform: uppercase; }
+.user-row { position: relative; display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-3); border-radius: var(--radii-md); color: inherit; text-decoration: none; transition: background var(--durations-fast) var(--easings-standard); }
+.user-row:hover, .user-row.is-hover { background: var(--colors-bg-muted); }
+.user-row[aria-current="true"] { background: var(--colors-bg-muted); }
+.user-row[aria-current="true"]::before { content: ""; position: absolute; top: var(--spacing-3); bottom: var(--spacing-3); left: 0; width: 3px; border-radius: var(--radii-full); background: var(--colors-accent-solid); }
+.user-row__avatar { display: grid; place-items: center; width: var(--spacing-10); height: var(--spacing-10); flex: none; border-radius: var(--radii-full); background: var(--colors-fg); color: var(--colors-bg); font-size: var(--fontSizes-sm); font-weight: var(--fontWeights-extrabold); text-transform: uppercase; }
+.user-row__avatar--anonymous { background: var(--colors-bg); color: var(--colors-fg-muted); border: 1px solid var(--colors-border); }
+.user-row__text { flex: 1; min-width: 0; }
+.user-row__name { display: block; font-weight: var(--fontWeights-bold); line-height: var(--lineHeights-tight); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-row__meta { display: block; margin-top: var(--spacing-1); color: var(--colors-fg-muted); font-size: var(--fontSizes-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-row > .icon { color: var(--colors-fg-subtle); }
+
+/* ---------- Timeline ---------- */
+/* The history of one user, newest first everywhere: the days, the sessions of a day and the events of a session.
+   __date heads a day; .session holds the events of one tab's session under a head (the time it ran, the device,
+   whether the app runs installed); .event is one action in plain words, with its time. --failed marks an action
+   that failed: its dot and its detail in the accent. .flag-change stands above the first event that saw a feature
+   flag with a new value. __more loads the earlier events: the button, its loading, its failure with Retry; __note
+   ends the history at its first event. */
+.timeline { display: grid; gap: var(--spacing-8); }
+.timeline__day { display: grid; gap: var(--spacing-3); }
+.timeline__date { display: flex; align-items: center; gap: var(--spacing-3); color: var(--colors-fg-muted); font-size: var(--fontSizes-xs); font-weight: var(--fontWeights-semibold); letter-spacing: var(--letterSpacings-eyebrow); text-transform: uppercase; }
+.timeline__date::after { content: ""; flex: 1; height: 1px; background: var(--colors-border); }
+.session { border: 1px solid var(--colors-border); border-radius: var(--radii-md); background: var(--colors-bg); }
+.session__head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-1) var(--spacing-3); padding: var(--spacing-3) var(--spacing-4); border-bottom: 1px solid var(--colors-border); color: var(--colors-fg-muted); font-size: var(--fontSizes-sm); }
+.session__head .icon { width: var(--spacing-4); height: var(--spacing-4); }
+.session__time { color: var(--colors-fg); font-weight: var(--fontWeights-bold); font-variant-numeric: tabular-nums; }
+.session__events { display: grid; padding: var(--spacing-2) var(--spacing-4); list-style: none; }
+.event { display: grid; grid-template-columns: var(--spacing-12) var(--spacing-2) minmax(0, 1fr); align-items: start; column-gap: var(--spacing-3); padding: var(--spacing-2) 0; font-size: var(--fontSizes-sm); }
+.event__time { color: var(--colors-fg-subtle); font-variant-numeric: tabular-nums; }
+.event__dot { width: var(--spacing-2); height: var(--spacing-2); align-self: start; margin-top: calc((var(--lineHeights-normal) * 1em - var(--spacing-2)) / 2); border-radius: var(--radii-full); background: var(--colors-fg-subtle); }
+.event__text { color: var(--colors-fg); overflow-wrap: anywhere; }
+.event__text b { font-weight: var(--fontWeights-bold); }
+.event__detail { color: var(--colors-fg-muted); }
+.event--failed .event__dot { background: var(--colors-accent-solid); }
+.event--failed .event__detail { color: var(--colors-accent-fg); }
+.flag-change { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-1) var(--spacing-2); margin: var(--spacing-1) 0; padding: var(--spacing-2) var(--spacing-3); border-radius: var(--radii-sm); background: var(--colors-accent-subtle); color: var(--colors-fg); font-size: var(--fontSizes-sm); }
+.flag-change .icon { width: var(--spacing-4); height: var(--spacing-4); color: var(--colors-accent-fg); }
+.flag-change__key { font-weight: var(--fontWeights-bold); }
+.flag-change__from { color: var(--colors-fg-muted); text-decoration: line-through; }
+.flag-change__to { font-weight: var(--fontWeights-semibold); }
+.timeline__more { display: grid; justify-items: center; gap: var(--spacing-3); padding: var(--spacing-2) 0 var(--spacing-4); text-align: center; }
+.timeline__note { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); color: var(--colors-fg-subtle); font-size: var(--fontSizes-sm); }
+.timeline__note .icon { width: var(--spacing-4); height: var(--spacing-4); }
+.timeline__note .spinner { width: var(--spacing-4); height: var(--spacing-4); border-width: 2px; }
+.timeline__note--failed { color: var(--colors-fg-muted); }
+.timeline__note--failed .icon { color: var(--colors-accent-fg); }
+@media (max-width: 760px) {
+  .session__head { padding: var(--spacing-3); }
+  .session__events { padding: var(--spacing-1) var(--spacing-3); }
+  .event { column-gap: var(--spacing-2); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }

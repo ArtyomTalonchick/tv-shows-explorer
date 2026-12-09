@@ -52,7 +52,7 @@
   <header>
     <div class="eyebrow">design/library</div>
     <h1 class="title">Components of <em>Premiere</em></h1>
-    <p class="lead">The UI kit of v0.4. Mockups are built from these classes only.</p>
+    <p class="lead">The UI kit of v0.5. Mockups are built from these classes only.</p>
   </header>
 
   <section class="group">
@@ -435,6 +435,70 @@
       <li class="flag-row flag-row--text"><div class="flag-row__head"><span class="flag-row__key">announcement · text <span class="flag-row__badge">Default</span></span><h3 class="flag-row__title">Banner shown to everyone</h3><p class="flag-row__default">Default: no banner</p></div>
         <div class="flag-row__control"><span class="field__control is-active"><input aria-label="Banner shown to everyone" placeholder="No banner" value="Maintenance on Sunday"><button class="field__toggle" type="button" aria-label="Clear the text"><svg class="icon"><use href="#close"/></svg></button></span><button class="btn btn--sm">Save</button><button class="flag-row__reset" disabled><svg class="icon"><use href="#rotate-ccw"/></svg>Reset to default</button></div></li>
     </ul>
+  </section>
+
+  <section class="group">
+    <h2>AdminNav</h2>
+    <p>.admin-nav · __item (aria-current="page") — the pages of the admin area in its header: current, hover, focus</p>
+    <div class="row">
+      <div class="cell"><small>flags current</small><nav class="admin-nav" aria-label="Admin"><a class="admin-nav__item" href="#" aria-current="page"><svg class="icon"><use href="#flag"/></svg>Flags</a><a class="admin-nav__item" href="#"><svg class="icon"><use href="#activity"/></svg>Analytics</a></nav></div>
+      <div class="cell"><small>analytics current, flags hover</small><nav class="admin-nav" aria-label="Admin"><a class="admin-nav__item is-hover" href="#"><svg class="icon"><use href="#flag"/></svg>Flags</a><a class="admin-nav__item" href="#" aria-current="page"><svg class="icon"><use href="#activity"/></svg>Analytics</a></nav></div>
+      <div class="cell"><small>focus</small><nav class="admin-nav" aria-label="Admin"><a class="admin-nav__item is-focus" href="#"><svg class="icon"><use href="#flag"/></svg>Flags</a><a class="admin-nav__item" href="#" aria-current="page"><svg class="icon"><use href="#activity"/></svg>Analytics</a></nav></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Panel and UserList</h2>
+    <p>.panel · __header, __title, __meta, __body · .user-list · __label · .user-row (aria-current="true"), __avatar (--anonymous), __text, __name, __meta — who has analytics: the anonymous group apart, then the users, newest activity first. Default, hover, chosen, focus, a long email; the skeleton of a row</p>
+    <div class="states">
+      <div class="cell" style="justify-items: stretch"><small>rows · second user hovered, third chosen</small>
+        <section class="panel"><header class="panel__header"><div class="eyebrow">Analytics</div><h2 class="panel__title">Users</h2><p class="panel__meta">4 users and the anonymous visitors</p></header>
+          <div class="panel__body">
+            <p class="user-list__label">Not signed in</p>
+            <ul class="user-list"><li><a class="user-row" href="#"><span class="user-row__avatar user-row__avatar--anonymous" aria-hidden="true"><svg class="icon"><use href="#users"/></svg></span><span class="user-row__text"><span class="user-row__name">Anonymous</span><span class="user-row__meta">1 204 events · 2 min ago</span></span></a></li></ul>
+            <p class="user-list__label">Users</p>
+            <ul class="user-list">
+              <li><a class="user-row" href="#"><span class="user-row__avatar" aria-hidden="true">a</span><span class="user-row__text"><span class="user-row__name">anna@example.com</span><span class="user-row__meta">248 events · 5 min ago</span></span></a></li>
+              <li><a class="user-row is-hover" href="#"><span class="user-row__avatar" aria-hidden="true">o</span><span class="user-row__text"><span class="user-row__name">oleg@example.com</span><span class="user-row__meta">96 events · yesterday, 21:40</span></span></a></li>
+              <li><a class="user-row" href="#" aria-current="true"><span class="user-row__avatar" aria-hidden="true">m</span><span class="user-row__text"><span class="user-row__name">maximilian.longname@example.com</span><span class="user-row__meta">31 events · 3 Dec</span></span></a></li>
+              <li><a class="user-row is-focus" href="#"><span class="user-row__avatar" aria-hidden="true">k</span><span class="user-row__text"><span class="user-row__name">kate@example.com</span><span class="user-row__meta">7 events · 28 Nov</span></span></a></li>
+            </ul>
+          </div></section></div>
+      <div class="cell" style="justify-items: stretch"><small>loading · empty</small>
+        <section class="panel"><header class="panel__header"><div class="eyebrow">Analytics</div><h2 class="panel__title">Users</h2><div class="skeleton skeleton--line-short"></div></header>
+          <div class="panel__body"><ul class="user-list" aria-busy="true">
+            <li class="user-row" aria-hidden="true"><div class="skeleton user-row__avatar"></div><div class="user-row__text"><div class="skeleton skeleton--line" style="margin-top: 0"></div><div class="skeleton skeleton--line-short"></div></div></li>
+            <li class="user-row" aria-hidden="true"><div class="skeleton user-row__avatar"></div><div class="user-row__text"><div class="skeleton skeleton--line" style="margin-top: 0"></div><div class="skeleton skeleton--line-short"></div></div></li>
+          </ul></div></section>
+        <section class="panel" style="margin-top: var(--spacing-6)"><header class="panel__header"><div class="eyebrow">Analytics</div><h2 class="panel__title">Users</h2><p class="panel__meta">No events yet</p></header>
+          <div class="panel__body"><div class="state"><div class="state__icon"><svg class="icon"><use href="#activity"/></svg></div><h3 class="state__title">No events yet</h3><p class="state__text">The first visit to the app shows up here.</p></div></div></section></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Timeline</h2>
+    <p>.timeline · __day · __date · .session · __head · __time · __events · .event (--failed) · __time · __dot · __text · __detail · .flag-change · __key · __from · __to · __more · __note (--failed) — the history of one user, newest first: days, sessions, events. A feature flag that changed, a failed action, and the end of the list: loading (by itself, when scrolled to the end), failed, the first event</p>
+    <div class="states">
+      <div class="cell" style="justify-items: stretch"><small>a day, a session, a flag change, a failure</small>
+        <div class="timeline"><div class="timeline__day"><h3 class="timeline__date">Today · Tue 8 Dec</h3>
+          <section class="session"><header class="session__head"><span class="session__time">14:02 – 14:31</span><svg class="icon"><use href="#monitor"/></svg>Desktop · in the browser</header>
+            <ul class="session__events">
+              <li class="event"><span class="event__time">14:31</span><span class="event__dot"></span><span class="event__text">Added <b>The Office</b> to favourites <span class="event__detail">from the results</span></span></li>
+              <li class="event"><span class="event__time">14:29</span><span class="event__dot"></span><span class="event__text">Searched for <b>“office”</b> <span class="event__detail">— 12 results</span></span></li>
+              <li class="flag-change"><svg class="icon"><use href="#flag"/></svg>Flag <span class="flag-change__key">showCard</span> changed: <span class="flag-change__from">poster</span> → <span class="flag-change__to">backdrop</span></li>
+              <li class="event event--failed"><span class="event__time">14:12</span><span class="event__dot"></span><span class="event__text">Search for <b>“dark”</b> failed <span class="event__detail">— TVmaze did not answer</span></span></li>
+              <li class="event"><span class="event__time">14:02</span><span class="event__dot"></span><span class="event__text">Started a session</span></li>
+            </ul></section></div></div></div>
+      <div class="cell" style="justify-items: stretch"><small>the end of the list: loading · failed · the first event</small>
+        <div class="timeline__more" aria-busy="true"><p class="timeline__note"><span class="spinner" aria-hidden="true"></span>Loading earlier events…</p></div>
+        <div class="timeline__more"><p class="timeline__note timeline__note--failed" role="alert"><svg class="icon"><use href="#alert"/></svg>Couldn’t load earlier events. Check your connection and try again.</p><button class="btn btn--sm"><svg class="icon"><use href="#retry"/></svg>Retry</button></div>
+        <div class="timeline__more"><p class="timeline__note">The history starts here · 2 Dec, 19:05</p></div>
+        <div class="cell" style="justify-items: stretch"><small>skeleton of a session</small>
+          <section class="session" aria-hidden="true"><header class="session__head"><div class="skeleton skeleton--line-short" style="margin-top: 0; width: 40%"></div></header>
+            <ul class="session__events"><li class="event"><div class="skeleton skeleton--line-short" style="margin-top: 0; width: 100%"></div><span></span><div class="skeleton skeleton--line-short" style="margin-top: 0; width: 70%"></div></li>
+              <li class="event"><div class="skeleton skeleton--line-short" style="margin-top: 0; width: 100%"></div><span></span><div class="skeleton skeleton--line-short" style="margin-top: 0; width: 55%"></div></li></ul></section></div>
+      </div>
+    </div>
   </section>
 
 </div>
