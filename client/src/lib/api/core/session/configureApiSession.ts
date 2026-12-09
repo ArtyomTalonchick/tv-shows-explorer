@@ -1,5 +1,4 @@
-import { apiSessionState } from "./apiSessionState";
-import type { ApiSessionState } from "./types";
+import { apiSessionState, type ApiSessionState } from "./apiSessionState";
 
 type ConfigureApiSessionParams = Pick<ApiSessionState, "getAccessToken" | "refreshSession">;
 
