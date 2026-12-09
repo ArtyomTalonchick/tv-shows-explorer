@@ -6,6 +6,7 @@ export * from "./adapters/getFlags";
 export * from "./adapters/getFlagsToken";
 export * from "./adapters/getHealth";
 export * from "./adapters/getShows";
+export * from "./adapters/postAnalyticsEvents";
 export * from "./adapters/postSession";
 export * from "./adapters/postSessionRefresh";
 export * from "./adapters/postUsers";
