@@ -1,13 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
-import type { FeatureFlags } from "@tv-shows-explorer/shared";
-import { getFlags } from "~/lib/api";
-
-vi.mock("~/lib/api", () => ({ getFlags: vi.fn() }));
+import { featureFlagsSchema, type FeatureFlags } from "@tv-shows-explorer/shared";
 
 const DEFAULTS: FeatureFlags = { showCard: "poster", signUp: true, announcement: null };
 
+const getFlags = vi.fn<() => Promise<FeatureFlags>>();
+
 const answer = (flags: Partial<FeatureFlags>): void => {
-    vi.mocked(getFlags).mockResolvedValue({ ...DEFAULTS, ...flags });
+    getFlags.mockResolvedValue({ ...DEFAULTS, ...flags });
 };
 
 // Lets the answer of the request in progress come.
@@ -17,22 +16,36 @@ const settle = async (): Promise<void> => {
     });
 };
 
-// Each test reads a polling of its own: the module keeps one on `globalThis`.
-const loadModule = async (): Promise<typeof import("../..")> => {
-    delete (globalThis as { featureFlagsPolling?: unknown }).featureFlagsPolling;
+// A fresh module: it keeps its config and its polling on `globalThis`.
+const loadBareModule = async (): Promise<typeof import("../..")> => {
+    delete (globalThis as { featureFlagsConfig?: unknown }).featureFlagsConfig;
+    delete (globalThis as { flagsPolling?: unknown }).flagsPolling;
     vi.resetModules();
     return await import("../..");
+};
+
+// Each test reads a polling of its own, configured as the app configures it.
+const loadModule = async (): Promise<typeof import("../..")> => {
+    const module = await loadBareModule();
+    module.configureFeatureFlags({ getFlags, schema: featureFlagsSchema, defaults: DEFAULTS, pollInterval: 3000 });
+    return module;
 };
 
 describe("lib/featureFlags", () => {
     beforeEach(() => {
         vi.useFakeTimers();
-        vi.mocked(getFlags).mockReset();
+        getFlags.mockReset();
         localStorage.clear();
     });
 
     afterEach(() => {
         vi.useRealTimers();
+    });
+
+    it("throws on a read before the app configures it", async () => {
+        const { getFeatureFlag } = await loadBareModule();
+
+        expect(() => getFeatureFlag("signUp")).toThrow("not configured");
     });
 
     it("reads the default until the first answer, then the value of the server", async () => {
@@ -71,14 +84,14 @@ describe("lib/featureFlags", () => {
         expect(getFeatureFlag("announcement")).toBe("Maintenance tonight");
     });
 
-    it("asks the server for the flags through lib/api", async () => {
+    it("asks for the flags with the getFlags of its config", async () => {
         answer({});
         const { useFeatureFlag } = await loadModule();
 
         renderHook(() => useFeatureFlag("signUp"));
         await settle();
 
-        expect(getFlags).toHaveBeenCalledWith({});
+        expect(getFlags).toHaveBeenCalledOnce();
     });
 
     it("starts from the values kept from the last visit, before the first answer", async () => {
