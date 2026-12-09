@@ -2,7 +2,6 @@
     "apps": {
         "client": {
             "root": "client/src/App",
-            "utils": "client/src/utils",
             "uiKit": "client/src/ui-kit",
             "lib": "client/src/lib",
             "types": "client/src/types",

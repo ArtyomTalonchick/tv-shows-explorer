@@ -1,4 +1,4 @@
-import { isShallowEqual } from "~/utils/objects/isShallowEqual";
+import { isShallowEqual } from "~/lib/objects";
 import { pollWhileVisible } from "./pollWhileVisible";
 
 type PollingStoreOptions<T> = {

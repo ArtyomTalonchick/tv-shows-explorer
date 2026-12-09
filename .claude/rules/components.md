@@ -95,7 +95,7 @@ preferences are collected: `code-style.md`.
 ## Loading
 
 - A loader shows on what was pressed, and only for its own action: each control keeps its own loading state
-  (`useLoading(onSave)` of `utils/loading`), not one read from a value of the store that other actions set too.
+  (`useLoading(onSave)` of `lib/loading`), not one read from a value of the store that other actions set too.
   Reset to default spins Reset, not the control whose value it changes; a control that another action holds is off,
   with no spinner. (#99)
 - A loader does not move the layout: the spinner takes the place of the label, which stays at opacity 0, so the

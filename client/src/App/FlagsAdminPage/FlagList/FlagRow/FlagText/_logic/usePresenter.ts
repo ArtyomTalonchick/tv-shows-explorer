@@ -2,7 +2,7 @@ import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import { useState } from "react";
 import type { ClearableInputProps } from "~/ui-kit/ClearableInput/ClearableInput";
 import { useFeatureFlag } from "~/lib/featureFlags";
-import { useLoading } from "~/utils/loading/useLoading";
+import { useLoading } from "~/lib/loading";
 import { usePendingByName } from "~/stores/flagsAdminStore";
 import type { SaveFlag } from "~/App/FlagsAdminPage/FlagList/FlagRow/types";
 
