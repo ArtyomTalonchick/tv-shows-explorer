@@ -28,7 +28,8 @@
         "components": "_components",
         "stores": "_stores",
         "tasks": "_tasks",
-        "logic": "_logic"
+        "logic": "_logic",
+        "utils": "_utils"
     },
     "maxFileLines": 120
 }

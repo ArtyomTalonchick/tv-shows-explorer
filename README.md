@@ -61,7 +61,7 @@ What each feature does is described in [`requirements/`](requirements/README.md)
 The architecture rules live in their own repository, a Claude Code plugin:
 [`claude-simple-architecture`](https://github.com/ArtyomTalonchick/claude-simple-architecture).
 This version is built by the rules of
-[`v0.4.2`](https://github.com/ArtyomTalonchick/claude-simple-architecture/tree/v0.4.2). The client and the server
+[`v0.5.1`](https://github.com/ArtyomTalonchick/claude-simple-architecture/tree/v0.5.1). The client and the server
 both follow them: the same levels, tasks and stores on each side.
 
 In this repository:
