@@ -1,0 +1,58 @@
+import type { AnalyticsEvent } from "../analyticsEventSchema";
+import { analyticsEventSchema } from "../analyticsEventSchema";
+
+const envelope = {
+    at: 1765200000000,
+    sessionId: "3b241101-e2bb-4255-8caf-4136c566a962",
+    userId: "user-1",
+    flags: { showCard: "poster", signUp: true, announcement: null },
+};
+
+describe("analyticsEventSchema", () => {
+    it.each([
+        { name: "sessionStarted", payload: { device: "phone", installed: true } },
+        { name: "pageViewed", payload: { path: "/sign-in" } },
+    ])("reads the event $name", (event) => {
+        expect(analyticsEventSchema.parse({ ...envelope, ...event })).toEqual({ ...envelope, ...event });
+    });
+
+    it("reads an event of a guest", () => {
+        const event = { ...envelope, userId: null, name: "pageViewed", payload: { path: "/" } };
+        expect(analyticsEventSchema.parse(event).userId).toBeNull();
+    });
+
+    it("gives a missing flag its default", () => {
+        const event = { ...envelope, flags: {}, name: "pageViewed", payload: { path: "/" } };
+        expect(analyticsEventSchema.parse(event).flags).toEqual(envelope.flags);
+    });
+
+    it.each([
+        { name: "sessionStarted", payload: { device: "tablet", installed: true } },
+        { name: "sessionStarted", payload: { device: "phone" } },
+        { name: "pageViewed", payload: { path: "sign-in" } },
+        { name: "pageViewed", payload: { device: "phone", installed: true } },
+        { name: "showOpened", payload: {} },
+    ])("fails on the payload that does not fit %j", (event) => {
+        expect(analyticsEventSchema.safeParse({ ...envelope, ...event }).success).toBe(false);
+    });
+
+    it.each([
+        { at: 0 },
+        { at: "2026-12-08" },
+        { sessionId: "tab-1" },
+        { userId: undefined },
+        { flags: { signUp: "yes" } },
+    ])("fails on the wrong envelope %j", (wrong) => {
+        const event = { ...envelope, name: "pageViewed", payload: { path: "/" }, ...wrong };
+        expect(analyticsEventSchema.safeParse(event).success).toBe(false);
+    });
+
+    it("gives the type of each event from the registry", () => {
+        expectTypeOf<Extract<AnalyticsEvent, { name: "sessionStarted" }>["payload"]>().toEqualTypeOf<{
+            device: "desktop" | "phone";
+            installed: boolean;
+        }>();
+        expectTypeOf<Extract<AnalyticsEvent, { name: "pageViewed" }>["payload"]>().toEqualTypeOf<{ path: string }>();
+        expectTypeOf<AnalyticsEvent["name"]>().toEqualTypeOf<"sessionStarted" | "pageViewed">();
+    });
+});

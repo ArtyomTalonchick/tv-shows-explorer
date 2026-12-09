@@ -1,6 +1,10 @@
 // What the client and the server share, a folder per subject and a file per schema: the Zod schemas of the API and
-// the types they give, the rule of valid credentials and the feature flags. A file exports only its API, so it is
-// re-exported whole; a subject with parts of its own picks its API in its own index, re-exported whole too.
+// the types they give, the rule of valid credentials, the feature flags and the analytics events. A file exports only
+// its API, so it is re-exported whole; a subject with parts of its own picks its API in its own index, re-exported
+// whole too.
+export * from "./analytics/analyticsBatchSchema";
+export * from "./analytics/analyticsEvents";
+export * from "./analytics/analyticsEventSchema";
 export * from "./credentials/credentialsSchema";
 export * from "./favorites/addFavoriteBodySchema";
 export * from "./favorites/favoriteSchema";
