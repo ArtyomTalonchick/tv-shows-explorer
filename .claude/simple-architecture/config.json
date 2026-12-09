@@ -13,7 +13,6 @@
         },
         "server": {
             "root": "server/src/routes",
-            "utils": "server/src/utils",
             "uiKit": "server/src/ui-kit",
             "lib": "server/src/lib",
             "types": "server/src/types",

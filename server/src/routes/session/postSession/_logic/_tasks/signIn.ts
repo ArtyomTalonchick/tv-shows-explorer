@@ -1,5 +1,5 @@
 import type { SessionResponse } from "@tv-shows-explorer/shared";
-import { verifyPassword } from "~/utils/password/verifyPassword";
+import { verifyPassword } from "~/lib/password";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
 import { startSession } from "~/tasks/session/startSession";
 import { normalizeEmail } from "~/logic/users/normalizeEmail";
