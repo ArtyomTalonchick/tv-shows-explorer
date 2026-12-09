@@ -7,7 +7,7 @@ import { analyticsEvents, type AnalyticsEventName } from "./analyticsEvents";
 const envelopeShape = {
     at: z.int().positive(),
     sessionId: z.uuid(),
-    userId: z.string().nullable(),
+    userId: z.uuid().nullable(),
     flags: featureFlagsSchema,
 };
 

@@ -19,16 +19,27 @@ the server, and the owner reads the history of each user on a page of the admin 
    | `payload` | What the event tells, by the schema of its name |
    | `at` | When it happened, in ms since the epoch |
    | `sessionId` | The session of the tab, a UUID |
-   | `userId` | The user, or `null` for a guest |
+   | `userId` | The user's id, a UUID, or `null` for a guest |
    | `flags` | The value of every feature flag at the moment of the event |
 
-3. A client sends events in batches, `{ events }`, of 1 to 100 events. (#118)
+3. A client sends events in batches, `{ events }`, of 1 to 100 events, to `POST /api/analytics/events`. The endpoint
+   needs no token and no session; it answers 204 with no body. (#118, #119)
 4. The events of the app:
 
    | Event | Payload | When |
    |---|---|---|
    | `sessionStarted` | `device`: `desktop` or `phone`; `installed`: whether the app runs installed | A tab opened the app |
    | `pageViewed` | `path`: the address of the page, from `/` | A page was opened |
+
+5. The server keeps, in Firestore (#119):
+
+   - `analyticsEvents` — a document per event: the event as it came, and `expiresAt`, 30 days after the server
+     received it. A TTL policy of Firestore on that field removes the event then.
+   - `analyticsUsers` — a summary per user, named by the user's id, and one for all the guests, `anonymous`:
+     `count`, the number of the user's events, and `lastAt`, the time of the latest one.
+
+   The events of a batch and the summaries they change are written at once: all of them, or nothing. `count` grows
+   by an increment, never by counting the events.
 
 ## States
 
@@ -38,7 +49,10 @@ The analytics has no state the user sees: the user's actions are reported in the
 
 - An event whose payload does not fit the schema of its name is refused, and so is an event with a name the registry
   does not list.
-- A batch with one wrong event is refused whole.
+- A batch with one wrong event is refused whole: 400, and nothing is stored. (#119)
+- A body over 64 KB is refused with 413, before it is read as JSON. (#119)
+- A batch may hold the events of a guest who signed in midway: they go to two summaries, `anonymous` and the
+  user's. (#119)
 - A flag missing from the event's `flags` reads as its default, and a flag the registry does not list is dropped, as
   in the feature flags.
 
@@ -50,3 +64,11 @@ The analytics has no state the user sees: the user's actions are reported in the
   tab closes cannot wait for a token refresh, and a forged one spoils only the statistics. (#118)
 - A payload never holds an email, a password or a token. (#118)
 - `at` is in ms since the epoch, as `addedAt` of the favorites. (#118)
+- `userId` is a UUID, as every id of the server: a forged id cannot name a path in Firestore, or the anonymous group.
+  (#119)
+- `lastAt` of a summary is the latest `at` of the last batch, written over the old one: a batch of older events
+  that comes late, a send retried after a failure, moves it back until the next batch. Accepted, as the simplest
+  write. (#119)
+- The events are kept for 30 days, by a TTL policy of Firestore, so the database stays inside the free tier with no
+  cleanup of our own. The policy was set once, by hand, with
+  `gcloud firestore fields ttls update expiresAt --collection-group=analyticsEvents --enable-ttl`. (#119)

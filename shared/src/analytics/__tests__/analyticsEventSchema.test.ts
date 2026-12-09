@@ -4,7 +4,7 @@ import { analyticsEventSchema } from "../analyticsEventSchema";
 const envelope = {
     at: 1765200000000,
     sessionId: "3b241101-e2bb-4255-8caf-4136c566a962",
-    userId: "user-1",
+    userId: "9a7b5c3d-1e2f-4a6b-8c0d-2e4f6a8b0c1d",
     flags: { showCard: "poster", signUp: true, announcement: null },
 };
 
@@ -41,6 +41,7 @@ describe("analyticsEventSchema", () => {
         { at: "2026-12-08" },
         { sessionId: "tab-1" },
         { userId: undefined },
+        { userId: "anonymous" },
         { flags: { signUp: "yes" } },
     ])("fails on the wrong envelope %j", (wrong) => {
         const event = { ...envelope, name: "pageViewed", payload: { path: "/" }, ...wrong };
