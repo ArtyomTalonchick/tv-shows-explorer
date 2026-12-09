@@ -86,10 +86,11 @@ followed by hand. A new preference the owner states during a task is added when 
 - No layer with nothing of its own: no object that only groups functions under one name (`flag.choice` over
   `choiceFlag`), and no general function that the code calls once and exports only for a test (a schema builder
   taking any registry): the code is written for the one case it has, inline in its file. (#89)
-- The state of a module that is not a store — a lib module's session and its running refresh — is one object of its
-  own on `globalThis` (`apiSessionState`, as `searchCache` on the server), not several `const` holders spread over
-  its files. A function of the module reads what it needs from that state itself (`getInitWithSession(init)` takes
-  the access token), rather than having it passed in by each caller. (#109)
+- The state of a module that is not a store lives on `globalThis`, a holder per independent part, not one object
+  that joins them: what the app hands in (`featureFlagsConfig`, set by `configureFeatureFlags`) apart from what the
+  module keeps itself (`flagsPolling`). (#127, replacing the one state object of #109) A function of the module reads
+  what it needs from its state itself (`getInitWithSession(init)` takes the access token), rather than having it
+  passed in by each caller. (#109)
 
 ## Imports and files
 
