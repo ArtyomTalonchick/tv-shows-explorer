@@ -10,11 +10,11 @@ export type FieldProps = TextInputProps & {
     error?: ReactNode;
 };
 
-type UsePresenterResult = Pick<FieldProps, "label" | "hint" | "error"> & {
+type UsePresenterResult = Pick<FieldProps, "label" | "hint"> & {
+    // Shown in place of the hint, and the field is marked invalid; `null` while it is valid.
+    error: Exclude<ReactNode, undefined>;
     // The rest of the props, for the input in its frame.
     textInputProps: TextInputProps;
-    // The error is shown in place of the hint.
-    isInvalid: boolean;
     // `aria-invalid` of the input: absent while it is valid.
     ariaInvalid: true | undefined;
     // The id of the input, which its label names.
@@ -28,15 +28,16 @@ type UsePresenterResult = Pick<FieldProps, "label" | "hint" | "error"> & {
 export const usePresenter = ({ label, hint, error, ...textInputProps }: FieldProps): UsePresenterResult => {
     const inputId = useId();
     const noteId = useId();
-    const isInvalid = error !== undefined && error !== null;
+    // An error that shows nothing (`false`, `""`) is none: the field is marked invalid only while it shows one.
+    const shownError = error || null;
+    const isInvalid = shownError !== null;
     const hasNote = isInvalid || (hint !== undefined && hint !== "");
 
     return {
         label,
         hint,
-        error,
+        error: shownError,
         textInputProps,
-        isInvalid,
         ariaInvalid: isInvalid ? true : undefined,
         inputId,
         noteId,

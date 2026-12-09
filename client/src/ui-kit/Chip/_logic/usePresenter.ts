@@ -9,8 +9,9 @@ export type ChipProps = {
     disabled?: boolean;
 };
 
-type UsePresenterResult = Omit<ChipProps, "selected"> & {
-    hasCount: boolean;
+type UsePresenterResult = Omit<ChipProps, "selected" | "count"> & {
+    // The number as it is shown; `null` when the chip has none.
+    count: string | null;
     // A toggle button: screen readers hear «pressed», and the filled style (`_pressed`) follows it.
     ariaPressed: boolean;
 };
@@ -18,8 +19,7 @@ type UsePresenterResult = Omit<ChipProps, "selected"> & {
 export const usePresenter = ({ selected = false, count, ...rest }: ChipProps): UsePresenterResult => {
     return {
         ...rest,
-        count,
-        hasCount: count !== undefined,
+        count: count === undefined ? null : String(count),
         ariaPressed: selected,
     };
 };

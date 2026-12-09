@@ -8,8 +8,7 @@ export type { FieldProps } from "./_logic/usePresenter";
 
 // .field of design/library: a label, the input in its frame and a hint or an error under it.
 export const Field: FC<FieldProps> = (props) => {
-    const { label, hint, error, textInputProps, isInvalid, ariaInvalid, inputId, noteId, describedBy } =
-        usePresenter(props);
+    const { label, hint, error, textInputProps, ariaInvalid, inputId, noteId, describedBy } = usePresenter(props);
 
     return (
         <chakra.div display="grid" alignContent="start" gap="2" minW="0">
@@ -23,7 +22,7 @@ export const Field: FC<FieldProps> = (props) => {
                 aria-invalid={ariaInvalid}
                 aria-describedby={describedBy}
             />
-            {isInvalid ? (
+            {error ? (
                 <chakra.span
                     id={noteId}
                     display="flex"
