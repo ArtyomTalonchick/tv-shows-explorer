@@ -1,7 +1,14 @@
-import type { Show } from "@tv-shows-explorer/shared";
+import type { Favorite, Show } from "@tv-shows-explorer/shared";
 import { putFavoritesById } from "~/lib/api";
 import { addFavoriteInStore, getRemovedById, removeFavoriteInStore } from "~/stores/favoritesStore";
-import { toFavorite } from "./toFavorite";
+
+// The favorite the store shows for a show until the server answers its own.
+const toFavorite = (
+    { id, name, genres, premiered, ended, image, url }: Omit<Show, "rating">,
+    addedAt: number,
+): Favorite => {
+    return { id, name, genres, premiered, ended, image, url, addedAt };
+};
 
 // Adds the show to the browser's favorites: the store shows it at once, and a failed request takes it out again and
 // rejects as `putFavoritesById` does. The server's answer is not put into the store: the show is already there,
