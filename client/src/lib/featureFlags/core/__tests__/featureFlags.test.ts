@@ -19,7 +19,7 @@ const settle = async (): Promise<void> => {
 // A fresh module: it keeps its config and its polling on `globalThis`.
 const loadBareModule = async (): Promise<typeof import("../..")> => {
     delete (globalThis as { featureFlagsConfig?: unknown }).featureFlagsConfig;
-    delete (globalThis as { flagsPolling?: unknown }).flagsPolling;
+    delete (globalThis as { flagsPollingState?: unknown }).flagsPollingState;
     vi.resetModules();
     return await import("../..");
 };
