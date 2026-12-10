@@ -40,6 +40,9 @@ followed by hand. A new preference the owner states during a task is added when 
   `SessionResponse`, the tokens and the user), rather than the first one returning more than its name says. (#69)
 - A function type that more than one file names is one named type, not a signature repeated at each: `PresentChange`
   in `types/`, named for what it does in general, not for the one subject that needs it first. (#77)
+- A callback of a collection method with a body of its own — several lines, a wait, a condition — is a named function
+  above its user, not an arrow written inside the call: `summaries.filter(…).map(withAccount)`, where `withAccount`
+  reads the account of one summary. A one-line callback stays inline. (#120)
 - A function that a caller hands on as a callback takes its setting first and gives back the callback:
   `withViewTransition(type)(update)`, passed as `withViewTransition(RESULTS_CHANGE_TRANSITION)`, not wrapped in an
   arrow or a file of its own. (#77)
