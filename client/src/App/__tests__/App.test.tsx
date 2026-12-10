@@ -134,6 +134,7 @@ describe("App", () => {
         ["/sign-in", "Sign in"],
         ["/sign-up", "Create an account"],
         ["/admin/flags", "Feature flags"],
+        ["/admin/analytics", "Analytics"],
     ])("opens %s on a direct visit, with the logo that leads back to the search", (path, title) => {
         stubServer();
 
@@ -146,6 +147,19 @@ describe("App", () => {
 
         expect(screen.getByRole("heading", { level: 1, name: "Find your next obsession." })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/");
+    });
+
+    it("leads between the admin pages, keeping the token of the link and marking the current page", () => {
+        stubServer();
+
+        renderApp("/admin/flags#token=secret");
+        fireEvent.click(screen.getByRole("link", { name: "Analytics" }));
+
+        expect(screen.getByRole("heading", { level: 1, name: "Analytics" })).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/admin/analytics");
+        expect(window.location.hash).toBe("#token=secret");
+        expect(screen.getByRole("link", { name: "Analytics" })).toHaveAttribute("aria-current", "page");
+        expect(screen.getByRole("link", { name: "Flags" })).not.toHaveAttribute("aria-current");
     });
 
     it("leads from the sign-in page to the sign-up page and back", () => {

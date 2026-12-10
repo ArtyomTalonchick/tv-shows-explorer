@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router";
 import { PageViewTracker } from "~/lib/analytics";
 import { Toaster } from "~/ui-kit/Toaster/Toaster";
 import { AdminLayout } from "./AdminLayout/AdminLayout";
+import { AnalyticsAdminPage } from "./AnalyticsAdminPage/AnalyticsAdminPage";
 import { AnnouncementBanner } from "./AnnouncementBanner/AnnouncementBanner";
 import { FavoritesDrawer } from "./FavoritesDrawer/FavoritesDrawer";
 import { FlagsAdminPage } from "./FlagsAdminPage/FlagsAdminPage";
@@ -34,6 +35,7 @@ export const App: FC = () => {
                         <Route path="/admin" element={<AdminLayout />}>
                             <Route index element={<Navigate to="/" replace />} />
                             <Route path="flags" element={<FlagsAdminPage />} />
+                            <Route path="analytics" element={<AnalyticsAdminPage />} />
                         </Route>
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Route>
