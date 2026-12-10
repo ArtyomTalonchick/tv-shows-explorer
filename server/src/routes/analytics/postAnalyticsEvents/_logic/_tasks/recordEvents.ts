@@ -1,5 +1,5 @@
 import type { AnalyticsEvent } from "@tv-shows-explorer/shared";
-import { analyticsStore, type AnalyticsSummaryChange } from "../../_stores/analyticsStore/analyticsStore";
+import { analyticsStore, type AnalyticsSummaryChange } from "~/routes/analytics/_stores/analyticsStore/analyticsStore";
 
 // The key of the summary of the guests: their events, with no `userId`, are counted as one group.
 const ANONYMOUS = "anonymous";

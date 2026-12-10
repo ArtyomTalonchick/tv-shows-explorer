@@ -1,8 +1,8 @@
 import type { AnalyticsEvent } from "@tv-shows-explorer/shared";
-import { analyticsStore } from "~/routes/analytics/postAnalyticsEvents/_stores/analyticsStore/analyticsStore";
+import { analyticsStore } from "~/routes/analytics/_stores/analyticsStore/analyticsStore";
 import { recordEvents } from "../recordEvents";
 
-vi.mock("~/routes/analytics/postAnalyticsEvents/_stores/analyticsStore/analyticsStore", () => {
+vi.mock("~/routes/analytics/_stores/analyticsStore/analyticsStore", () => {
     return { analyticsStore: { add: vi.fn() } };
 });
 

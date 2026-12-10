@@ -14,7 +14,7 @@ export type AnalyticsSummaryChange = {
 };
 
 // The analytics events and a summary per user, in Firestore wherever the server runs, as the favorites are; reached
-// only by the task of this route, `recordEvents`. The tests mock Firestore. A document per event,
+// only by the task of `POST /api/analytics/events`, `recordEvents`. The tests mock Firestore. A document per event,
 // `analyticsEvents/{autoId}`: the event as it came, and `expiresAt`; a document per user, `analyticsUsers/{userKey}`:
 // `count`, the number of its events, and `lastAt`, its last activity.
 export const analyticsStore = {
