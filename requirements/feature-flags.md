@@ -30,7 +30,7 @@ release. A flag is a named setting with a default that both the client and the s
    (#92):
    - `PUT /api/flags/:name` with `{ value }` sets the value of one flag;
    - `DELETE /api/flags/:name` puts it back to its default;
-   - `GET /api/flags/token` answers whether a token is valid, so a page opened by a link can tell before it writes.
+   - `GET /api/admin/token` answers whether a token is valid, so a page opened by a link can tell before it writes.
 
    A write and the token check answer `204` with no body; the next `GET /api/flags` reads the change.
 7. Whoever holds the admin token also changes a flag by opening a link, `GET /api/flags/:name/set?value=…&token=…`:
@@ -67,7 +67,7 @@ release. A flag is a named setting with a default that both the client and the s
 
 1. The owner changes the flags on `/admin/flags#token=…`, a link with the admin token. The token is in the hash, so
    it is not sent to the server with the page and does not land in its logs. (#99)
-2. The page checks the token first (`GET /api/flags/token`) and reads the flags at the same time; skeletons of the
+2. The page checks the token first (`GET /api/admin/token`) and reads the flags at the same time; skeletons of the
    rows show meanwhile.
    - A token the server refuses, or none: «Open this page by the admin link».
    - A check that fails: «Couldn’t check the link», with Retry.
@@ -144,7 +144,8 @@ release. A flag is a named setting with a default that both the client and the s
 - The token is the access to the writes while there are no admin accounts: one secret, `ADMIN_TOKEN`, a Firebase
   secret in production and `server/.env` locally, as `JWT_SECRET`. Its check, `requireAdminToken`, is the one place
   a real role takes later. (#92) It is the admin token, not the flags token, since it opens the whole admin area,
-  the analytics too: one token, one link per page. (#120)
+  the analytics too: one token, one link per page. Its check is `GET /api/admin/token`, of the admin area, not of the
+  flags. (#120)
 - The token travels in `X-Admin-Token`, not `Authorization`: `Authorization: Bearer` carries the user's session, and
   the two must not be taken for each other. (#92)
 - The token is compared in constant time, as SHA-256 hashes of one length, so neither the time of the answer nor

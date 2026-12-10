@@ -1,6 +1,6 @@
-import { getFlagsToken } from "../getFlagsToken";
+import { getAdminToken } from "../getAdminToken";
 
-describe("getFlagsToken", () => {
+describe("getAdminToken", () => {
     afterEach(() => {
         vi.unstubAllGlobals();
     });
@@ -10,9 +10,9 @@ describe("getFlagsToken", () => {
         vi.stubGlobal("fetch", fetchMock);
         const { signal } = new AbortController();
 
-        await getFlagsToken({ token: "secret", signal });
+        await getAdminToken({ token: "secret", signal });
 
-        expect(fetchMock).toHaveBeenCalledWith("/api/flags/token", {
+        expect(fetchMock).toHaveBeenCalledWith("/api/admin/token", {
             headers: { "X-Admin-Token": "secret" },
             signal,
         });
@@ -21,6 +21,6 @@ describe("getFlagsToken", () => {
     it("rejects a wrong token", async () => {
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
 
-        await expect(getFlagsToken({ token: "wrong" })).rejects.toThrow("403");
+        await expect(getAdminToken({ token: "wrong" })).rejects.toThrow("403");
     });
 });

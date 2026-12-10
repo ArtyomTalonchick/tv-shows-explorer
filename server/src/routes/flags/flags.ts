@@ -3,7 +3,6 @@ import { requireAdminToken } from "~/tasks/admin/requireAdminToken/requireAdminT
 import { deleteFlagsByName } from "./deleteFlagsByName/deleteFlagsByName";
 import { getFlags } from "./getFlags/getFlags";
 import { getFlagsByNameSet } from "./getFlagsByNameSet/getFlagsByNameSet";
-import { getFlagsToken } from "./getFlagsToken/getFlagsToken";
 import { putFlagsByName } from "./putFlagsByName/putFlagsByName";
 
 // `/api/flags`: the feature flags. Anyone may read them; the clients poll them while their tab is visible. The rest
@@ -13,7 +12,6 @@ import { putFlagsByName } from "./putFlagsByName/putFlagsByName";
 // prettier-ignore
 export const flags = new Hono()
     .get("/", getFlags)
-    .get("/token", requireAdminToken("header"), getFlagsToken)
     .put("/:name", requireAdminToken("header"), ...putFlagsByName)
     .delete("/:name", requireAdminToken("header"), ...deleteFlagsByName)
     .get("/:name/set", requireAdminToken("query"), ...getFlagsByNameSet);

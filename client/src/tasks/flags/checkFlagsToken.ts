@@ -1,5 +1,5 @@
 import { HttpError } from "@tv-shows-explorer/shared";
-import { getFlagsToken } from "~/lib/api";
+import { getAdminToken } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
 import { setStatusInStore, setTokenInStore } from "~/stores/flagsAdminStore";
 
@@ -10,7 +10,7 @@ export const checkFlagsToken = async (token: string): Promise<void> => {
     setTokenInStore(token);
     setStatusInStore("checking");
     try {
-        await Promise.all([getFlagsToken({ token }), refreshFeatureFlags()]);
+        await Promise.all([getAdminToken({ token }), refreshFeatureFlags()]);
         setStatusInStore("valid");
     } catch (error) {
         const isRefused = error instanceof HttpError && error.status === 403;

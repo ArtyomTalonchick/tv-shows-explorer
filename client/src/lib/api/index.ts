@@ -1,9 +1,9 @@
 export { configureApiSession } from "./core/session";
 export * from "./adapters/deleteFavoritesById";
 export * from "./adapters/deleteFlagsByName";
+export * from "./adapters/getAdminToken";
 export * from "./adapters/getFavorites";
 export * from "./adapters/getFlags";
-export * from "./adapters/getFlagsToken";
 export * from "./adapters/getHealth";
 export * from "./adapters/getShows";
 export * from "./adapters/postAnalyticsEvents";

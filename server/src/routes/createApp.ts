@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { admin } from "./admin/admin";
 import { analytics } from "./analytics/analytics";
 import { favorites } from "./favorites/favorites";
 import { flags } from "./flags/flags";
@@ -22,5 +23,6 @@ export const createApp = (): Hono => {
         .route("/users", users)
         .route("/session", session)
         .route("/flags", flags)
-        .route("/analytics", analytics);
+        .route("/analytics", analytics)
+        .route("/admin", admin);
 };
