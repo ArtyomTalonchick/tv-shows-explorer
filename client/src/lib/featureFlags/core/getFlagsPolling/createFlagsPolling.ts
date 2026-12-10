@@ -1,6 +1,6 @@
 import { readStoredValue, storeValue } from "~/lib/localStore";
 import { createPollingStore, type PollingStore } from "~/lib/polling";
-import type { FeatureFlagsConfig } from "../featureFlagsConfig";
+import type { FeatureFlagsConfig } from "../config";
 
 // Where the browser keeps the last values of the flags, to start from them on the next visit.
 const STORED_FLAGS_KEY = "featureFlags";
