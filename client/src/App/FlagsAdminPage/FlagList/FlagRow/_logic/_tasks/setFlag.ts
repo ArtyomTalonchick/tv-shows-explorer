@@ -1,7 +1,8 @@
 import type { FeatureFlagName, FeatureFlags } from "@tv-shows-explorer/shared";
 import { putFlagsByName } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
-import { forgetPendingInStore, getPendingByName, getToken, setPendingInStore } from "~/stores/flagsAdminStore";
+import { getToken } from "~/stores/adminStore";
+import { forgetPendingInStore, getPendingByName, setPendingInStore } from "~/stores/flagsAdminStore";
 
 // A new value of one flag, typed by its name: a choice flag takes one of its options, a toggle a boolean.
 export type FlagChange<N extends FeatureFlagName> = {

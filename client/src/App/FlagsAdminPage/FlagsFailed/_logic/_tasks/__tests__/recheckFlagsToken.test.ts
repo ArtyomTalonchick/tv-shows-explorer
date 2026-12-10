@@ -1,4 +1,4 @@
-import { setTokenInStore } from "~/stores/flagsAdminStore";
+import { setTokenInStore } from "~/stores/adminStore";
 import { checkFlagsToken } from "~/tasks/flags/checkFlagsToken";
 import { recheckFlagsToken } from "../recheckFlagsToken";
 

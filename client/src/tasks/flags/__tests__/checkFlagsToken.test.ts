@@ -1,7 +1,8 @@
 import { HttpError } from "@tv-shows-explorer/shared";
 import { getAdminToken } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
-import { getStatus, getToken } from "~/stores/flagsAdminStore";
+import { getToken } from "~/stores/adminStore";
+import { getStatus } from "~/stores/flagsAdminStore";
 import { checkFlagsToken } from "../checkFlagsToken";
 
 vi.mock("~/lib/api", () => ({ getAdminToken: vi.fn() }));

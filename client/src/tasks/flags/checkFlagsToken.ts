@@ -1,7 +1,8 @@
 import { HttpError } from "@tv-shows-explorer/shared";
 import { getAdminToken } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
-import { setStatusInStore, setTokenInStore } from "~/stores/flagsAdminStore";
+import { setTokenInStore } from "~/stores/adminStore";
+import { setStatusInStore } from "~/stores/flagsAdminStore";
 
 // Checks the admin token of the link the admin page was opened by: a token the server refuses is `denied`, a request
 // that fails is `failed`. The token is kept for Retry. The flags are read at the same time, so a valid token shows

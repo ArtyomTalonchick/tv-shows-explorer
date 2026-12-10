@@ -1,4 +1,4 @@
-import { getToken } from "~/stores/flagsAdminStore";
+import { getToken } from "~/stores/adminStore";
 import { checkFlagsToken } from "~/tasks/flags/checkFlagsToken";
 
 // Checks the token of the link again: the one the last check kept.

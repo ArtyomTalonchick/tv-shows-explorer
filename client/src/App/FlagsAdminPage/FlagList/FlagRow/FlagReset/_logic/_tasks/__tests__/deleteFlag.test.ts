@@ -1,6 +1,7 @@
 import { deleteFlagsByName } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
-import { forgetPendingInStore, getPendingByName, setPendingInStore, setTokenInStore } from "~/stores/flagsAdminStore";
+import { setTokenInStore } from "~/stores/adminStore";
+import { forgetPendingInStore, getPendingByName, setPendingInStore } from "~/stores/flagsAdminStore";
 import { deleteFlag } from "../deleteFlag";
 
 vi.mock("~/lib/api", () => ({ deleteFlagsByName: vi.fn() }));
