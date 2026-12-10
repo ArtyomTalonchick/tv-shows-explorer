@@ -92,10 +92,11 @@ followed by hand. A new preference the owner states during a task is added when 
   taking any registry): the code is written for the one case it has, inline in its file. (#89)
 - The state of a module that is not a store lives on `globalThis`, a holder per independent part, not one object
   that joins them: what the app hands in (`featureFlagsConfig`, set by `configureFeatureFlags`) apart from what the
-  module keeps itself (`flagsPolling`). (#127, replacing the one state object of #109) A function of the module reads
-  what it needs from its state itself (`getInitWithSession(init)` takes the access token), rather than having it
+  module keeps itself (`flagsPollingState`). (#127, replacing the one state object of #109) A function of the module
+  reads what it needs from its state itself (`getInitWithSession(init)` takes the access token), rather than having it
   passed in by each caller. (#109) A holder is named by what it keeps, so that it reads as data, not as an action:
-  `sendingState.busy`, not `sending.busy`. (#121)
+  `sendingState.busy`, not `sending.busy` (#121); `flagsPollingState.current`, not `flagsPolling.current`, which reads
+  as the polling itself. (#128)
 - A read never writes, and a write returns nothing: taking the oldest events from the queue is a read and a write,
   `getOldestQueued(count)` and `removeOldestFromQueue(count)`, not one `takeFromQueue` that does both. (#121)
 
