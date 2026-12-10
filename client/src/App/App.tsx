@@ -14,7 +14,7 @@ import { usePresenter } from "./_logic/usePresenter";
 
 // The page of the address with the announcement banner above it, and what floats above it on every page: the
 // favourites list and the toasts. An unknown address is replaced by the search, and so are the sign-in and sign-up
-// pages for a signed-in user. The flags admin page is linked from nowhere: it is opened by the flags link. The pages
+// pages for a signed-in user. The flags admin page is linked from nowhere: it is opened by the admin link. The pages
 // lie in one layout route, which animates a change of the page; the banner lies outside it and stays. The two fill
 // the viewport together: a page takes the height the banner leaves, so the banner adds no scroll. Each page opened is
 // reported to the analytics, but those of the admin area, which are the owner's.

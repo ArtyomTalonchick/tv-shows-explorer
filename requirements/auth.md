@@ -140,7 +140,7 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
   simplest code (#41); no transaction. (#61)
 - A closed sign-up is checked by the server on every `POST /api/users`, before the body is read, so a client that
   shows a stale form still makes no account. The check is a middleware, `requireSignUpOpen`, named on the route's
-  line of the table, as `requireFlagsToken` closes the flag writes. The answer is `{ error }` as every other error
+  line of the table, as `requireAdminToken` closes the flag writes. The answer is `{ error }` as every other error
   of the API, with no code of its own: the client tells it by the status, the only `403` of this route. (#94)
 - The client closes sign-up by the flag alone, read as every page reads a flag; the server's `403` is only a guard
   and has no state of its own on the client: a sign-up sent in the moment the flag turns off fails as any failed

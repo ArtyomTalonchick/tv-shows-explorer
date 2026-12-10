@@ -18,7 +18,7 @@ const CONTENTS = {
 } satisfies Record<FlagsStatus, FC>;
 
 // The flags admin page of design/v0.4, `/admin/flags`: the compact header with the logo, the title, and every flag
-// of the registry in a narrow column. No page of the app links to it: it is opened by the flags link, and shows the
+// of the registry in a narrow column. No page of the app links to it: it is opened by the admin link, and shows the
 // flags only to its token.
 export const FlagsAdminPage: FC = () => {
     const { status } = usePresenter();

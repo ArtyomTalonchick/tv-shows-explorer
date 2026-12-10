@@ -5,7 +5,7 @@ describe("deleteFlagsByName", () => {
         vi.unstubAllGlobals();
     });
 
-    it("sends a DELETE to the flag's path, with the token in X-Flags-Token", async () => {
+    it("sends a DELETE to the flag's path, with the token in X-Admin-Token", async () => {
         const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
         vi.stubGlobal("fetch", fetchMock);
 
@@ -16,7 +16,7 @@ describe("deleteFlagsByName", () => {
         expect(url).toBe("/api/flags/showCard");
         expect(init.method).toBe("DELETE");
         expect(init.body).toBeUndefined();
-        expect(headers.get("X-Flags-Token")).toBe("secret");
+        expect(headers.get("X-Admin-Token")).toBe("secret");
     });
 
     it("rejects a wrong token", async () => {

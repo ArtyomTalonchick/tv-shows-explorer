@@ -5,7 +5,7 @@ describe("getFlagsToken", () => {
         vi.unstubAllGlobals();
     });
 
-    it("asks whether the token is valid, with the token in X-Flags-Token", async () => {
+    it("asks whether the token is valid, with the token in X-Admin-Token", async () => {
         const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
         vi.stubGlobal("fetch", fetchMock);
         const { signal } = new AbortController();
@@ -13,7 +13,7 @@ describe("getFlagsToken", () => {
         await getFlagsToken({ token: "secret", signal });
 
         expect(fetchMock).toHaveBeenCalledWith("/api/flags/token", {
-            headers: { "X-Flags-Token": "secret" },
+            headers: { "X-Admin-Token": "secret" },
             signal,
         });
     });

@@ -10,7 +10,7 @@ type PutFlagsByNameParams<N extends FeatureFlagName> = ApiOptions & {
 };
 
 // `PUT /api/flags/:name` with `{ value }`: sets the value of one flag, answered 204 with no body. The token goes in
-// `X-Flags-Token`. Rejects as `requestApi` does: a wrong token gets a 403, a value of the wrong kind a 400.
+// `X-Admin-Token`. Rejects as `requestApi` does: a wrong token gets a 403, a value of the wrong kind a 400.
 export const putFlagsByName = async <N extends FeatureFlagName>({
     name,
     value,
@@ -22,7 +22,7 @@ export const putFlagsByName = async <N extends FeatureFlagName>({
     await requestApi(`/flags/${name}`, z.undefined(), {
         method: "PUT",
         body,
-        headers: { "X-Flags-Token": token },
+        headers: { "X-Admin-Token": token },
         signal,
     });
 };

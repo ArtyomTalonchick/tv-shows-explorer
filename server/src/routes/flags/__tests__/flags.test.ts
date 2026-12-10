@@ -5,7 +5,7 @@ vi.mock("~/stores/featureFlagsStore/featureFlagsStore", () => {
     return { featureFlagsStore: { read: vi.fn(), set: vi.fn(), reset: vi.fn() } };
 });
 
-const TOKEN = { "X-Flags-Token": "flags-secret" };
+const TOKEN = { "X-Admin-Token": "admin-secret" };
 
 const put = async (name: string, body: string, headers: Record<string, string> = TOKEN) => {
     return await flags.request(`/${name}`, {
@@ -21,7 +21,7 @@ const remove = async (name: string, headers: Record<string, string> = TOKEN) => 
 
 describe("the writes of /api/flags", () => {
     beforeEach(() => {
-        vi.stubEnv("FLAGS_TOKEN", "flags-secret");
+        vi.stubEnv("ADMIN_TOKEN", "admin-secret");
     });
 
     afterEach(() => {
@@ -71,8 +71,8 @@ describe("the writes of /api/flags", () => {
         expect(featureFlagsStore.reset).not.toHaveBeenCalled();
     });
 
-    it.each<Record<string, string>>([{}, { "X-Flags-Token": "wrong" }])(
-        "answers 403 to a write without the flags token and writes nothing: %j",
+    it.each<Record<string, string>>([{}, { "X-Admin-Token": "wrong" }])(
+        "answers 403 to a write without the admin token and writes nothing: %j",
         async (headers) => {
             expect((await put("signUp", '{"value":false}', headers)).status).toBe(403);
             expect((await remove("signUp", headers)).status).toBe(403);

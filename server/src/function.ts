@@ -6,9 +6,9 @@ import { createApp } from "./routes/createApp";
 // The secret that signs the tokens, kept in Firebase (`firebase functions:secrets:set JWT_SECRET`); bound to the
 // function, it is the `JWT_SECRET` environment variable the server reads, as `server/.env` gives it locally.
 const jwtSecret = defineSecret("JWT_SECRET");
-// The token that opens the writes of the feature flags (`firebase functions:secrets:set FLAGS_TOKEN`), bound the same
-// way: the `FLAGS_TOKEN` environment variable.
-const flagsToken = defineSecret("FLAGS_TOKEN");
+// The token that opens the admin routes of the API (`firebase functions:secrets:set ADMIN_TOKEN`), bound the same way:
+// the `ADMIN_TOKEN` environment variable.
+const adminToken = defineSecret("ADMIN_TOKEN");
 
 // The server on Firebase: one Cloud Function, `https://us-central1-tv-shows-explorer.cloudfunctions.net/server`, that
 // answers every path of the app (`…/server/api/shows`). Named `server`, not `api`, so the path does not read
@@ -16,6 +16,6 @@ const flagsToken = defineSecret("FLAGS_TOKEN");
 // (`firebase.json`): the function sees `/api/shows` either way. The region is next to the Firestore database
 // (`nam5`, the US); at most 2 instances, so a burst of traffic cannot run up the bill. `getRequestListener` reads the body Firebase has already parsed (`rawBody`).
 export const server = onRequest(
-    { region: "us-central1", maxInstances: 2, secrets: [jwtSecret, flagsToken] },
+    { region: "us-central1", maxInstances: 2, secrets: [jwtSecret, adminToken] },
     getRequestListener(createApp().fetch),
 );

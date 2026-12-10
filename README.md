@@ -51,7 +51,7 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
   `signUp` opens or closes the creation of accounts (the server refuses it too), `announcement` puts a banner with
   its text above every page. Open pages follow a change within a few seconds, with no reload, and a page opened
   again starts from the flags as they last were.
-- **Flags admin page.** `/admin/flags`, opened by a link with the flags token, has a control per flag, its live
+- **Flags admin page.** `/admin/flags`, opened by a link with the admin token, has a control per flag, its live
   value and «Reset to default». The same token changes a flag through the API or by a link.
 
 What each feature does is described in [`requirements/`](requirements/README.md).
@@ -105,11 +105,11 @@ development changes the real data**. Set it up once, with the [Google Cloud CLI]
 
 ```sh
 gcloud auth application-default login   # the Google credentials the Firebase Admin SDK reads
-cp server/.env.example server/.env      # GOOGLE_CLOUD_PROJECT, and JWT_SECRET and FLAGS_TOKEN to fill in
+cp server/.env.example server/.env      # GOOGLE_CLOUD_PROJECT, and JWT_SECRET and ADMIN_TOKEN to fill in
 ```
 
 Without the credentials the server stops at the start and says what to run; without `JWT_SECRET` sign-up and
-sign-in answer `500`; without `FLAGS_TOKEN` the flags cannot be changed (`403`). In production both are Firebase
+sign-in answer `500`; without `ADMIN_TOKEN` the flags cannot be changed (`403`). In production both are Firebase
 secrets, set with `firebase functions:secrets:set <NAME>` before the first deploy that needs them. The tests mock
 the store: they need no
 credentials and no network.

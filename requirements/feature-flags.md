@@ -26,14 +26,14 @@ release. A flag is a named setting with a default that both the client and the s
    The server reads the document on every request, so every instance answers the latest values. (#90)
 5. Anyone reads the values of every flag with `GET /api/flags`. The clients poll it while their tab is visible, so a
    change reaches them without a reload. (#91)
-6. Whoever holds the flags token changes a flag through the API, with the token in the `X-Flags-Token` header
+6. Whoever holds the admin token changes a flag through the API, with the token in the `X-Admin-Token` header
    (#92):
    - `PUT /api/flags/:name` with `{ value }` sets the value of one flag;
    - `DELETE /api/flags/:name` puts it back to its default;
    - `GET /api/flags/token` answers whether a token is valid, so a page opened by a link can tell before it writes.
 
    A write and the token check answer `204` with no body; the next `GET /api/flags` reads the change.
-7. Whoever holds the flags token also changes a flag by opening a link, `GET /api/flags/:name/set?value=…&token=…`:
+7. Whoever holds the admin token also changes a flag by opening a link, `GET /api/flags/:name/set?value=…&token=…`:
    with a `value` it sets the flag, with none it puts the flag back to its default. The token travels in the query,
    since an address bar sends no headers. The answer is the values of every flag after the change, for the one who
    opened the link to see. (#93)
@@ -65,11 +65,11 @@ release. A flag is a named setting with a default that both the client and the s
 
 ## Admin page
 
-1. The owner changes the flags on `/admin/flags#token=…`, a link with the flags token. The token is in the hash, so
+1. The owner changes the flags on `/admin/flags#token=…`, a link with the admin token. The token is in the hash, so
    it is not sent to the server with the page and does not land in its logs. (#99)
 2. The page checks the token first (`GET /api/flags/token`) and reads the flags at the same time; skeletons of the
    rows show meanwhile.
-   - A token the server refuses, or none: «Open this page by the flags link».
+   - A token the server refuses, or none: «Open this page by the admin link».
    - A check that fails: «Couldn’t check the link», with Retry.
 3. Every flag of the registry is a row: its name and kind, what it changes, its default, a «Default» or «Changed»
    badge, and the control of its kind:
@@ -113,12 +113,12 @@ release. A flag is a named setting with a default that both the client and the s
   is allowed: the names of the flags, or the values of that flag.
 - A `PUT` with no `value` is `400`, not a reset: a reset is `DELETE`.
 - A write or a token check with a missing or wrong token is `403`, and nothing is written.
-- With no `FLAGS_TOKEN` on the server, every write and every token check is `403`: the writes are closed.
+- With no `ADMIN_TOKEN` on the server, every write and every token check is `403`: the writes are closed.
 - Resetting a flag that was never set changes nothing and is not an error.
 - In a link, the value is read first as a text by the schema of the flag, then as JSON: `?value=backdrop` stays a
   text, `?value=false` becomes `false`. A text flag takes the text as it is, so `announcement` with `?value=false`
   shows «false»; a link with no `value` removes the banner.
-- A link with a missing or wrong `token` is `403`, and the link does not read the token from `X-Flags-Token`; the
+- A link with a missing or wrong `token` is `403`, and the link does not read the token from `X-Admin-Token`; the
   other writes do not read it from the query.
 - On the admin page, a change of the token in the hash alone checks the new token, with no reload.
 - On the admin page, a text flag with no text reads «Default: none», and its empty field shows «None».
@@ -141,16 +141,17 @@ release. A flag is a named setting with a default that both the client and the s
   tab is open. On a test stand of a few users the fastest reaction matters more than the load. (#91)
 - The answer sets no cache header of its own: no route of the API is cached, and this one is no exception. Caching,
   if it ever comes, is a task of its own that goes over every route. (#91)
-- The token is the access to the writes while there are no admin accounts: one secret, `FLAGS_TOKEN`, a Firebase
-  secret in production and `server/.env` locally, as `JWT_SECRET`. Its check, `requireFlagsToken`, is the one place
-  a real role takes later. (#92)
-- The token travels in `X-Flags-Token`, not `Authorization`: `Authorization: Bearer` carries the user's session, and
+- The token is the access to the writes while there are no admin accounts: one secret, `ADMIN_TOKEN`, a Firebase
+  secret in production and `server/.env` locally, as `JWT_SECRET`. Its check, `requireAdminToken`, is the one place
+  a real role takes later. (#92) It is the admin token, not the flags token, since it opens the whole admin area,
+  the analytics too: one token, one link per page. (#120)
+- The token travels in `X-Admin-Token`, not `Authorization`: `Authorization: Bearer` carries the user's session, and
   the two must not be taken for each other. (#92)
 - The token is compared in constant time, as SHA-256 hashes of one length, so neither the time of the answer nor
   the length of the token tells how much of it matched. (#92)
-- With no `FLAGS_TOKEN` set the writes answer `403`, not `500` as a missing `JWT_SECRET` does: a server without the
+- With no `ADMIN_TOKEN` set the writes answer `403`, not `500` as a missing `JWT_SECRET` does: a server without the
   token is a server whose flags no one may change, not a broken one. (#92)
-- Each closed route names `requireFlagsToken` in its own line of the route table, not a `.use` over the table: the
+- Each closed route names `requireAdminToken` in its own line of the route table, not a `.use` over the table: the
   reading stays open, and a route is closed only where it says so, not by whether its path matches a pattern written
   elsewhere. (#92)
 - A write answers `204`, not the flags: the admin page reads them by its poll, and an answer per write would be a
@@ -161,8 +162,8 @@ release. A flag is a named setting with a default that both the client and the s
   requests: the price of a link, for the token of a test stand. (#93)
 - The link answers `Cache-Control: no-store`, the one route with a cache header of its own: not as caching, but so
   that no cache answers in place of the write and every opening of the link reaches the server. (#93)
-- A route takes the token from one place, which its line of the route table names (`requireFlagsToken("query")`):
-  the link only from the query, the other writes only from `X-Flags-Token`. (#93)
+- A route takes the token from one place, which its line of the route table names (`requireAdminToken("query")`):
+  the link only from the query, the other writes only from `X-Admin-Token`. (#93)
 - The polling is a lib module of its own, `lib/polling`, which knows nothing of the flags; `lib/featureFlags` only
   feeds it the request and the defaults. (#95)
 - A poll is not cancelled, and the next one does not wait for the answer of the last: a poll every 3 s, simply. An
