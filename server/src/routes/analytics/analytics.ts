@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { requireAdminToken } from "~/tasks/admin/requireAdminToken/requireAdminToken";
 import { getAnalyticsUsers } from "./getAnalyticsUsers/getAnalyticsUsers";
+import { getAnalyticsUsersByIdEvents } from "./getAnalyticsUsersByIdEvents/getAnalyticsUsersByIdEvents";
 import { postAnalyticsEvents } from "./postAnalyticsEvents/postAnalyticsEvents";
 
 // `/api/analytics`: the events the clients report of what their users do. Anyone may send them; reading them needs
@@ -8,4 +9,5 @@ import { postAnalyticsEvents } from "./postAnalyticsEvents/postAnalyticsEvents";
 // prettier-ignore
 export const analytics = new Hono()
     .post("/events", ...postAnalyticsEvents)
-    .get("/users", requireAdminToken("header"), getAnalyticsUsers);
+    .get("/users", requireAdminToken("header"), getAnalyticsUsers)
+    .get("/users/:id/events", requireAdminToken("header"), ...getAnalyticsUsersByIdEvents);

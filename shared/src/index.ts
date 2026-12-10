@@ -5,6 +5,7 @@
 export * from "./analytics/analyticsBatchSchema";
 export * from "./analytics/analyticsEvents";
 export * from "./analytics/analyticsEventSchema";
+export * from "./analytics/analyticsEventsPageSchema";
 export * from "./analytics/analyticsUsersSchema";
 export * from "./credentials/credentialsSchema";
 export * from "./favorites/addFavoriteBodySchema";

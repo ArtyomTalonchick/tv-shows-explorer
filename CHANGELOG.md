@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+- The flags admin page opened by a wrong link now asks for the admin link, with the admin token, rather than the
+  flags link.
+
 ## 0.5.0-plugin — 2026-12-09
 
 - Internal changes only; nothing changes for the user.

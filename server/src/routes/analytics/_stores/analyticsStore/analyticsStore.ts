@@ -20,10 +20,19 @@ export type AnalyticsSummary = {
     lastAt: number;
 };
 
+// An event as it came, and the id of its document, by which a page names the event it starts after.
+export type StoredAnalyticsEvent = {
+    id: string;
+    event: AnalyticsEvent;
+};
+
+// The fields of a stored event that make the event as it came: every one but `expiresAt`.
+const EVENT_FIELDS = ["name", "payload", "at", "sessionId", "userId", "flags"];
+
 // The analytics events and a summary per user, in Firestore wherever the server runs, as the favorites are; reached by
-// the tasks of the `/api/analytics` routes: `recordEvents` writes, `listAnalyticsUsers` reads. The tests mock
-// Firestore. A document per event, `analyticsEvents/{autoId}`: the event as it came, and `expiresAt`; a document per
-// user, `analyticsUsers/{userKey}`: `count`, the number of its events, and `lastAt`, its last activity.
+// the tasks of the `/api/analytics` routes: `recordEvents` writes, `listAnalyticsUsers` and `listUserEvents` read.
+// The tests mock Firestore. A document per event, `analyticsEvents/{autoId}`: the event as it came, and `expiresAt`; a
+// document per user, `analyticsUsers/{userKey}`: `count`, the number of its events, and `lastAt`, its last activity.
 export const analyticsStore = {
     // Adds the events and the change of each summary in one write: all of it or nothing. `count` grows by an
     // increment, never by counting the events; `lastAt` is replaced by the change's.
@@ -46,5 +55,25 @@ export const analyticsStore = {
             const { count, lastAt } = doc.data() as Omit<AnalyticsSummary, "userKey">;
             return { userKey: doc.id, count, lastAt };
         });
+    },
+    // At most `limit` events of one user, or of the guests for a `null` id, the newest first, starting after the event
+    // `before` names; none when that event is no longer kept. Needs the composite index of `analyticsEvents` on
+    // `userId` and `at` descending (`requirements/analytics.md`).
+    listEvents: async (
+        userId: string | null,
+        before: string | null,
+        limit: number,
+    ): Promise<StoredAnalyticsEvent[]> => {
+        const { events } = analyticsCollections();
+        const ordered = events
+            .where("userId", "==", userId)
+            .orderBy("at", "desc")
+            .select(...EVENT_FIELDS);
+        const start = before === null ? null : await events.doc(before).get();
+        if (start?.exists === false) {
+            return [];
+        }
+        const snapshot = await (start === null ? ordered : ordered.startAfter(start)).limit(limit).get();
+        return snapshot.docs.map((doc) => ({ id: doc.id, event: doc.data() as AnalyticsEvent }));
     },
 };

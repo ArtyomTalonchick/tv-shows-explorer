@@ -58,6 +58,14 @@ the server, and the owner reads the history of each user on a page of the admin 
 
    The events of a batch and the summaries they change are written at once: all of them, or nothing. `count` grows
    by an increment, never by counting the events.
+7. `GET /api/analytics/users` answers the users with analytics, newest activity first, each with its email, the
+   time its account was made, `count` and `lastAt`; and the guests apart, as one group, `null` before any guest
+   has an event: `{ anonymous, users }` (`analyticsUsersSchema`). It needs the admin token in `X-Admin-Token`, 403
+   without it, as the writes of the feature flags. (#120)
+8. `GET /api/analytics/users/:id/events` answers the events of one user, or of the guests for `anonymous` as the
+   id, page by page: 50 events, the newest first, and `next`, the id of the last one, which `?before=` takes for
+   the earlier events; `null` when there are no more: `{ events, next }` (`analyticsEventsPageSchema`). An event is
+   answered as it came, with no `expiresAt`. The same admin token, 403 without it. (#120)
 
 ## States
 
@@ -73,6 +81,10 @@ The analytics has no state the user sees: the user's actions are reported in the
   (#121)
 - A batch may hold the events of a guest who signed in midway: they go to two summaries, `anonymous` and the
   user's. (#119)
+- A summary whose `userId` has no account — a forged UUID — is left out of `GET /api/analytics/users`. (#120)
+- `GET /api/analytics/users/:id/events` refuses with 400 an id that is neither a UUID nor `anonymous`, and a
+  `before` that is no id of a document. A user with no events, and a `before` whose event is no longer kept, get an
+  empty page. (#120)
 - A flag missing from the event's `flags` reads as its default, and a flag the registry does not list is dropped, as
   in the feature flags.
 
@@ -104,3 +116,15 @@ The analytics has no state the user sees: the user's actions are reported in the
 - The session of a tab lives only in `sessionStorage`, read on each event, with no copy in memory: a browser that
   denies the storage starts a session with each event. Accepted: such a browser is rare, and the read costs next to
   nothing. (#121)
+- The reads of the analytics are closed by the admin token, the same check as the writes of the feature flags, and
+  answer 403 without it. Their routes stay under `/api/analytics`, laid out by the resource, not under `/api/admin`.
+  (#120)
+- The events of a user come the newest first, as the analytics page shows them: the earlier ones load as the
+  history scrolls down. A page starts after the document of the last event shown, not after its `at`: two events
+  of one moment are neither lost nor shown twice. (#120)
+- Reading the events of one user needs a composite index of `analyticsEvents` on `userId` ascending and `at`
+  descending. It was made once, by hand, as the TTL policy, with
+  `gcloud firestore indexes composite create --collection-group=analyticsEvents
+  --field-config=field-path=userId,order=ascending --field-config=field-path=at,order=descending`. (#120)
+- A summary whose user has no account is left out rather than shown with no email: only a forged `userId` makes
+  one, and its events say nothing about a real user. (#120)
