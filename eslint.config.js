@@ -18,11 +18,12 @@ export default defineConfig([
         rules: {
             // Imports in three groups, with no empty line between them: packages (the workspace's
             // `@tv-shows-explorer/shared` too), then own code through `~/`, then relative paths. A reader sees at
-            // once what comes from outside the app and what stays inside the unit.
+            // once what comes from outside the app and what stays inside the unit. Of the relative paths, the parents'
+            // (`../`) go before the own folder's (`./`).
             "import-x/order": [
                 "error",
                 {
-                    groups: [["builtin", "external"], "internal", ["parent", "sibling", "index"]],
+                    groups: [["builtin", "external"], "internal", "parent", ["sibling", "index"]],
                     pathGroups: [
                         { pattern: "@tv-shows-explorer/**", group: "external" },
                         { pattern: "~/**", group: "internal" },
@@ -64,6 +65,19 @@ export default defineConfig([
                     allowExpressions: true,
                     allowTypedFunctionExpressions: true,
                     allowConciseArrowFunctionExpressionsStartingWithVoid: true,
+                },
+            ],
+            // A file reads top down: what it uses is declared above its user. The defaults, listed whole.
+            "@typescript-eslint/no-use-before-define": [
+                "error",
+                {
+                    functions: true,
+                    classes: true,
+                    variables: true,
+                    enums: true,
+                    typedefs: true,
+                    ignoreTypeReferences: true,
+                    allowNamedExports: false,
                 },
             ],
         },

@@ -5,12 +5,12 @@ import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
 import { reloadFirstPage } from "../_tasks/reloadFirstPage";
 import { usePresenter } from "../usePresenter";
 
+// What `withViewTransition` gives back for the results change.
+const present = async (): Promise<void> => {};
+
 vi.mock("../_tasks/reloadFirstPage", () => ({ reloadFirstPage: vi.fn(async () => {}) }));
 vi.mock("~/lib/featureFlags", () => ({ useFeatureFlag: vi.fn() }));
 vi.mock("~/lib/viewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
-
-// What `withViewTransition` gives back for the results change.
-const present = async (): Promise<void> => {};
 
 describe("ResultsList usePresenter", () => {
     beforeEach(() => {

@@ -11,21 +11,24 @@ vi.mock("firebase-admin/app", () => {
 });
 
 vi.mock("firebase-admin/firestore", () => {
-    const doc = (path: string) => ({
-        collection: (name: string) => collection(`${path}/${name}`),
-        get: async () => ({ exists: documents.has(path), data: () => documents.get(path) }),
-        set: async (data: unknown) => documents.set(path, data),
-        delete: async () => documents.delete(path),
-    });
-    const collection = (path: string) => ({
-        doc: (id: string) => doc(`${path}/${id}`),
-        get: async () => ({
-            docs: [...documents.entries()]
-                .filter(([key]) => key.startsWith(`${path}/`) && !key.slice(path.length + 1).includes("/"))
-                .map(([, data]) => ({ data: () => data })),
+    // A document and a collection reach each other: through the object, so neither is used above its declaration.
+    const firestore = {
+        doc: (path: string) => ({
+            collection: (name: string) => firestore.collection(`${path}/${name}`),
+            get: async () => ({ exists: documents.has(path), data: () => documents.get(path) }),
+            set: async (data: unknown) => documents.set(path, data),
+            delete: async () => documents.delete(path),
         }),
-    });
-    return { getFirestore: () => ({ collection }) };
+        collection: (path: string) => ({
+            doc: (id: string) => firestore.doc(`${path}/${id}`),
+            get: async () => ({
+                docs: [...documents.entries()]
+                    .filter(([key]) => key.startsWith(`${path}/`) && !key.slice(path.length + 1).includes("/"))
+                    .map(([, data]) => ({ data: () => data })),
+            }),
+        }),
+    };
+    return { getFirestore: () => ({ collection: firestore.collection }) };
 });
 
 const favorite = (id: number): Favorite => ({

@@ -10,12 +10,12 @@ import { RESULTS_CHANGE_TRANSITION } from "~/App/SearchPage/constants";
 import { GenreFilterChip } from "../GenreFilterChip";
 import { selectGenre } from "../_logic/_tasks/selectGenre";
 
+// What `withViewTransition` gives back for the genre change, as the chips pass it on.
+const present = async (): Promise<void> => {};
+
 vi.mock("../_logic/_tasks/selectGenre", () => ({ selectGenre: vi.fn(async () => {}) }));
 vi.mock("~/ui-kit/toast/showToast", () => ({ showToast: vi.fn() }));
 vi.mock("~/lib/viewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
-
-// What `withViewTransition` gives back for the genre change, as the chips pass it on.
-const present = async (): Promise<void> => {};
 
 const PAGE: ShowsPage = { shows: [], genres: [], found: 4, genre: null, total: 4, page: 1, perPage: 3 };
 

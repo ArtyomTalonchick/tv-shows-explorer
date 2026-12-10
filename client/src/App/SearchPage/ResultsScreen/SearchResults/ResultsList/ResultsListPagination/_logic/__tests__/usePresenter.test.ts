@@ -11,12 +11,12 @@ import { changePage } from "../_tasks/changePage";
 import { showPageNotLoadedToast } from "../showPageNotLoadedToast";
 import { usePresenter } from "../usePresenter";
 
+// What `withViewTransition` gives back for the page change, as the pages pass it on.
+const present = async (): Promise<void> => {};
+
 vi.mock("../_tasks/changePage", () => ({ changePage: vi.fn(async () => {}) }));
 vi.mock("../showPageNotLoadedToast", () => ({ showPageNotLoadedToast: vi.fn() }));
 vi.mock("~/lib/viewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
-
-// What `withViewTransition` gives back for the page change, as the pages pass it on.
-const present = async (): Promise<void> => {};
 
 // Page 1 of the seven found shows, three on a page.
 const PAGE: ShowsPage = { shows: [], genres: [], found: 7, genre: null, total: 7, page: 1, perPage: 3 };

@@ -1,8 +1,8 @@
 import { analyticsState } from "../analyticsState";
+import type { TrackedEvent } from "../TrackedEvent";
 import { pushToQueue } from "./queue";
 import { startSending } from "./startSending/startSending";
 import { startTabSession } from "./startTabSession/startTabSession";
-import type { TrackedEvent } from "../TrackedEvent";
 
 // Puts an event into the queue with what it carries at this moment: the time, the session of the tab, the user and
 // the flags. The first event of the tab's session comes after the start of the session (`onSessionStart`), so a tab

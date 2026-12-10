@@ -43,6 +43,10 @@ followed by hand. A new preference the owner states during a task is added when 
 - A function that a caller hands on as a callback takes its setting first and gives back the callback:
   `withViewTransition(type)(update)`, passed as `withViewTransition(RESULTS_CHANGE_TRANSITION)`, not wrapped in an
   arrow or a file of its own. (#77)
+- A file reads top down: a function or a value it uses is declared above its user, not below it. Two functions that
+  reach each other are methods of one object (`firestore.doc`, `firestore.collection`), and code that ends a wait
+  is an `AbortController` rather than a callback and a timer that name each other. ESLint
+  `@typescript-eslint/no-use-before-define`. (#121)
 
 ## Values and statements
 
@@ -98,7 +102,8 @@ followed by hand. A new preference the owner states during a task is added when 
   Code in a unit's `_logic/` (and its `_tasks/`) imports the files of its own unit relatively too:
   `../../signInBodySchema`, not `~/routes/session/postSession/signInBodySchema`. (#111)
 - Imports go in three groups, with no empty line between them: packages first (`hono`, `react`, and the workspace's
-  `@tv-shows-explorer/shared`), then `~/`, then relative paths. ESLint `import-x/order`. (#27)
+  `@tv-shows-explorer/shared`), then `~/`, then relative paths. ESLint `import-x/order`. (#27) Of the relative paths,
+  the parents' (`../`) go before the own folder's (`./`). (#121)
 - Tests live in `__tests__/` next to the code they test, never beside source files. A test imports the code of the
   folder that holds `__tests__/` relatively (`../useShowsRequest`), anything else through `~/`. (#8)
 - No import cycle between files, not even of a type alone: two files that need one type take it from the one that

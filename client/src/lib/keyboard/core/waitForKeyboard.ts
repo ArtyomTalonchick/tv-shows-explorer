@@ -6,13 +6,12 @@ export const waitForKeyboard = async (timeout: number): Promise<void> => {
         return;
     }
 
+    // Ends the wait whichever comes first: it removes the listener and clears the timer.
+    const waiting = new AbortController();
     await new Promise<void>((resolve) => {
-        const done = (): void => {
-            clearTimeout(timer);
-            viewport.removeEventListener("resize", done);
-            resolve();
-        };
-        const timer = setTimeout(done, timeout);
-        viewport.addEventListener("resize", done);
+        const timer = setTimeout(resolve, timeout);
+        waiting.signal.addEventListener("abort", () => clearTimeout(timer));
+        viewport.addEventListener("resize", () => resolve(), { signal: waiting.signal });
     });
+    waiting.abort();
 };
