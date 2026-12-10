@@ -133,6 +133,7 @@ describe("App", () => {
     it.each([
         ["/sign-in", "Sign in"],
         ["/sign-up", "Create an account"],
+        ["/admin/flags", "Feature flags"],
     ])("opens %s on a direct visit, with the logo that leads back to the search", (path, title) => {
         stubServer();
 
@@ -241,10 +242,10 @@ describe("App", () => {
         expect(screen.queryByRole("button", { name: "anna@example.com" })).not.toBeInTheDocument();
     });
 
-    it("leads an unknown address to the search page", () => {
+    it.each(["/nowhere", "/admin", "/admin/nowhere"])("leads an unknown address, %s, to the search page", (path) => {
         stubServer();
 
-        renderApp("/nowhere");
+        renderApp(path);
 
         expect(screen.getByRole("heading", { level: 1, name: "Find your next obsession." })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/");
