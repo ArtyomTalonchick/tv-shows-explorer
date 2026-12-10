@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App/App";
 import { Provider } from "./App/Provider/Provider";
 import { loadFeatureFlags } from "./lib/featureFlags";
+import { connectAnalytics } from "./tasks/analytics/connectAnalytics";
 import { connectFeatureFlags } from "./tasks/flags/connectFeatureFlags";
 import { connectApiToSession } from "./tasks/session/connectApiToSession";
 
@@ -19,6 +20,7 @@ if (!root) {
 
 connectApiToSession();
 connectFeatureFlags();
+connectAnalytics();
 // The flags are asked for at once, so a page knows them before the first action that depends on one.
 void loadFeatureFlags();
 

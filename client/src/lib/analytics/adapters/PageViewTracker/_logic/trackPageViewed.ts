@@ -1,5 +1,5 @@
 import type { AnalyticsEvent } from "@tv-shows-explorer/shared";
-import { trackEvent } from "../core/trackEvent/trackEvent";
+import { trackEvent } from "../../../core/trackEvent/trackEvent";
 
 type PageViewed = Pick<Extract<AnalyticsEvent, { name: "pageViewed" }>, "name" | "payload">;
 

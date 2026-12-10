@@ -1,12 +1,19 @@
-import { analyticsState } from "../analyticsState";
-import { configureAnalytics } from "../configureAnalytics";
-import type { TrackedEvent } from "../TrackedEvent";
+import { z } from "zod";
+import { analyticsConfig } from "../config/analyticsConfig";
+import { configureAnalytics } from "../config";
+import { eventQueue } from "../trackEvent/queue/eventQueue";
+import { sendingState } from "../trackEvent/scheduleSending/sendingState";
 import { trackEvent } from "../trackEvent/trackEvent";
 
 const SEND_INTERVAL = 5000;
 
-const sendEvents = vi.fn<(events: TrackedEvent[]) => Promise<void>>();
-const onSessionStart = vi.fn(() => trackEvent("sessionStarted", { device: "desktop" }));
+// The events of the app in these tests: an event of another name is refused.
+const eventSchema = z.looseObject({ name: z.enum(["sessionStarted", "pageViewed"]) });
+const sendEvents = vi.fn<(events: z.output<typeof eventSchema>[]) => Promise<void>>();
+const getSessionStartEvent = (): { name: string; payload: unknown } => ({
+    name: "sessionStarted",
+    payload: { device: "desktop" },
+});
 
 const setVisibility = (state: DocumentVisibilityState): void => {
     Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
@@ -22,17 +29,16 @@ describe("lib/analytics", () => {
         sessionStorage.clear();
         sendEvents.mockReset();
         sendEvents.mockResolvedValue(undefined);
-        onSessionStart.mockClear();
-        analyticsState.queue = [];
-        analyticsState.session = null;
-        analyticsState.sending = false;
-        analyticsState.sendingStarted = false;
+        eventQueue.current = [];
+        sendingState.scheduled = false;
+        sendingState.busy = false;
         configureAnalytics({
             getUserId: () => "user-1",
             getFlags: () => ({ newSearch: true }),
-            sendEvents,
-            onSessionStart,
+            getSessionStartEvent,
             maxBatch: 100,
+            eventSchema,
+            sendEvents,
         });
     });
 
@@ -42,10 +48,18 @@ describe("lib/analytics", () => {
         setVisibility("visible");
     });
 
+    it("loses an event before the app configures it, and starts no session", () => {
+        analyticsConfig.current = null;
+
+        expect(() => trackEvent("pageViewed", { path: "/" })).not.toThrow();
+        expect(eventQueue.current).toEqual([]);
+        expect(sessionStorage.length).toBe(0);
+    });
+
     it("puts on each event the time, the session of the tab, the user and the flags of the moment", () => {
         trackEvent("pageViewed", { path: "/" });
 
-        const [started, viewed] = analyticsState.queue;
+        const [started, viewed] = eventQueue.current;
         expect(viewed).toEqual({
             name: "pageViewed",
             payload: { path: "/" },
@@ -57,21 +71,23 @@ describe("lib/analytics", () => {
         expect(viewed?.sessionId).toMatch(/^[0-9a-f-]{36}$/);
     });
 
-    it("tracks the start of the session once, before the first event, and keeps it over a reload", () => {
+    it("tracks the start of the session once, before the first event, and keeps it in the tab for a reload", () => {
         trackEvent("pageViewed", { path: "/" });
         trackEvent("pageViewed", { path: "/sign-in" });
-        const { sessionId } = analyticsState.queue[0]!;
-        analyticsState.session = null;
+        const { sessionId } = eventQueue.current[0]!;
+
+        expect(eventQueue.current.map(({ name }) => name)).toEqual(["sessionStarted", "pageViewed", "pageViewed"]);
+        expect(eventQueue.current.every((event) => event.sessionId === sessionId)).toBe(true);
+        expect(sessionStorage.getItem("analyticsSession")).toBe(JSON.stringify(sessionId));
+    });
+
+    it("goes on with the session the tab keeps, after a reload, and starts no new one", () => {
+        const sessionId = crypto.randomUUID();
+        sessionStorage.setItem("analyticsSession", JSON.stringify(sessionId));
+
         trackEvent("pageViewed", { path: "/" });
 
-        expect(onSessionStart).toHaveBeenCalledOnce();
-        expect(analyticsState.queue.map(({ name }) => name)).toEqual([
-            "sessionStarted",
-            "pageViewed",
-            "pageViewed",
-            "pageViewed",
-        ]);
-        expect(analyticsState.queue.every((event) => event.sessionId === sessionId)).toBe(true);
+        expect(eventQueue.current.map((event) => [event.name, event.sessionId])).toEqual([["pageViewed", sessionId]]);
     });
 
     it("never throws, even when reading the user fails", () => {
@@ -80,9 +96,10 @@ describe("lib/analytics", () => {
                 throw new Error("broken");
             },
             getFlags: () => ({}),
-            sendEvents,
-            onSessionStart,
+            getSessionStartEvent,
             maxBatch: 100,
+            eventSchema,
+            sendEvents,
         });
 
         expect(() => trackEvent("pageViewed", { path: "/" })).not.toThrow();
@@ -96,7 +113,7 @@ describe("lib/analytics", () => {
 
         await vi.advanceTimersByTimeAsync(1);
         expect(sentNames()).toEqual(["sessionStarted", "pageViewed"]);
-        expect(analyticsState.queue).toEqual([]);
+        expect(eventQueue.current).toEqual([]);
     });
 
     it("sends at most 100 events in a batch", async () => {
@@ -106,7 +123,7 @@ describe("lib/analytics", () => {
 
         expect(sendEvents).toHaveBeenCalledOnce();
         expect(sendEvents.mock.calls[0]?.[0]).toHaveLength(100);
-        expect(analyticsState.queue).toHaveLength(51);
+        expect(eventQueue.current).toHaveLength(51);
     });
 
     it("sends the whole queue at once when the tab is hidden", () => {
@@ -116,7 +133,7 @@ describe("lib/analytics", () => {
 
         expect(sendEvents).toHaveBeenCalledTimes(2);
         expect(sentNames()).toHaveLength(151);
-        expect(analyticsState.queue).toEqual([]);
+        expect(eventQueue.current).toEqual([]);
     });
 
     it("keeps a batch that failed, at the front, and sends it again", async () => {
@@ -125,7 +142,7 @@ describe("lib/analytics", () => {
 
         await vi.advanceTimersByTimeAsync(SEND_INTERVAL);
         trackEvent("pageViewed", { path: "/later" });
-        expect(analyticsState.queue.map(({ payload }) => payload)).toEqual([
+        expect(eventQueue.current.map(({ payload }) => payload)).toEqual([
             { device: "desktop" },
             { path: "/" },
             { path: "/later" },
@@ -133,13 +150,40 @@ describe("lib/analytics", () => {
 
         await vi.advanceTimersByTimeAsync(SEND_INTERVAL);
         expect(sendEvents).toHaveBeenCalledTimes(2);
-        expect(analyticsState.queue).toEqual([]);
+        expect(eventQueue.current).toEqual([]);
+    });
+
+    it("drops an event the schema refuses, and sends nothing when none is left", async () => {
+        trackEvent("unknown", {});
+        await vi.advanceTimersByTimeAsync(SEND_INTERVAL);
+        expect(sentNames()).toEqual(["sessionStarted"]);
+
+        trackEvent("unknown", {});
+        await vi.advanceTimersByTimeAsync(SEND_INTERVAL);
+        expect(sendEvents).toHaveBeenCalledOnce();
+        expect(eventQueue.current).toEqual([]);
+    });
+
+    it("sends every event when the app sets no schema", async () => {
+        const sendAnyEvents = vi.fn<(events: unknown[]) => Promise<void>>().mockResolvedValue();
+        configureAnalytics({
+            getUserId: () => null,
+            getFlags: () => ({}),
+            getSessionStartEvent,
+            maxBatch: 100,
+            sendEvents: sendAnyEvents,
+        });
+        trackEvent("unknown", {});
+
+        await vi.advanceTimersByTimeAsync(SEND_INTERVAL);
+
+        expect(sendAnyEvents.mock.calls[0]?.[0]).toMatchObject([{ name: "sessionStarted" }, { name: "unknown" }]);
     });
 
     it("keeps at most 500 events, dropping the oldest", () => {
         Array.from({ length: 600 }).forEach((_, index) => trackEvent("pageViewed", { path: `/${index}` }));
 
-        expect(analyticsState.queue).toHaveLength(500);
-        expect(analyticsState.queue[0]?.payload).toEqual({ path: "/100" });
+        expect(eventQueue.current).toHaveLength(500);
+        expect(eventQueue.current[0]?.payload).toEqual({ path: "/100" });
     });
 });

@@ -1,4 +1,2 @@
-export type { TrackedEvent } from "./core/TrackedEvent";
-export * from "./core/configureAnalytics";
-export * from "./adapters/trackPageViewed";
-export * from "./adapters/trackSessionStarted";
+export { configureAnalytics } from "./core/config";
+export * from "./adapters/PageViewTracker/PageViewTracker";
