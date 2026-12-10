@@ -1,9 +1,16 @@
 import type { AnalyticsEvent } from "@tv-shows-explorer/shared";
 import { analyticsStore } from "../analyticsStore";
 
-// A fake Firestore: a batch records what it sets, and the commits; a document is its path, an auto id counted.
-const { initializeApp, writes, commits } = vi.hoisted(() => {
-    return { initializeApp: vi.fn(), writes: [] as unknown[], commits: vi.fn() };
+// A fake Firestore: a batch records what it sets, and the commits; a document is its path, an auto id counted. A query
+// records its order and answers the documents of `stored`.
+const { initializeApp, writes, commits, orders, stored } = vi.hoisted(() => {
+    return {
+        initializeApp: vi.fn(),
+        writes: [] as unknown[],
+        commits: vi.fn(),
+        orders: [] as unknown[],
+        stored: [] as { id: string; data: unknown }[],
+    };
 });
 
 vi.mock("firebase-admin/app", () => {
@@ -14,6 +21,10 @@ vi.mock("firebase-admin/firestore", () => {
     let autoIds = 0;
     const collection = (name: string) => ({
         doc: (id?: string) => `${name}/${id ?? `auto${++autoIds}`}`,
+        orderBy: (field: string, direction: string) => {
+            orders.push({ name, field, direction });
+            return { get: async () => ({ docs: stored.map(({ id, data }) => ({ id, data: () => data })) }) };
+        },
     });
     const batch = () => {
         const pending: unknown[] = [];
@@ -51,6 +62,8 @@ describe("analyticsStore", () => {
 
     afterEach(() => {
         writes.length = 0;
+        orders.length = 0;
+        stored.length = 0;
         commits.mockReset();
         vi.useRealTimers();
     });
@@ -91,5 +104,18 @@ describe("analyticsStore", () => {
                 options: { merge: true },
             },
         ]);
+    });
+
+    it("lists the summaries, newest activity first, each named by its document", async () => {
+        stored.push(
+            { id: "u1", data: { count: 3, lastAt: 300 } },
+            { id: "anonymous", data: { count: 5, lastAt: 200 } },
+        );
+
+        expect(await analyticsStore.listSummaries()).toEqual([
+            { userKey: "u1", count: 3, lastAt: 300 },
+            { userKey: "anonymous", count: 5, lastAt: 200 },
+        ]);
+        expect(orders).toEqual([{ name: "analyticsUsers", field: "lastAt", direction: "desc" }]);
     });
 });

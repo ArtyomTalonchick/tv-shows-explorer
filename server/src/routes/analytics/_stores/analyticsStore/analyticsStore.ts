@@ -13,10 +13,17 @@ export type AnalyticsSummaryChange = {
     lastAt: number;
 };
 
-// The analytics events and a summary per user, in Firestore wherever the server runs, as the favorites are; reached
-// only by the task of `POST /api/analytics/events`, `recordEvents`. The tests mock Firestore. A document per event,
-// `analyticsEvents/{autoId}`: the event as it came, and `expiresAt`; a document per user, `analyticsUsers/{userKey}`:
-// `count`, the number of its events, and `lastAt`, its last activity.
+// The summary of one user as it is kept, named by `userKey`: the number of all its events, and the time of the latest.
+export type AnalyticsSummary = {
+    userKey: string;
+    count: number;
+    lastAt: number;
+};
+
+// The analytics events and a summary per user, in Firestore wherever the server runs, as the favorites are; reached by
+// the tasks of the `/api/analytics` routes: `recordEvents` writes, `listAnalyticsUsers` reads. The tests mock
+// Firestore. A document per event, `analyticsEvents/{autoId}`: the event as it came, and `expiresAt`; a document per
+// user, `analyticsUsers/{userKey}`: `count`, the number of its events, and `lastAt`, its last activity.
 export const analyticsStore = {
     // Adds the events and the change of each summary in one write: all of it or nothing. `count` grows by an
     // increment, never by counting the events; `lastAt` is replaced by the change's.
@@ -31,5 +38,13 @@ export const analyticsStore = {
             batch.set(collections.users.doc(userKey), { count: FieldValue.increment(count), lastAt }, { merge: true });
         });
         await batch.commit();
+    },
+    // Every summary, the anonymous group among them, the newest activity first.
+    listSummaries: async (): Promise<AnalyticsSummary[]> => {
+        const snapshot = await analyticsCollections().users.orderBy("lastAt", "desc").get();
+        return snapshot.docs.map((doc) => {
+            const { count, lastAt } = doc.data() as Omit<AnalyticsSummary, "userKey">;
+            return { userKey: doc.id, count, lastAt };
+        });
     },
 };

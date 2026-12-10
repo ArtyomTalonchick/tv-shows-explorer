@@ -1,8 +1,6 @@
 import type { AnalyticsEvent } from "@tv-shows-explorer/shared";
 import { analyticsStore, type AnalyticsSummaryChange } from "~/routes/analytics/_stores/analyticsStore/analyticsStore";
-
-// The key of the summary of the guests: their events, with no `userId`, are counted as one group.
-const ANONYMOUS = "anonymous";
+import { ANONYMOUS } from "~/routes/analytics/constants";
 
 // Stores a checked batch of events and adds them to the summary of each user they belong to: a batch may hold the
 // events of a guest who signed in midway, and so of two summaries. The latest `at` of each becomes its last activity;
