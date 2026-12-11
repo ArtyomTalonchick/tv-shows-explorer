@@ -1,9 +1,11 @@
+import { trackQueryTyped } from "~/lib/analytics";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import { searchQuery } from "../searchQuery";
 
 vi.mock("~/tasks/search/loadShows/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
+vi.mock("~/lib/analytics", () => ({ trackQueryTyped: vi.fn() }));
 
 const present = async (change: () => void): Promise<void> => {
     change();
@@ -13,6 +15,7 @@ describe("searchQuery", () => {
     beforeEach(() => {
         clearSearch();
         vi.mocked(loadShows).mockClear();
+        vi.mocked(trackQueryTyped).mockClear();
     });
 
     it("searches for the trimmed field from all its shows on page 1", async () => {
@@ -22,6 +25,7 @@ describe("searchQuery", () => {
 
         expect(searchStore.getState()).toMatchObject({ query: "dark", genre: null, page: 1 });
         expect(loadShows).toHaveBeenCalledExactlyOnceWith({ present });
+        expect(trackQueryTyped).toHaveBeenCalledExactlyOnceWith("dark");
     });
 
     it.each([
@@ -34,6 +38,7 @@ describe("searchQuery", () => {
 
         expect(searchStore.getState()).toMatchObject({ query, genre: "Drama" });
         expect(loadShows).not.toHaveBeenCalled();
+        expect(trackQueryTyped).not.toHaveBeenCalled();
     });
 
     it("asks again for the query already searched for when its answer was dropped while typing", async () => {

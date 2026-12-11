@@ -9,6 +9,8 @@ export const analyticsEvents = {
     pageViewed: z.object({ path: z.string().startsWith("/") }),
     // The search was opened: the start screen gave way to the results screen.
     searchOpened: z.object({}),
+    // The user typed a query and stopped: the query searched for, trimmed.
+    queryTyped: z.object({ query: z.string().min(1) }),
 };
 
 export type AnalyticsEventName = keyof typeof analyticsEvents;

@@ -19,4 +19,8 @@ describe("describeEvent", () => {
     it("says that the search was opened", () => {
         expect(describeEvent({ name: "searchOpened", payload: {} })).toBe("Opened the search field");
     });
+
+    it("quotes the typed query", () => {
+        expect(describeEvent({ name: "queryTyped", payload: { query: "dark" } })).toBe("Typed “dark”");
+    });
 });
