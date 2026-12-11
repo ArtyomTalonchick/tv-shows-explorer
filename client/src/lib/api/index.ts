@@ -3,6 +3,7 @@ export * from "./adapters/deleteFavoritesById";
 export * from "./adapters/deleteFlagsByName";
 export * from "./adapters/getAdminToken";
 export * from "./adapters/getAnalyticsUsers";
+export * from "./adapters/getAnalyticsUsersByIdEvents";
 export * from "./adapters/getFavorites";
 export * from "./adapters/getFlags";
 export * from "./adapters/getHealth";
