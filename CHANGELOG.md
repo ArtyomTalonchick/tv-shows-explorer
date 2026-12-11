@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-11
+
 - The admin area has an Analytics page: the users with activity, the anonymous visitors apart, and the history of
   the chosen one by day and by session, an event per line in plain words.
 - The flags admin page opened by a wrong link now asks for the admin link, with the admin token, rather than the

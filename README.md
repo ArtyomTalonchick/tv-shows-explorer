@@ -5,7 +5,7 @@ the results a page at a time, filter them by genre, sign up, and keep the shows 
 has its own server: the client never calls TVmaze itself.
 
 **Live:** https://tv-shows-explorer.web.app — on Firebase Hosting; its server answers on the same domain at `/api`
-(a Cloud Function on Firebase; the users, their favourites and the feature flags are kept in Firestore).
+(a Cloud Function on Firebase; the users, their favourites, the feature flags and the activity are kept in Firestore).
 
 The app is built step by step on the Simple Architecture approach. The architecture rules written along the way
 are turned into AI rules (see [AI Rules](#ai-rules)).
@@ -53,6 +53,10 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
   again starts from the flags as they last were.
 - **Flags admin page.** `/admin/flags`, opened by a link with the admin token, has a control per flag, its live
   value and «Reset to default». The same token changes a flag through the API.
+- **Activity.** The app reports what a user does, signed in or not: the start of a session, the pages opened, the
+  search and its result or failure. The events wait in a queue in the tab and go to the server in batches.
+- **Analytics page.** `/admin/analytics`, opened by the admin link, lists the users with activity, the anonymous
+  visitors apart, and shows the history of the chosen one by day and by session, an event per line in plain words.
 
 What each feature does is described in [`requirements/`](requirements/README.md).
 
@@ -80,7 +84,7 @@ An npm workspaces monorepo in TypeScript:
 - **Client:** React 19, React Router, Chakra UI v3, Zustand, react-hook-form, Zod, Vite, Vitest with Testing
   Library; served by Firebase Hosting.
 - **Server:** Node, Hono (JWT from `hono/jwt`), Zod, Firebase Admin SDK, Vitest; a Cloud Function on Firebase, with
-  the users, their favourites and the feature flags in Firestore.
+  the users, their favourites, the feature flags and the activity in Firestore.
 - **Shared:** the Zod schemas of the data the client and the server exchange, and the request helper both use.
 - **Tooling:** ESLint and Prettier for the whole repository.
 
@@ -90,7 +94,7 @@ An npm workspaces monorepo in TypeScript:
 |---|---|
 | `client/` | The app (Vite, React); deployed to Firebase Hosting |
 | `server/` | The API server (Hono); deployed to Firebase as a Cloud Function |
-| `shared/` | What the client and the server share: the Zod schemas of the API and its types, a folder per subject, the registry of the feature flags, and the JSON request helper |
+| `shared/` | What the client and the server share: the Zod schemas of the API and its types, a folder per subject, the registries of the feature flags and of the activity events, and the JSON request helper |
 | `design/` | Design tokens, mockups and screenshots of each version |
 | `requirements/` | What each feature does: the source of truth for the code |
 | `.github/workflows/` | CI (lint, format, type check, tests of every package), and the deploy of the client and the server to Firebase; the deploy needs the secret `FIREBASE_SERVICE_ACCOUNT` |
