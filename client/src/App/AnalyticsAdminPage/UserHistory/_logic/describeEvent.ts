@@ -16,6 +16,7 @@ const PAGE_NAMES: Record<string, string> = {
 const EVENT_TEXTS: EventTexts = {
     sessionStarted: () => "Started a session",
     pageViewed: ({ path }) => `Opened ${PAGE_NAMES[path] ?? path}`,
+    searchOpened: () => "Opened the search field",
 };
 
 type DescribeEventParams<N extends AnalyticsEventName> = {

@@ -54,6 +54,6 @@ describe("analyticsEventSchema", () => {
             installed: boolean;
         }>();
         expectTypeOf<Extract<AnalyticsEvent, { name: "pageViewed" }>["payload"]>().toEqualTypeOf<{ path: string }>();
-        expectTypeOf<AnalyticsEvent["name"]>().toEqualTypeOf<"sessionStarted" | "pageViewed">();
+        expectTypeOf<AnalyticsEvent["name"]>().toEqualTypeOf<"sessionStarted" | "pageViewed" | "searchOpened">();
     });
 });

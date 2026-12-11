@@ -1,3 +1,4 @@
+import { trackSearchOpened } from "~/lib/analytics";
 import { waitForKeyboard } from "~/lib/keyboard";
 import { withViewTransition } from "~/lib/viewTransition";
 import { FOCUS_KEEPER_ID, SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
@@ -11,6 +12,7 @@ vi.mock("~/lib/viewTransition", () => ({
 }));
 vi.mock("../redrawCaret", () => ({ redrawCaret: vi.fn() }));
 vi.mock("~/lib/keyboard", () => ({ waitForKeyboard: vi.fn(async () => {}) }));
+vi.mock("~/lib/analytics", () => ({ trackSearchOpened: vi.fn() }));
 
 // The invisible field the tap focuses, as `FocusKeeper` renders it.
 const addKeeper = (): HTMLInputElement => {
@@ -26,6 +28,7 @@ describe("openResults", () => {
         vi.mocked(withViewTransition).mockClear();
         vi.mocked(redrawCaret).mockClear();
         vi.mocked(waitForKeyboard).mockClear();
+        vi.mocked(trackSearchOpened).mockClear();
     });
 
     it("opens the results screen with a transition, then shows and redraws the caret", async () => {
@@ -34,6 +37,12 @@ describe("openResults", () => {
         expect(withViewTransition).toHaveBeenCalledExactlyOnceWith(SCREEN_SWAP_TRANSITION);
         expect(screenStore.getState()).toMatchObject({ isStart: false, isSwapping: false });
         expect(redrawCaret).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([true, false])("tracks the opening once, keyboard first: %s", async (openKeyboardFirst) => {
+        await openResults({ openKeyboardFirst });
+
+        expect(trackSearchOpened).toHaveBeenCalledTimes(1);
     });
 
     it("hides the caret while the screens swap", async () => {

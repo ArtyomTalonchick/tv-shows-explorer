@@ -1,4 +1,5 @@
 import { flushSync } from "react-dom";
+import { trackSearchOpened } from "~/lib/analytics";
 import { waitForKeyboard } from "~/lib/keyboard";
 import { withViewTransition } from "~/lib/viewTransition";
 import { endSwapInStore, startSwapInStore } from "~/App/SearchPage/_stores/screenStore";
@@ -14,8 +15,9 @@ type OpenResultsOptions = {
 const KEYBOARD_TIMEOUT = 600;
 
 // Swaps the start hero for the results screen, animated. The caret of the results field is hidden while the screens
-// swap, as iOS would draw it flying over the animation.
+// swap, as iOS would draw it flying over the animation. The opening is tracked as it starts.
 export const openResults = async ({ openKeyboardFirst }: OpenResultsOptions): Promise<void> => {
+    trackSearchOpened();
     if (openKeyboardFirst) {
         // iOS opens the keyboard a moment after the tap, and only if the field focused in the tap still has the
         // focus then. The keeper takes it inside the tap and keeps it until the keyboard is open; the results field

@@ -15,4 +15,8 @@ describe("describeEvent", () => {
     ])("names the page opened at %s", (path, expected) => {
         expect(describeEvent({ name: "pageViewed", payload: { path } })).toBe(expected);
     });
+
+    it("says that the search was opened", () => {
+        expect(describeEvent({ name: "searchOpened", payload: {} })).toBe("Opened the search field");
+    });
 });
