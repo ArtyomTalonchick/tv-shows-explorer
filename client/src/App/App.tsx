@@ -35,7 +35,7 @@ export const App: FC = () => {
                         <Route path="/admin" element={<AdminLayout />}>
                             <Route index element={<Navigate to="/" replace />} />
                             <Route path="flags" element={<FlagsAdminPage />} />
-                            <Route path="analytics" element={<ActivityAdminPage />} />
+                            <Route path="analytics/:id?" element={<ActivityAdminPage />} />
                         </Route>
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Route>
