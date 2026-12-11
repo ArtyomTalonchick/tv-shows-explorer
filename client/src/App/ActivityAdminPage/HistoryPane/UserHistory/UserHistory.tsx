@@ -1,14 +1,20 @@
 import type { FC } from "react";
 import { Panel } from "~/App/ActivityAdminPage/_components/Panel/Panel";
+import { PanelBody } from "~/App/ActivityAdminPage/_components/PanelBody/PanelBody";
 import { PanelHeader } from "~/App/ActivityAdminPage/_components/PanelHeader/PanelHeader";
+import { HistoryLoading } from "./HistoryLoading/HistoryLoading";
 import { HistoryMeta } from "./HistoryMeta/HistoryMeta";
 import { HistoryTitle } from "./HistoryTitle/HistoryTitle";
+import { usePresenter } from "./_logic/usePresenter";
 
-// The history pane of design/v0.5 of the chosen user, `/admin/analytics/:id`: who, and how many events.
+// The history pane of design/v0.5 of the chosen user, `/admin/analytics/:id`: who, how many events, and what they did.
 export const UserHistory: FC = () => {
+    const { loading } = usePresenter();
+
     return (
         <Panel label="History">
             <PanelHeader eyebrow="History · newest first" title={<HistoryTitle />} meta={<HistoryMeta />} />
+            <PanelBody>{loading && <HistoryLoading />}</PanelBody>
         </Panel>
     );
 };
