@@ -3,7 +3,8 @@ import type { FC, ReactNode } from "react";
 
 type PanelHeaderProps = {
     eyebrow: string;
-    title: string;
+    // The title, or its skeleton while it loads.
+    title: ReactNode;
     // A line of numbers below the title, or its skeleton while they load.
     meta: ReactNode;
 };
