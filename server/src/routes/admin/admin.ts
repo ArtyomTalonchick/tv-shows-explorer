@@ -6,4 +6,4 @@ import { getAdminToken } from "./getAdminToken/getAdminToken";
 // token in `X-Admin-Token`, 403 without it, named on its own line as in `flags.ts`.
 // prettier-ignore
 export const admin = new Hono()
-    .get("/token", requireAdminToken("header"), getAdminToken);
+    .get("/token", requireAdminToken, getAdminToken);

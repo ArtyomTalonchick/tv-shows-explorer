@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The flags admin page opened by a wrong link now asks for the admin link, with the admin token, rather than the
   flags link.
+- A flag no longer changes by a link opened in the address bar: only on the flags admin page.
 
 ## 0.5.0-plugin — 2026-12-09
 

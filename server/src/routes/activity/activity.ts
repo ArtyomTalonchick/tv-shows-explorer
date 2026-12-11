@@ -9,5 +9,5 @@ import { postActivityEvents } from "./postActivityEvents/postActivityEvents";
 // prettier-ignore
 export const activity = new Hono()
     .post("/events", ...postActivityEvents)
-    .get("/users", requireAdminToken("header"), getActivityUsers)
-    .get("/users/:id/events", requireAdminToken("header"), ...getActivityUsersByIdEvents);
+    .get("/users", requireAdminToken, getActivityUsers)
+    .get("/users/:id/events", requireAdminToken, ...getActivityUsersByIdEvents);

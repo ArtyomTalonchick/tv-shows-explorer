@@ -33,11 +33,7 @@ release. A flag is a named setting with a default that both the client and the s
    - `GET /api/admin/token` answers whether a token is valid, so a page opened by a link can tell before it writes.
 
    A write and the token check answer `204` with no body; the next `GET /api/flags` reads the change.
-7. Whoever holds the admin token also changes a flag by opening a link, `GET /api/flags/:name/set?value=…&token=…`:
-   with a `value` it sets the flag, with none it puts the flag back to its default. The token travels in the query,
-   since an address bar sends no headers. The answer is the values of every flag after the change, for the one who
-   opened the link to see. (#93)
-8. The client reads a flag with `useFeatureFlag(name)` of `lib/featureFlags`, kept up to date with no reload
+7. The client reads a flag with `useFeatureFlag(name)` of `lib/featureFlags`, kept up to date with no reload
    (#95):
    - the app asks for the flags once on its start (`loadFeatureFlags`), so a page knows them before its first
      action (#96);
@@ -157,14 +153,10 @@ release. A flag is a named setting with a default that both the client and the s
   elsewhere. (#92)
 - A write answers `204`, not the flags: the admin page reads them by its poll, and an answer per write would be a
   second read of the store. (#92)
-- A flag can also be changed by a link, a `GET` that writes, though a `GET` should change nothing: the owner changes
-  a flag from the address bar, with no tool and no page. It is an alias of `PUT` and `DELETE`, with no logic of its
-  own beyond reading the value from a text. The token in the URL stays in the browser history and in the logs of the
-  requests: the price of a link, for the token of a test stand. (#93)
-- The link answers `Cache-Control: no-store`, the one route with a cache header of its own: not as caching, but so
-  that no cache answers in place of the write and every opening of the link reaches the server. (#93)
-- A route takes the token from one place, which its line of the route table names (`requireAdminToken("query")`):
-  the link only from the query, the other writes only from `X-Admin-Token`. (#93)
+- A flag is changed only by `PUT` and `DELETE`, from the flags admin page: no link that writes. The link of #93, a
+  `GET` that changed a flag from the address bar, served while there was no admin page; with the page it is gone, and
+  with it the token in the URL, in the browser history and in the logs of the requests. The token is taken only from
+  `X-Admin-Token`, so `requireAdminToken` is a plain middleware with no setting. (#129)
 - The polling is a lib module of its own, `lib/polling`, which knows nothing of the flags; `lib/featureFlags` only
   feeds it the request and the defaults. (#95)
 - A poll is not cancelled, and the next one does not wait for the answer of the last: a poll every 3 s, simply. An
@@ -180,9 +172,6 @@ release. A flag is a named setting with a default that both the client and the s
 - A failed text save keeps the typed text, to be saved again, rather than going back to the saved value. If Retry
   of the toast then saves it, the field keeps that text as its own until it is edited, so it does not follow a
   change made in another tab meanwhile: a rare case, accepted. (#99)
-- The link chooses between a reset and a set in its handler, `getFlagsByNameSet`, not in a task: the choice is made
-  by the request (a `value` given or not), not by the app's data, and it is the routing of one URL to the two writes
-  `PUT` and `DELETE` already have. (#110)
 - What must not act on the defaults waits for the first answer of the flags: a search asks for a page as long as the
   cards of `showCard` fill, so it waits for `loadFeatureFlags()`, asked on the start of the app, rather than asking
   for a page of the default cards and then again. Only the first search waits; after it the answer is known. A

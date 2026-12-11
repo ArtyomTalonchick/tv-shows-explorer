@@ -10,5 +10,5 @@ import { putFlagsByName } from "./putFlagsByName/putFlagsByName";
 // prettier-ignore
 export const flags = new Hono()
     .get("/", getFlags)
-    .put("/:name", requireAdminToken("header"), ...putFlagsByName)
-    .delete("/:name", requireAdminToken("header"), ...deleteFlagsByName);
+    .put("/:name", requireAdminToken, ...putFlagsByName)
+    .delete("/:name", requireAdminToken, ...deleteFlagsByName);

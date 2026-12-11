@@ -52,7 +52,7 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
   its text above every page. Open pages follow a change within a few seconds, with no reload, and a page opened
   again starts from the flags as they last were.
 - **Flags admin page.** `/admin/flags`, opened by a link with the admin token, has a control per flag, its live
-  value and «Reset to default». The same token changes a flag through the API or by a link.
+  value and «Reset to default». The same token changes a flag through the API.
 
 What each feature does is described in [`requirements/`](requirements/README.md).
 

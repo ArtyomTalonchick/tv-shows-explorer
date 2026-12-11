@@ -67,8 +67,7 @@ server's routes. How the preferences are collected: `code-style.md`.
   against EasyList, EasyPrivacy, the uBlock filters and AdGuard. (#132)
 - A route sets no cache header of its own (`Cache-Control: no-store` on one route): no route of the API is cached,
   and a route that clients poll is no exception. Caching, if it ever comes, is a task of its own that goes over
-  every route. (#91) A `GET` that writes (`/api/flags/:name/set`) is the exception: it sets `Cache-Control: no-store`,
-  not as caching but so that no cache answers in place of the write. (#93)
+  every route. (#91)
 - A Hono route table puts each call on its own line, under `// prettier-ignore`, so adding a route changes one
   line. (#27)
 - What the server does around every request is a plain Hono middleware, not a wrapper of `fetch`, and it holds its
