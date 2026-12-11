@@ -23,4 +23,12 @@ describe("describeEvent", () => {
     it("quotes the typed query", () => {
         expect(describeEvent({ name: "queryTyped", payload: { query: "dark" } })).toBe("Typed “dark”");
     });
+
+    it.each([
+        [12, "Searched for “office” — 12 results"],
+        [1, "Searched for “office” — 1 result"],
+        [0, "Searched for “office” — nothing found"],
+    ])("says what a search for a query found: %i", (found, expected) => {
+        expect(describeEvent({ name: "searchDone", payload: { query: "office", found } })).toBe(expected);
+    });
 });

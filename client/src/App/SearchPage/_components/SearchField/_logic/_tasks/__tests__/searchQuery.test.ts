@@ -1,11 +1,12 @@
-import { trackQueryTyped } from "~/lib/activity";
+import type { ShowsPage } from "@tv-shows-explorer/shared";
+import { trackQueryTyped, trackSearchDone } from "~/lib/activity";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import { searchQuery } from "../searchQuery";
 
-vi.mock("~/tasks/search/loadShows/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
-vi.mock("~/lib/activity", () => ({ trackQueryTyped: vi.fn() }));
+vi.mock("~/tasks/search/loadShows/loadShows", () => ({ loadShows: vi.fn(async () => null) }));
+vi.mock("~/lib/activity", () => ({ trackQueryTyped: vi.fn(), trackSearchDone: vi.fn() }));
 
 const present = async (change: () => void): Promise<void> => {
     change();
@@ -16,6 +17,7 @@ describe("searchQuery", () => {
         clearSearch();
         vi.mocked(loadShows).mockClear();
         vi.mocked(trackQueryTyped).mockClear();
+        vi.mocked(trackSearchDone).mockClear();
     });
 
     it("searches for the trimmed field from all its shows on page 1", async () => {
@@ -26,6 +28,24 @@ describe("searchQuery", () => {
         expect(searchStore.getState()).toMatchObject({ query: "dark", genre: null, page: 1 });
         expect(loadShows).toHaveBeenCalledExactlyOnceWith({ present });
         expect(trackQueryTyped).toHaveBeenCalledExactlyOnceWith("dark");
+    });
+
+    it("tracks the search done with the number of the shows found, once they are shown", async () => {
+        const data: ShowsPage = { shows: [], genres: [], found: 0, genre: null, total: 0, page: 1, perPage: 3 };
+        vi.mocked(loadShows).mockResolvedValueOnce({ data, failed: false });
+        searchStore.setState({ value: "qwzx" });
+
+        await searchQuery(present);
+
+        expect(trackSearchDone).toHaveBeenCalledExactlyOnceWith("qwzx", 0);
+    });
+
+    it("tracks no search done when a later search took its place", async () => {
+        searchStore.setState({ value: "dark" });
+
+        await searchQuery(present);
+
+        expect(trackSearchDone).not.toHaveBeenCalled();
     });
 
     it.each([

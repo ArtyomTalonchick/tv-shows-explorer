@@ -11,6 +11,8 @@ export const activityEvents = {
     searchOpened: z.object({}),
     // The user typed a query and stopped: the query searched for, trimmed.
     queryTyped: z.object({ query: z.string().min(1) }),
+    // A search answered: the query and the number of the shows found for it, 0 when nothing was found.
+    searchDone: z.object({ query: z.string().min(1), found: z.number().int().nonnegative() }),
 };
 
 export type ActivityEventName = keyof typeof activityEvents;

@@ -95,10 +95,11 @@ describe("loadShows", () => {
             show();
         });
 
-        await loadShows({ present });
+        const loaded = await loadShows({ present });
 
         expect(present).toHaveBeenCalledOnce();
         expect(getAnswer()).toEqual({ query: "dark", data: pageOf(4), failed: false });
+        expect(loaded).toEqual({ data: pageOf(4), failed: false });
     });
 
     it("drops the answer when a later call started before present ran it", async () => {
@@ -108,17 +109,19 @@ describe("loadShows", () => {
             show();
         };
 
-        await loadShows({ present });
+        const loaded = await loadShows({ present });
 
         expect(searchStore.getState()).toMatchObject({ isLoading: true, answer: null });
+        expect(loaded).toBeNull();
     });
 
     it("keeps a failure as a failed answer, without rejecting", async () => {
         vi.mocked(getShows).mockRejectedValue(new Error("502"));
 
-        await loadShows();
+        const loaded = await loadShows();
 
         expect(getAnswer()).toEqual({ query: "dark", data: null, failed: true });
+        expect(loaded).toEqual({ data: null, failed: true });
     });
 
     it("keeps found shows while it loads, but not an empty or a failed answer", () => {
@@ -240,7 +243,7 @@ describe("loadShows", () => {
         const secondLoad = loadShows({ onFailure: "keepShown" });
         first.reject(new Error("aborted"));
 
-        await expect(firstLoad).resolves.toBeUndefined();
+        await expect(firstLoad).resolves.toBeNull();
         expect(getAskedPage()).toBe(3);
         second.resolve({ ...pageOf(4), page: 3 });
         await secondLoad;

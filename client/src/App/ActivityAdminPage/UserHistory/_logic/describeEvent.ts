@@ -13,11 +13,23 @@ const PAGE_NAMES: Record<string, string> = {
     "/sign-up": "the sign-up page",
 };
 
+// The number of the shows a search found, in words.
+const describeFound = (found: number): string => {
+    if (found === 0) {
+        return "nothing found";
+    }
+    if (found === 1) {
+        return "1 result";
+    }
+    return `${found} results`;
+};
+
 const EVENT_TEXTS: EventTexts = {
     sessionStarted: () => "Started a session",
     pageViewed: ({ path }) => `Opened ${PAGE_NAMES[path] ?? path}`,
     searchOpened: () => "Opened the search field",
     queryTyped: ({ query }) => `Typed “${query}”`,
+    searchDone: ({ query, found }) => `Searched for “${query}” — ${describeFound(found)}`,
 };
 
 type DescribeEventParams<N extends ActivityEventName> = {
