@@ -25,7 +25,8 @@ const SESSION = { accessToken: "access", refreshToken: "refresh", user: { id: "u
 const NOTHING_FOUND = { shows: [], genres: [], found: 0, genre: null, total: 0, page: 1, perPage: 3 };
 
 // The app's server: its health answers as up, or with a network error unless `isUp`; the search finds nothing, a
-// sign-in, a sign-up and a refresh succeed; the favorites start as `saved` and follow PUT and DELETE of DARK.
+// sign-in, a sign-up and a refresh succeed; no user has analytics; the favorites start as `saved` and follow PUT and
+// DELETE of DARK.
 const stubServer = (saved: Favorite[] = [], { isUp = true } = {}) => {
     let favorites = saved;
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
@@ -37,6 +38,9 @@ const stubServer = (saved: Favorite[] = [], { isUp = true } = {}) => {
         }
         if (["/api/session", "/api/users", "/api/session/refresh"].includes(url)) {
             return new Response(JSON.stringify(SESSION));
+        }
+        if (url === "/api/analytics/users") {
+            return new Response(JSON.stringify({ anonymous: null, users: [] }));
         }
         if (!url.startsWith("/api/favorites")) {
             return new Response(JSON.stringify(NOTHING_FOUND));
