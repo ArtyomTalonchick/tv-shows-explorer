@@ -1,7 +1,6 @@
-import type { AnalyticsUsers } from "@tv-shows-explorer/shared";
+import { ANONYMOUS_ID, type AnalyticsUsers } from "@tv-shows-explorer/shared";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
 import { analyticsStore, type AnalyticsSummary } from "~/routes/analytics/_stores/analyticsStore/analyticsStore";
-import { ANONYMOUS } from "~/routes/analytics/constants";
 
 // One user of the answer: the summary with the account's email and the time it was made.
 type AnalyticsUser = AnalyticsUsers["users"][number];
@@ -20,8 +19,8 @@ const withAccount = async ({ userKey, count, lastAt }: AnalyticsSummary): Promis
 // `requirements/analytics.md`.
 export const listAnalyticsUsers = async (): Promise<AnalyticsUsers> => {
     const summaries = await analyticsStore.listSummaries();
-    const anonymous = summaries.find(({ userKey }) => userKey === ANONYMOUS);
-    const users = await Promise.all(summaries.filter(({ userKey }) => userKey !== ANONYMOUS).map(withAccount));
+    const anonymous = summaries.find(({ userKey }) => userKey === ANONYMOUS_ID);
+    const users = await Promise.all(summaries.filter(({ userKey }) => userKey !== ANONYMOUS_ID).map(withAccount));
     return {
         anonymous: anonymous === undefined ? null : { count: anonymous.count, lastAt: anonymous.lastAt },
         users: users.filter((user) => user !== null),

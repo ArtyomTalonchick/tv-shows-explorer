@@ -7,6 +7,7 @@ export * from "./analytics/analyticsEvents";
 export * from "./analytics/analyticsEventSchema";
 export * from "./analytics/analyticsEventsPageSchema";
 export * from "./analytics/analyticsUsersSchema";
+export * from "./analytics/anonymousId";
 export * from "./credentials/credentialsSchema";
 export * from "./favorites/addFavoriteBodySchema";
 export * from "./favorites/favoriteSchema";
