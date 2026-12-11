@@ -1,3 +1,4 @@
+import type { FailureReason, ShowsPage } from "@tv-shows-explorer/shared";
 import {
     dropAnswerInStore,
     finishRequestInStore,
@@ -11,8 +12,8 @@ import {
     startRequestInStore,
 } from "~/stores/searchStore";
 import type { PresentChange } from "~/types/PresentChange";
-import type { SearchAnswer } from "~/types/SearchAnswer";
 import { hasShows } from "~/logic/search/hasShows";
+import { getFailureReason } from "./getFailureReason";
 import { requestShows } from "./requestShows";
 import { startLateTimer } from "./startLateTimer";
 
@@ -36,8 +37,8 @@ type LoadShowsOptions = {
     present?: PresentChange;
 };
 
-// What a call showed: the found shows, or a failure.
-export type LoadedShows = Pick<SearchAnswer, "data" | "failed">;
+// What a call showed: the found shows, or why it failed.
+export type LoadedShows = { data: ShowsPage | null; failure: FailureReason | null };
 
 // Asks the server for the query, the genre and the page of the search store, a page as long as the cards of the
 // showCard flag fill, and keeps the answer there. The latest call wins: it cancels the request on its way, and an
@@ -85,8 +86,8 @@ export const loadShows = async ({
     try {
         const data = await requestShows({ query, genre, page, signal: controller.signal });
         stopLateTimer();
-        const loaded: LoadedShows = { data, failed: false };
-        const shown = await showIfCurrent(() => finishRequestInStore({ query, ...loaded }));
+        const loaded: LoadedShows = { data, failure: null };
+        const shown = await showIfCurrent(() => finishRequestInStore({ query, data, failed: false }));
         return shown ? loaded : null;
     } catch (error) {
         stopLateTimer();
@@ -97,8 +98,8 @@ export const loadShows = async ({
             await showIfCurrent(() => keepShownInStore(kept.data));
             throw error;
         }
-        const loaded: LoadedShows = { data: null, failed: true };
-        const shown = await showIfCurrent(() => finishRequestInStore({ query, ...loaded }));
+        const loaded: LoadedShows = { data: null, failure: getFailureReason(error) };
+        const shown = await showIfCurrent(() => finishRequestInStore({ query, data: null, failed: true }));
         return shown ? loaded : null;
     }
 };

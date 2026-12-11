@@ -8,6 +8,7 @@ export * from "./activity/activityEventSchema";
 export * from "./activity/activityEventsPageSchema";
 export * from "./activity/activityUsersSchema";
 export * from "./activity/anonymousId";
+export * from "./activity/failureReasonSchema";
 export * from "./credentials/credentialsSchema";
 export * from "./favorites/addFavoriteBodySchema";
 export * from "./favorites/favoriteSchema";

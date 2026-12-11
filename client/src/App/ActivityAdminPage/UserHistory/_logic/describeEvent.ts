@@ -1,4 +1,4 @@
-import type { ActivityEvent, ActivityEventName } from "@tv-shows-explorer/shared";
+import type { ActivityEvent, ActivityEventName, FailureReason } from "@tv-shows-explorer/shared";
 
 // The payload of the event of the registry by its name.
 type PayloadOf<N extends ActivityEventName> = Extract<ActivityEvent, { name: N }>["payload"];
@@ -24,12 +24,20 @@ const describeFound = (found: number): string => {
     return `${found} results`;
 };
 
+// Why a request failed, in words.
+const FAILURE_REASONS: Record<FailureReason, string> = {
+    connection: "no connection",
+    tvmaze: "TVmaze did not answer",
+    server: "the server failed",
+};
+
 const EVENT_TEXTS: EventTexts = {
     sessionStarted: () => "Started a session",
     pageViewed: ({ path }) => `Opened ${PAGE_NAMES[path] ?? path}`,
     searchOpened: () => "Opened the search field",
     queryTyped: ({ query }) => `Typed “${query}”`,
     searchDone: ({ query, found }) => `Searched for “${query}” — ${describeFound(found)}`,
+    searchFailed: ({ query, reason }) => `Search for “${query}” failed — ${FAILURE_REASONS[reason]}`,
 };
 
 type DescribeEventParams<N extends ActivityEventName> = {

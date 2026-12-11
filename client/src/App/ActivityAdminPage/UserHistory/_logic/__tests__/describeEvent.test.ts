@@ -31,4 +31,12 @@ describe("describeEvent", () => {
     ])("says what a search for a query found: %i", (found, expected) => {
         expect(describeEvent({ name: "searchDone", payload: { query: "office", found } })).toBe(expected);
     });
+
+    it.each([
+        ["connection", "Search for “dark” failed — no connection"],
+        ["tvmaze", "Search for “dark” failed — TVmaze did not answer"],
+        ["server", "Search for “dark” failed — the server failed"],
+    ] as const)("says why a search failed: %s", (reason, expected) => {
+        expect(describeEvent({ name: "searchFailed", payload: { query: "dark", reason } })).toBe(expected);
+    });
 });

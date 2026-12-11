@@ -32,10 +32,19 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    |---|---|---|
    | `sessionStarted` | `device`: `desktop` or `phone`; `installed`: whether the app runs installed | A tab opened the app |
    | `pageViewed` | `path`: the address of the page, from `/` | A page was opened |
+   | `searchOpened` | — | The search was opened: the start screen gave way to the results screen |
+   | `queryTyped` | `query`: the query, trimmed | Typing stopped, and the query is searched for |
+   | `searchDone` | `query`; `found`: the number of the shows found, 0 when nothing was found | The answer of a search is shown |
+   | `searchFailed` | `query`; `reason`: `connection`, `tvmaze` or `server` | The failure of a search is shown |
 
    `sessionStarted` names the device by its screen: a touch screen (`pointer: coarse`) is a `phone`, a tablet's too;
    the app runs installed when it is shown standalone (`display-mode: standalone`, or `navigator.standalone` on iOS).
    (#121)
+
+   The reason of a failed search is told by its error: `tvmaze` when the server answers 502 (TVmaze did not answer
+   it), `server` for another status or an answer the client cannot read, and `connection` when the request got no
+   answer. A search whose answer a later search took the place of reports neither `searchDone` nor `searchFailed`.
+   (#122)
 
 5. The client tracks (#121):
 
@@ -136,3 +145,5 @@ The activity has no state the user sees: the user's actions are reported in the 
   --project=tv-shows-explorer`. (#120, #132)
 - A summary whose user has no account is left out rather than shown with no email: only a forged `userId` makes
   one, and its events say nothing about a real user. (#120)
+- Of the search, only opening it, the typed query and the answer of a search are reported. Clearing the search,
+  choosing a genre and changing the page are not: the owner decided these events are enough for now. (#122)

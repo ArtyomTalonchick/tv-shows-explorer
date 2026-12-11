@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { failureReasonSchema } from "./failureReasonSchema";
 
 // Every activity event of the app, by its name: the schema of its payload. Adding an event is one line here; the
 // schema of an event and its type come from this list. A payload never holds an email, a password or a token.
@@ -13,6 +14,8 @@ export const activityEvents = {
     queryTyped: z.object({ query: z.string().min(1) }),
     // A search answered: the query and the number of the shows found for it, 0 when nothing was found.
     searchDone: z.object({ query: z.string().min(1), found: z.number().int().nonnegative() }),
+    // A search failed: the query and why.
+    searchFailed: z.object({ query: z.string().min(1), reason: failureReasonSchema }),
 };
 
 export type ActivityEventName = keyof typeof activityEvents;

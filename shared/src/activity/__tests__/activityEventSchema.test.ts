@@ -13,6 +13,7 @@ describe("activityEventSchema", () => {
         { name: "sessionStarted", payload: { device: "phone", installed: true } },
         { name: "pageViewed", payload: { path: "/sign-in" } },
         { name: "searchDone", payload: { query: "office", found: 0 } },
+        { name: "searchFailed", payload: { query: "dark", reason: "tvmaze" } },
     ])("reads the event $name", (event) => {
         expect(activityEventSchema.parse({ ...envelope, ...event })).toEqual({ ...envelope, ...event });
     });
@@ -33,6 +34,7 @@ describe("activityEventSchema", () => {
         { name: "pageViewed", payload: { path: "sign-in" } },
         { name: "pageViewed", payload: { device: "phone", installed: true } },
         { name: "searchDone", payload: { query: "office", found: -1 } },
+        { name: "searchFailed", payload: { query: "dark", reason: "timeout" } },
         { name: "showOpened", payload: {} },
     ])("fails on the payload that does not fit %j", (event) => {
         expect(activityEventSchema.safeParse({ ...envelope, ...event }).success).toBe(false);
@@ -57,7 +59,7 @@ describe("activityEventSchema", () => {
         }>();
         expectTypeOf<Extract<ActivityEvent, { name: "pageViewed" }>["payload"]>().toEqualTypeOf<{ path: string }>();
         expectTypeOf<ActivityEvent["name"]>().toEqualTypeOf<
-            "sessionStarted" | "pageViewed" | "searchOpened" | "queryTyped" | "searchDone"
+            "sessionStarted" | "pageViewed" | "searchOpened" | "queryTyped" | "searchDone" | "searchFailed"
         >();
     });
 });

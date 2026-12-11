@@ -1,4 +1,4 @@
-import type { ShowsPage } from "@tv-shows-explorer/shared";
+import { HttpError, type ShowsPage } from "@tv-shows-explorer/shared";
 import { getShows } from "~/lib/api";
 import { getFeatureFlag, loadFeatureFlags } from "~/lib/featureFlags";
 import { forgetSearchInStore, getAnswer, getIsLoading, getAskedPage } from "~/stores/searchStore";
@@ -99,7 +99,7 @@ describe("loadShows", () => {
 
         expect(present).toHaveBeenCalledOnce();
         expect(getAnswer()).toEqual({ query: "dark", data: pageOf(4), failed: false });
-        expect(loaded).toEqual({ data: pageOf(4), failed: false });
+        expect(loaded).toEqual({ data: pageOf(4), failure: null });
     });
 
     it("drops the answer when a later call started before present ran it", async () => {
@@ -116,12 +116,12 @@ describe("loadShows", () => {
     });
 
     it("keeps a failure as a failed answer, without rejecting", async () => {
-        vi.mocked(getShows).mockRejectedValue(new Error("502"));
+        vi.mocked(getShows).mockRejectedValue(new HttpError(502));
 
         const loaded = await loadShows();
 
         expect(getAnswer()).toEqual({ query: "dark", data: null, failed: true });
-        expect(loaded).toEqual({ data: null, failed: true });
+        expect(loaded).toEqual({ data: null, failure: "tvmaze" });
     });
 
     it("keeps found shows while it loads, but not an empty or a failed answer", () => {
