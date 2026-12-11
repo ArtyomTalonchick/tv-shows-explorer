@@ -8,7 +8,8 @@ import {
 } from "~/stores/analyticsAdminStore";
 
 // Reads the users with analytics by the admin token of the link the page was opened by. The latest call wins: it
-// cancels the request on its way, and an answer to a request no longer current changes nothing.
+// cancels the request on its way, and an answer or a failure of a request no longer current changes nothing. A request
+// that fails, for any reason, is `failed`: a refused token is told by the admin area, not by the page.
 export const loadAnalyticsUsers = async (token: string): Promise<void> => {
     getUsersRequest()?.abort();
     const controller = new AbortController();
@@ -25,9 +26,11 @@ export const loadAnalyticsUsers = async (token: string): Promise<void> => {
         setUsersInStore(users);
         setUsersStatusInStore("loaded");
         setUsersRequestInStore(null);
-    } catch (error) {
-        if (isCurrent()) {
-            throw error;
+    } catch {
+        if (!isCurrent()) {
+            return;
         }
+        setUsersStatusInStore("failed");
+        setUsersRequestInStore(null);
     }
 };

@@ -47,6 +47,14 @@ describe("loadAnalyticsUsers", () => {
         expect(getUsersStatus()).toBe("loaded");
     });
 
+    it("has failed when the request fails", async () => {
+        vi.mocked(getAnalyticsUsers).mockRejectedValue(new TypeError("Failed to fetch"));
+
+        await loadAnalyticsUsers("secret");
+
+        expect(getUsersStatus()).toBe("failed");
+    });
+
     it("drops an answer that comes after a later call has started", async () => {
         vi.mocked(getAnalyticsUsers)
             .mockResolvedValueOnce({ anonymous: null, users: [] })

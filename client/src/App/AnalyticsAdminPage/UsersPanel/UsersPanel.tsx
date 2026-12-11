@@ -4,6 +4,7 @@ import { PanelBody } from "~/App/AnalyticsAdminPage/_components/PanelBody/PanelB
 import { PanelHeader } from "~/App/AnalyticsAdminPage/_components/PanelHeader/PanelHeader";
 import type { AnalyticsUsersStatus } from "~/types/AnalyticsUsersStatus";
 import { UsersCount } from "./UsersCount/UsersCount";
+import { UsersFailed } from "./UsersFailed/UsersFailed";
 import { UsersList } from "./UsersList/UsersList";
 import { UsersLoading } from "./UsersLoading/UsersLoading";
 import { usePresenter } from "./_logic/usePresenter";
@@ -12,6 +13,7 @@ import { usePresenter } from "./_logic/usePresenter";
 const CONTENTS = {
     loading: UsersLoading,
     loaded: UsersList,
+    failed: UsersFailed,
 } satisfies Record<AnalyticsUsersStatus, FC>;
 
 // The users panel of design/v0.5: who has analytics, the anonymous visitors apart.
