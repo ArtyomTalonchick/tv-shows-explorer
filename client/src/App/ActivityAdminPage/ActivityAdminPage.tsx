@@ -1,7 +1,7 @@
 import { Box } from "@chakra-ui/react";
 import type { FC } from "react";
 import { AdminMain } from "~/App/_components/AdminMain/AdminMain";
-import { ChooseUser } from "./ChooseUser/ChooseUser";
+import { HistoryPane } from "./HistoryPane/HistoryPane";
 import { UsersPanel } from "./UsersPanel/UsersPanel";
 import { usePresenter } from "./_logic/usePresenter";
 
@@ -19,7 +19,7 @@ export const ActivityAdminPage: FC = () => {
                 gap="6"
             >
                 <UsersPanel />
-                <ChooseUser />
+                <HistoryPane />
             </Box>
         </AdminMain>
     );
