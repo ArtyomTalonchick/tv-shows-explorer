@@ -24,6 +24,8 @@ TV Shows Explorer searches TV shows with the public [TVmaze API](https://www.tvm
   work offline: there is no service worker, so without a network it neither opens nor searches. (#11)
 - **Feature flags.** Named settings with defaults that the client and the server read: the design of the show
   cards, an open or closed sign-up, a banner for everyone. (#89)
+- **Analytics.** The app reports what the users do, and the owner reads the history of each user, in plain words,
+  on a page of the admin area. (#118, #126)
 
 Each feature gets its own file here once a task builds or changes it.
 
@@ -37,6 +39,8 @@ between the pages. (#60)
 | `/` | The search: the start screen, and the results screen once the field is focused. The two screens share the address. |
 | `/sign-in` | Sign in. |
 | `/sign-up` | Sign up. |
+| `/admin/analytics` | The analytics of the admin area: the users with activity, opened by the admin link. (#126) |
+| `/admin/analytics/:id` | The same page with the history of one user, or of the guests for `anonymous`. (#126) |
 
 Any other address leads to the search and is replaced by `/`.
 

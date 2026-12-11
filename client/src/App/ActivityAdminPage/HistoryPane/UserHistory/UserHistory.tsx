@@ -5,6 +5,7 @@ import { Panel } from "~/App/ActivityAdminPage/_components/Panel/Panel";
 import { PanelBody } from "~/App/ActivityAdminPage/_components/PanelBody/PanelBody";
 import { PanelHeader } from "~/App/ActivityAdminPage/_components/PanelHeader/PanelHeader";
 import { AllUsersLink } from "./AllUsersLink/AllUsersLink";
+import { HistoryFailed } from "./HistoryFailed/HistoryFailed";
 import { HistoryLoading } from "./HistoryLoading/HistoryLoading";
 import { HistoryMeta } from "./HistoryMeta/HistoryMeta";
 import { HistoryTimeline } from "./HistoryTimeline/HistoryTimeline";
@@ -15,9 +16,8 @@ import { usePresenter, type HistoryBody } from "./_logic/usePresenter";
 const BODIES = {
     loading: HistoryLoading,
     timeline: HistoryTimeline,
-    // Nothing yet: what to do about it comes with the next change.
-    failed: null,
-} satisfies Record<HistoryBody, FC | null>;
+    failed: HistoryFailed,
+} satisfies Record<HistoryBody, FC>;
 
 // The history pane of design/v0.5 of the chosen user, `/admin/analytics/:id`: who, how many events, and what they did.
 export const UserHistory: FC = () => {
@@ -32,7 +32,9 @@ export const UserHistory: FC = () => {
             <AllUsersLink />
             <Panel label="History" flex="1">
                 <PanelHeader eyebrow="History · newest first" title={<HistoryTitle />} meta={<HistoryMeta />} />
-                <PanelBody>{Body && <Body />}</PanelBody>
+                <PanelBody>
+                    <Body />
+                </PanelBody>
             </Panel>
         </Box>
     );

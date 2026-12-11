@@ -77,9 +77,40 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    the earlier events; `null` when there are no more: `{ events, next }` (`activityEventsPageSchema`). An event is
    answered as it came, with no `expiresAt`. The same admin token, 403 without it. (#120)
 
+## Analytics page
+
+1. The owner reads the activity on `/admin/analytics#token=…`, a link with the admin token, as the flags page: the
+   admin area checks the token once for both pages, and its navigation leads from one to the other. (#126)
+2. The page reads the users (`GET /api/activity/users`) and shows them in the left panel: the anonymous visitors
+   apart, «Not signed in», as one row «Anonymous»; then the users, newest activity first, each with an avatar of its
+   initial, its email, its number of events and its last activity («248 events · 5 min ago»). Above the rows: «4
+   users and the anonymous visitors».
+3. A row is a link to the history of its user, `/admin/analytics/:id`, or `/admin/analytics/anonymous`; the
+   hash goes with it, so the token stays. The row of the chosen user is marked.
+4. With no user chosen, the right pane says «Choose a user». With one, it reads the user's history
+   (`GET /api/activity/users/:id/events`) and shows, under the user's email («Anonymous» for the guests) and
+   «248 events · since 2 Dec» («… · every visitor who is not signed in, a session each»), the events newest first:
+   - by day — «Today · Tue 8 Dec», «Yesterday · Mon 7 Dec», «Sat 28 Nov»;
+   - by session of a day — when it ran («14:02 – 14:31»), the device and whether the app ran installed («Desktop ·
+     the installed app»), and for a guest who it was («Visitor 9f3a · Phone · in the browser»);
+   - an event a line — its time and a sentence: «Searched for “dark” — 9 results».
+5. A phone shows one pane: the list until a user is chosen; then the history alone, with «All users» above it, back
+   to the list.
+
 ## States
 
-The activity has no state the user sees: the user's actions are reported in the background.
+The activity itself has no state the user sees: the user's actions are reported in the background. The analytics
+page:
+
+| State | What the page shows |
+|---|---|
+| Users loading | A skeleton of the line below the title and four skeleton rows |
+| Users failed | «Couldn’t load the users», with Retry |
+| No events yet | «No events yet»: no user and no guest has an event |
+| No user chosen | The list; on a desktop, «Choose a user» on the right |
+| History loading | The user's title and line, and skeletons of a day and two sessions |
+| History | The days, the sessions and the events |
+| History failed | «Couldn’t load the history», with Retry; the list stays |
 
 ## Edge cases
 
@@ -97,6 +128,9 @@ The activity has no state the user sees: the user's actions are reported in the 
   empty page. (#120)
 - A flag missing from the event's `flags` reads as its default, and a flag the registry does not list is dropped, as
   in the feature flags.
+- An address with an id that is neither `anonymous` nor a user of the list — a mistyped link, or a user whose
+  events are gone — is replaced by the list, `/admin/analytics`, once the users are read. (#126)
+- A session that runs past midnight belongs to the day of its first event. (#126)
 
 ## Decisions
 
@@ -147,3 +181,13 @@ The activity has no state the user sees: the user's actions are reported in the 
   one, and its events say nothing about a real user. (#120)
 - Of the search, only opening it, the typed query and the answer of a search are reported. Clearing the search,
   choosing a genre and changing the page are not: the owner decided these events are enough for now. (#122)
+- The analytics page shows the first page of a history, the 50 newest events; the earlier ones, loaded as the
+  history scrolls down, and the changes of the feature flags between two events come in #131. (#126)
+- A guest is named by the start of the id of their session, «Visitor 9f3a», until the guests are told apart (#130).
+  (#126)
+- The texts of the events are written in one table of the client, a text per event of the registry: a new event
+  with no text fails the typecheck. (#126)
+- While the users load, the history of an id of the address is read too, even when the id turns out unknown and
+  the page goes back to the list: that answer then changes nothing. Accepted: only a wrong link does it. (#126)
+- The page never handles a refused token: the admin area checks it once, and a failure of the page's own reads
+  shows its own failed state with Retry. (#126)
