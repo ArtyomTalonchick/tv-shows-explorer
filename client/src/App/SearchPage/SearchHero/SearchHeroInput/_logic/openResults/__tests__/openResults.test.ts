@@ -1,4 +1,4 @@
-import { trackSearchOpened } from "~/lib/analytics";
+import { trackSearchOpened } from "~/lib/activity";
 import { waitForKeyboard } from "~/lib/keyboard";
 import { withViewTransition } from "~/lib/viewTransition";
 import { FOCUS_KEEPER_ID, SCREEN_SWAP_TRANSITION } from "~/App/SearchPage/constants";
@@ -12,7 +12,7 @@ vi.mock("~/lib/viewTransition", () => ({
 }));
 vi.mock("../redrawCaret", () => ({ redrawCaret: vi.fn() }));
 vi.mock("~/lib/keyboard", () => ({ waitForKeyboard: vi.fn(async () => {}) }));
-vi.mock("~/lib/analytics", () => ({ trackSearchOpened: vi.fn() }));
+vi.mock("~/lib/activity", () => ({ trackSearchOpened: vi.fn() }));
 
 // The invisible field the tap focuses, as `FocusKeeper` renders it.
 const addKeeper = (): HTMLInputElement => {

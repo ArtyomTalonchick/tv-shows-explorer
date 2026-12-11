@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { trackSearchOpened } from "~/lib/analytics";
+import { trackSearchOpened } from "~/lib/activity";
 import { waitForKeyboard } from "~/lib/keyboard";
 import { withViewTransition } from "~/lib/viewTransition";
 import { endSwapInStore, startSwapInStore } from "~/App/SearchPage/_stores/screenStore";

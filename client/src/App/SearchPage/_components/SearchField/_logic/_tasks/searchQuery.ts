@@ -1,4 +1,4 @@
-import { trackQueryTyped } from "~/lib/analytics";
+import { trackQueryTyped } from "~/lib/activity";
 import { askQueryInStore, getAnswer, getIsLoading, getAskedQuery, getSearchValue } from "~/stores/searchStore";
 import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import type { PresentChange } from "~/types/PresentChange";

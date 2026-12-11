@@ -1,11 +1,11 @@
-import { trackQueryTyped } from "~/lib/analytics";
+import { trackQueryTyped } from "~/lib/activity";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { loadShows } from "~/tasks/search/loadShows/loadShows";
 import { searchQuery } from "../searchQuery";
 
 vi.mock("~/tasks/search/loadShows/loadShows", () => ({ loadShows: vi.fn(async () => {}) }));
-vi.mock("~/lib/analytics", () => ({ trackQueryTyped: vi.fn() }));
+vi.mock("~/lib/activity", () => ({ trackQueryTyped: vi.fn() }));
 
 const present = async (change: () => void): Promise<void> => {
     change();
