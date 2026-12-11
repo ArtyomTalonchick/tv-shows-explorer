@@ -60,6 +60,11 @@ preferences are collected: `code-style.md`.
   caller can change one, and before the attributes the component relies on, so a caller cannot replace them. `ref` is
   declared by hand: Chakra's prop types leave it out. (#18)
 
+- A parent only joins its blocks: a block decides itself what it shows and when, rather than the parent choosing
+  it. The analytics page puts the users panel and the history pane side by side, and each reads the address: the
+  history pane shows «Choose a user» or the history, and on a phone the users panel hides itself once a user is
+  chosen, the history pane shows «All users». Not a switch in `ActivityAdminPage`. (#126, as #64)
+
 - One prop that says where a component sits (`place: "card" | "list"`) replaces a look variant plus a behaviour
   flag: the component derives both its styles and what it does from it. No unclear flags such as `inList` or
   `announce`. (#56)

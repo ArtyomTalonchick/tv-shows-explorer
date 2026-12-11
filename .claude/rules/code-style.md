@@ -92,6 +92,10 @@ followed by hand. A new preference the owner states during a task is added when 
   - When the caller needs only a value and no case of the failure, the function takes the value to fall back on and
     returns it in place of a failure: `readStoredValue(key, schema, fallback)`, not `{ data, failed }` or `null` that
     every caller turns into the same default. (#113)
+- A recommendation, not a rule: a field of a returned object that needs a condition and a transformation — a
+  ternary that holds a `map`, an object built inside `&&` — reads better as a small named function above its user,
+  with an early return, which the hook only calls: `users: formatUsers(users)`, where `formatUsers` returns `null`
+  for no users and the rows otherwise. A short ternary of plain values stays inline. (#126)
 - The simplest code that does the job. A rare case that the next load puts right (two presses within a fraction of a
   second) is accepted and written down under `## Decisions`, not handled with machinery of its own: no request
   queue, no store of pending requests. (#41)

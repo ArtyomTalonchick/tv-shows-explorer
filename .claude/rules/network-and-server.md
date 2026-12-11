@@ -57,6 +57,9 @@ server's routes. How the preferences are collected: `code-style.md`.
     kinds of a flag in `featureFlags/flag/` — stays inside until something outside needs it. (#89)
   - A pattern several schemas repeat is one schema in `shared/src/primitives/` (`wholeNumberTextSchema.ts`), a
     folder named by what it is, not by a subject such as `url/`. (#31)
+  - A value both apps use — a constant, not only a schema — lies in `shared/` once, in the folder of its subject, and
+    each app imports it, rather than a copy in each: `ANONYMOUS_ID` of the anonymous group, in
+    `shared/src/activity/anonymousId.ts`, which the server's routes and the client's page both name. (#126)
 
 ## Server routes
 
