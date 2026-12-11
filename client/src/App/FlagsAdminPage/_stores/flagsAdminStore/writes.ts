@@ -1,5 +1,5 @@
 import type { FeatureFlagName, FeatureFlags } from "@tv-shows-explorer/shared";
-import type { FlagsStatus } from "~/types/FlagsStatus";
+import type { FlagsStatus } from "../../types";
 import { flagsAdminStore } from "./flagsAdminStore";
 
 export const setStatusInStore = (status: FlagsStatus): void => {

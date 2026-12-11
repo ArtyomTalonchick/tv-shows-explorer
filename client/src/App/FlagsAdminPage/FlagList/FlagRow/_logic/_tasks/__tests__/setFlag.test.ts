@@ -1,7 +1,11 @@
 import { putFlagsByName } from "~/lib/api";
 import { refreshFeatureFlags } from "~/lib/featureFlags";
 import { setTokenInStore } from "~/stores/adminStore";
-import { forgetPendingInStore, getPendingByName, setPendingInStore } from "~/stores/flagsAdminStore";
+import {
+    forgetPendingInStore,
+    getPendingByName,
+    setPendingInStore,
+} from "~/App/FlagsAdminPage/_stores/flagsAdminStore";
 import { setFlag } from "../setFlag";
 
 vi.mock("~/lib/api", () => ({ putFlagsByName: vi.fn() }));

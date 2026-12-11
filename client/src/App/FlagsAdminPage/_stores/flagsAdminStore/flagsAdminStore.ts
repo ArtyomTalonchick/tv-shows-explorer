@@ -1,6 +1,6 @@
 import type { FeatureFlags } from "@tv-shows-explorer/shared";
 import { createStore } from "zustand/vanilla";
-import type { FlagsStatus } from "~/types/FlagsStatus";
+import type { FlagsStatus } from "../../types";
 
 export type FlagsAdminState = {
     status: FlagsStatus;

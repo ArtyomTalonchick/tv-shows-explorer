@@ -1,6 +1,6 @@
 import type { FeatureFlagName, FeatureFlags } from "@tv-shows-explorer/shared";
 import { useStore } from "zustand";
-import type { FlagsStatus } from "~/types/FlagsStatus";
+import type { FlagsStatus } from "../../types";
 import { flagsAdminStore, type FlagsAdminState } from "./flagsAdminStore";
 
 const status = (state: FlagsAdminState): FlagsStatus => state.status;

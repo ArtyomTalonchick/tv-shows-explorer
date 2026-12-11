@@ -2,7 +2,7 @@ import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import type { SwitchProps } from "~/ui-kit/Switch/Switch";
 import { useFeatureFlag } from "~/lib/featureFlags";
 import { useLoading } from "~/lib/loading";
-import { usePendingByName } from "~/stores/flagsAdminStore";
+import { usePendingByName } from "~/App/FlagsAdminPage/_stores/flagsAdminStore";
 import type { SaveFlag } from "~/App/FlagsAdminPage/FlagList/FlagRow/types";
 
 export type FlagSwitchProps = {

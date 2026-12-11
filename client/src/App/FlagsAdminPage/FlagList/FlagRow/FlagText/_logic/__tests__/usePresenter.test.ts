@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import type { KeyboardEvent } from "react";
 import { useFeatureFlag } from "~/lib/featureFlags";
-import { flagsAdminStore } from "~/stores/flagsAdminStore/flagsAdminStore";
+import { flagsAdminStore } from "~/App/FlagsAdminPage/_stores/flagsAdminStore/flagsAdminStore";
 import { usePresenter } from "../usePresenter";
 
 vi.mock("~/lib/featureFlags", () => ({ useFeatureFlag: vi.fn() }));

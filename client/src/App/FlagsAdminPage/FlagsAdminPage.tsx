@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { AdminMain } from "~/App/_components/AdminMain/AdminMain";
-import type { FlagsStatus } from "~/types/FlagsStatus";
+import type { FlagsStatus } from "./types";
 import { FlagList } from "./FlagList/FlagList";
 import { FlagsLoading } from "./FlagsLoading/FlagsLoading";
 import { usePresenter } from "./_logic/usePresenter";

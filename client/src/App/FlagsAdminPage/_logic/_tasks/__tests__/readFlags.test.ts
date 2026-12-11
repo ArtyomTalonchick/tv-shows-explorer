@@ -1,5 +1,5 @@
 import { refreshFeatureFlags } from "~/lib/featureFlags";
-import { getStatus } from "~/stores/flagsAdminStore";
+import { getStatus } from "~/App/FlagsAdminPage/_stores/flagsAdminStore";
 import { readFlags } from "../readFlags";
 
 vi.mock("~/lib/featureFlags", () => ({ refreshFeatureFlags: vi.fn() }));

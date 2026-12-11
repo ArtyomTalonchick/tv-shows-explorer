@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { useStatus } from "~/stores/flagsAdminStore";
-import type { FlagsStatus } from "~/types/FlagsStatus";
+import { useStatus } from "../_stores/flagsAdminStore";
+import type { FlagsStatus } from "../types";
 import { readFlags } from "./_tasks/readFlags";
 
 type UsePresenterResult = {
