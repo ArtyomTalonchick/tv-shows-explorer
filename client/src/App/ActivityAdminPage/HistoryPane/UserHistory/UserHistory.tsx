@@ -1,5 +1,6 @@
 import { Box } from "@chakra-ui/react";
 import type { FC } from "react";
+import { Navigate } from "react-router";
 import { Panel } from "~/App/ActivityAdminPage/_components/Panel/Panel";
 import { PanelBody } from "~/App/ActivityAdminPage/_components/PanelBody/PanelBody";
 import { PanelHeader } from "~/App/ActivityAdminPage/_components/PanelHeader/PanelHeader";
@@ -11,8 +12,11 @@ import { usePresenter } from "./_logic/usePresenter";
 
 // The history pane of design/v0.5 of the chosen user, `/admin/analytics/:id`: who, how many events, and what they did.
 export const UserHistory: FC = () => {
-    const { loading } = usePresenter();
+    const { loading, unknown, listTo } = usePresenter();
 
+    if (unknown) {
+        return <Navigate to={listTo} replace />;
+    }
     return (
         <Box display="flex" flexDirection="column" gap="4" minW="0">
             <AllUsersLink />
