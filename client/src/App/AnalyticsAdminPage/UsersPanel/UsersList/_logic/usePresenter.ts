@@ -1,5 +1,5 @@
 import { ANONYMOUS_ID, type AnalyticsUsers } from "@tv-shows-explorer/shared";
-import { useAnonymous, useUsers } from "~/stores/analyticsAdminStore";
+import { useAnonymous, useUsers } from "~/stores/analyticsUsersStore";
 import type { UserRowProps } from "../UserRow/UserRow";
 
 type UsePresenterResult = {

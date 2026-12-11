@@ -5,7 +5,7 @@ import {
     setUsersInStore,
     setUsersRequestInStore,
     setUsersStatusInStore,
-} from "~/stores/analyticsAdminStore";
+} from "~/stores/analyticsUsersStore";
 
 // Reads the users with analytics by the admin token of the link the page was opened by. The latest call wins: it
 // cancels the request on its way, and an answer or a failure of a request no longer current changes nothing. A request

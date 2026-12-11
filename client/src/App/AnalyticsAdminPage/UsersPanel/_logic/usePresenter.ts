@@ -1,4 +1,4 @@
-import { useHasEvents, useUsersStatus } from "~/stores/analyticsAdminStore";
+import { useHasEvents, useUsersStatus } from "~/stores/analyticsUsersStore";
 import type { AnalyticsUsersStatus } from "~/types/AnalyticsUsersStatus";
 
 // What the users panel shows below its header.

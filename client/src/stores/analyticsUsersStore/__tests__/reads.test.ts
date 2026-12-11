@@ -1,5 +1,5 @@
 import type { AnalyticsUsers } from "@tv-shows-explorer/shared";
-import { analyticsAdminStore } from "../analyticsAdminStore";
+import { analyticsUsersStore } from "../analyticsUsersStore";
 import { getHasEvents } from "../reads";
 
 const USER: AnalyticsUsers["users"][number] = {
@@ -10,13 +10,13 @@ const USER: AnalyticsUsers["users"][number] = {
     lastAt: 1000,
 };
 
-describe("analyticsAdminStore reads", () => {
+describe("analyticsUsersStore reads", () => {
     it.each([
         ["a guest's events", { count: 12, lastAt: 2000 }, [], true],
         ["a user's events", null, [USER], true],
         ["no events at all", null, [], false],
     ])("tells whether there are events, for %s", (_, anonymous, users, expected) => {
-        analyticsAdminStore.setState({ anonymous, users });
+        analyticsUsersStore.setState({ anonymous, users });
 
         expect(getHasEvents()).toBe(expected);
     });

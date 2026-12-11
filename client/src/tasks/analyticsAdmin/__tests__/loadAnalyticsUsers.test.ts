@@ -1,6 +1,6 @@
 import type { AnalyticsUsers } from "@tv-shows-explorer/shared";
 import { getAnalyticsUsers } from "~/lib/api";
-import { getAnonymous, getUsers, getUsersStatus, setUsersStatusInStore } from "~/stores/analyticsAdminStore";
+import { getAnonymous, getUsers, getUsersStatus, setUsersStatusInStore } from "~/stores/analyticsUsersStore";
 import { loadAnalyticsUsers } from "../loadAnalyticsUsers";
 
 vi.mock("~/lib/api", () => ({ getAnalyticsUsers: vi.fn() }));

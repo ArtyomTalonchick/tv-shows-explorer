@@ -1,19 +1,19 @@
 import type { AnalyticsUsers } from "@tv-shows-explorer/shared";
 import type { AnalyticsUsersStatus } from "~/types/AnalyticsUsersStatus";
-import { analyticsAdminStore } from "./analyticsAdminStore";
+import { analyticsUsersStore } from "./analyticsUsersStore";
 
 export const setUsersStatusInStore = (usersStatus: AnalyticsUsersStatus): void => {
-    analyticsAdminStore.setState({ usersStatus });
+    analyticsUsersStore.setState({ usersStatus });
 };
 
 export const setUsersRequestInStore = (usersRequest: AbortController | null): void => {
-    analyticsAdminStore.setState({ usersRequest });
+    analyticsUsersStore.setState({ usersRequest });
 };
 
 export const setAnonymousInStore = (anonymous: AnalyticsUsers["anonymous"]): void => {
-    analyticsAdminStore.setState({ anonymous });
+    analyticsUsersStore.setState({ anonymous });
 };
 
 export const setUsersInStore = (users: AnalyticsUsers["users"]): void => {
-    analyticsAdminStore.setState({ users });
+    analyticsUsersStore.setState({ users });
 };

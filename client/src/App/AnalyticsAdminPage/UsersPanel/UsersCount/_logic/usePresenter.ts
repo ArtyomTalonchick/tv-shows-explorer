@@ -1,4 +1,4 @@
-import { useAnonymous, useHasEvents, useUsersCount, useUsersStatus } from "~/stores/analyticsAdminStore";
+import { useAnonymous, useHasEvents, useUsersCount, useUsersStatus } from "~/stores/analyticsUsersStore";
 
 type UsePresenterResult = {
     // The users are being read: the line shows its skeleton.
