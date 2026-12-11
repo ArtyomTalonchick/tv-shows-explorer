@@ -81,6 +81,14 @@ describe("the writes of /api/flags", () => {
         },
     );
 
+    it("has no link that sets a flag: GET /:name/set answers 404 and writes nothing", async () => {
+        const response = await flags.request("/signUp/set?value=false&token=admin-secret");
+
+        expect(response.status).toBe(404);
+        expect(featureFlagsStore.set).not.toHaveBeenCalled();
+        expect(featureFlagsStore.reset).not.toHaveBeenCalled();
+    });
+
     it("keeps the reading open with no token", async () => {
         vi.mocked(featureFlagsStore.read).mockResolvedValue({ showCard: "poster", signUp: true, announcement: null });
 
