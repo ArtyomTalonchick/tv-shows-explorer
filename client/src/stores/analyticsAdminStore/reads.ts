@@ -22,3 +22,8 @@ export const useUsersCount = (): number => useStore(analyticsAdminStore, usersCo
 const usersRequest = (state: AnalyticsAdminState): AbortController | null => state.usersRequest;
 export const getUsersRequest = (): AbortController | null => usersRequest(analyticsAdminStore.getState());
 export const useUsersRequest = (): AbortController | null => useStore(analyticsAdminStore, usersRequest);
+
+// Whether anyone has left an event: a guest or a user.
+const hasEvents = (state: AnalyticsAdminState): boolean => state.anonymous !== null || state.users.length > 0;
+export const getHasEvents = (): boolean => hasEvents(analyticsAdminStore.getState());
+export const useHasEvents = (): boolean => useStore(analyticsAdminStore, hasEvents);
