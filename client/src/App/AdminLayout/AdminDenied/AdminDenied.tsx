@@ -1,17 +1,18 @@
-import { Box } from "@chakra-ui/react";
 import type { FC } from "react";
 import { StateMessage } from "~/ui-kit/StateMessage/StateMessage";
+import { StateMain } from "../_components/StateMain/StateMain";
 
-// The flags admin opened by a link with no admin token, or a wrong one: no flags, only what to do.
-export const FlagsDenied: FC = () => {
+// The admin area opened by a link with no admin token, or a wrong one: no page, only what to do. One token opens
+// every admin page, so a bad link reads the same on each.
+export const AdminDenied: FC = () => {
     return (
-        <Box flex="1" display="grid">
+        <StateMain>
             <StateMessage
                 tone="error"
                 icon="lock"
                 title="Open this page by the admin link"
                 text="This link has no admin token, or its token is wrong. Ask for the link again."
             />
-        </Box>
+        </StateMain>
     );
 };

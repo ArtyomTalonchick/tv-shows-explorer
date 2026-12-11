@@ -3,7 +3,7 @@ import type { FC } from "react";
 import { FlagCard } from "~/App/FlagsAdminPage/_components/FlagCard/FlagCard";
 import { FLAG_NAMES } from "~/App/FlagsAdminPage/constants";
 
-// The flags admin while the token is checked: a skeleton per row of the list.
+// The flags admin while the flags are read: a skeleton per row of the list.
 export const FlagsLoading: FC = () => {
     return (
         <chakra.ul display="grid" gap="4" listStyleType="none" aria-busy="true">

@@ -1,15 +1,16 @@
-import { Box, Button } from "@chakra-ui/react";
+import { Button } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Icon } from "~/ui-kit/Icon/Icon";
 import { StateMessage } from "~/ui-kit/StateMessage/StateMessage";
+import { StateMain } from "../_components/StateMain/StateMain";
 import { usePresenter } from "./_logic/usePresenter";
 
-// The flags admin whose token could not be checked: the server did not answer. Retry checks it again.
-export const FlagsFailed: FC = () => {
+// The admin area whose token could not be checked: the server did not answer. Retry checks it again.
+export const AdminFailed: FC = () => {
     const { onRetry } = usePresenter();
 
     return (
-        <Box flex="1" display="grid">
+        <StateMain>
             <StateMessage
                 tone="error"
                 icon="alert"
@@ -22,6 +23,6 @@ export const FlagsFailed: FC = () => {
                     </Button>
                 }
             />
-        </Box>
+        </StateMain>
     );
 };

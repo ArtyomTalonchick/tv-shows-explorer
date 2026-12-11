@@ -9,6 +9,6 @@ export type FlagsAdminState = {
 };
 
 export const flagsAdminStore = createStore<FlagsAdminState>()((): FlagsAdminState => ({
-    status: "checking",
+    status: "loading",
     pending: {},
 }));

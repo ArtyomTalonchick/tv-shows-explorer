@@ -1,2 +1,2 @@
-// Where the check of the admin token of the link is: the flags admin page shows the flags only to a valid one.
-export type FlagsStatus = "checking" | "valid" | "denied" | "failed";
+// Where the flags of the flags admin page are: being read from the server, or read and shown.
+export type FlagsStatus = "loading" | "loaded";

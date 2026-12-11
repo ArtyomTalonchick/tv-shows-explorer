@@ -1,6 +1,5 @@
 import type { AnalyticsUsers } from "@tv-shows-explorer/shared";
 import { getAnalyticsUsers } from "~/lib/api";
-import { getToken } from "~/stores/adminStore";
 import { getAnonymous, getUsers, getUsersStatus, setUsersStatusInStore } from "~/stores/analyticsAdminStore";
 import { loadAnalyticsUsers } from "../loadAnalyticsUsers";
 
@@ -23,7 +22,7 @@ describe("loadAnalyticsUsers", () => {
         setUsersStatusInStore("loaded");
     });
 
-    it("keeps the token, is loading while the request runs, and keeps the answer once it comes", async () => {
+    it("is loading while the request runs, and keeps the answer once it comes", async () => {
         vi.mocked(getAnalyticsUsers).mockResolvedValue(ANSWER);
 
         const loading = loadAnalyticsUsers("secret");
@@ -31,7 +30,6 @@ describe("loadAnalyticsUsers", () => {
         await loading;
 
         expect(getAnalyticsUsers).toHaveBeenCalledWith({ token: "secret", signal: expect.any(AbortSignal) });
-        expect(getToken()).toBe("secret");
         expect(getAnonymous()).toEqual(ANSWER.anonymous);
         expect(getUsers()).toEqual(ANSWER.users);
         expect(getUsersStatus()).toBe("loaded");
@@ -45,7 +43,6 @@ describe("loadAnalyticsUsers", () => {
         await Promise.all([first, second]);
 
         expect(vi.mocked(getAnalyticsUsers).mock.calls[0]?.[0].signal?.aborted).toBe(true);
-        expect(getToken()).toBe("new");
         expect(getUsers()).toEqual(ANSWER.users);
         expect(getUsersStatus()).toBe("loaded");
     });
