@@ -6,9 +6,11 @@ import { useHistoryStatus } from "~/stores/activityHistoryStore";
 import { useUserById, useUsersStatus } from "~/stores/activityUsersStore";
 import { loadUserHistory } from "~/tasks/activityAdmin/loadUserHistory";
 
+// What the pane shows below its header: the skeleton while the history is read, then the history, or the failure.
+export type HistoryBody = "loading" | "timeline" | "failed";
+
 type UsePresenterResult = {
-    // The history is being read: the pane shows its skeleton.
-    loading: boolean;
+    body: HistoryBody;
     // The users are read and none has the id of the address, a link to someone gone or a mistyped one: the page goes
     // back to the list.
     unknown: boolean;
@@ -31,7 +33,7 @@ export const usePresenter = (): UsePresenterResult => {
     }, [id, token]);
 
     return {
-        loading: status === "loading",
+        body: status === "loaded" ? "timeline" : status,
         unknown: usersStatus === "loaded" && id !== ANONYMOUS_ID && user === null,
         listTo: `/admin/analytics${hash}`,
     };

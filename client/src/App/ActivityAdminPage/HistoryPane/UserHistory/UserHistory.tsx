@@ -7,12 +7,22 @@ import { PanelHeader } from "~/App/ActivityAdminPage/_components/PanelHeader/Pan
 import { AllUsersLink } from "./AllUsersLink/AllUsersLink";
 import { HistoryLoading } from "./HistoryLoading/HistoryLoading";
 import { HistoryMeta } from "./HistoryMeta/HistoryMeta";
+import { HistoryTimeline } from "./HistoryTimeline/HistoryTimeline";
 import { HistoryTitle } from "./HistoryTitle/HistoryTitle";
-import { usePresenter } from "./_logic/usePresenter";
+import { usePresenter, type HistoryBody } from "./_logic/usePresenter";
+
+// What the pane shows below its header, by where the history is.
+const BODIES = {
+    loading: HistoryLoading,
+    timeline: HistoryTimeline,
+    // Nothing yet: what to do about it comes with the next change.
+    failed: null,
+} satisfies Record<HistoryBody, FC | null>;
 
 // The history pane of design/v0.5 of the chosen user, `/admin/analytics/:id`: who, how many events, and what they did.
 export const UserHistory: FC = () => {
-    const { loading, unknown, listTo } = usePresenter();
+    const { body, unknown, listTo } = usePresenter();
+    const Body = BODIES[body];
 
     if (unknown) {
         return <Navigate to={listTo} replace />;
@@ -22,7 +32,7 @@ export const UserHistory: FC = () => {
             <AllUsersLink />
             <Panel label="History" flex="1">
                 <PanelHeader eyebrow="History · newest first" title={<HistoryTitle />} meta={<HistoryMeta />} />
-                <PanelBody>{loading && <HistoryLoading />}</PanelBody>
+                <PanelBody>{Body && <Body />}</PanelBody>
             </Panel>
         </Box>
     );
