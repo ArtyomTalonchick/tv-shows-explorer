@@ -62,6 +62,9 @@ server's routes. How the preferences are collected: `code-style.md`.
 
 - A route handler is a folder named by its method and path (`getFavorites`, `putFavoritesById`); the path itself is
   written only in the table of its level (`favorites.ts`). (#27)
+- A path of the API holds no word that the filter lists of ad blockers match (`analytics`, `track`, `collect`,
+  `beacon`…): a blocked request fails in the browser before it reaches the server, silently. A new path is checked
+  against EasyList, EasyPrivacy, the uBlock filters and AdGuard. (#132)
 - A route sets no cache header of its own (`Cache-Control: no-store` on one route): no route of the API is cached,
   and a route that clients poll is no exception. Caching, if it ever comes, is a task of its own that goes over
   every route. (#91) A `GET` that writes (`/api/flags/:name/set`) is the exception: it sets `Cache-Control: no-store`,

@@ -71,6 +71,11 @@ followed by hand. A new preference the owner states during a task is added when 
 - A name says what the value means for the user: a status `denied` (no access), not `invalid`; `status` rather than
   `content` for the state a page shows. (#99)
 
+- A subject has one name in the code, the API and the database: when the API names it otherwise, the whole subject
+  is renamed (`analytics` → `activity`: the shared schemas, the routes, the store, the Firestore collections, `lib`,
+  tasks, stores and the page). Only the text the user sees may keep its own word: the page still says «Analytics».
+  (#132)
+
 - A collection is walked by its own methods — `forEach`, `map`, `filter`, `reduce` — not by `for...of` or
   `for...in`; a test over several inputs is `it.each`. ESLint `no-restricted-syntax`. (#26)
 
