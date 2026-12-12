@@ -34,7 +34,7 @@ describe("POST /events", () => {
 
         expect(await post(JSON.stringify({ events }))).toEqual({ status: 204, text: "" });
         expect(activityStore.add).toHaveBeenCalledWith(events, [
-            { userKey: "4d2f8a1c-7e3b-4c5d-9a6f-0b1c2d3e4f5a", count: 2, lastAt: 200 },
+            { userKey: "4d2f8a1c-7e3b-4c5d-9a6f-0b1c2d3e4f5a", guest: true, count: 2, lastAt: 200 },
         ]);
     });
 

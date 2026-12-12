@@ -97,8 +97,8 @@ describe("activityStore", () => {
         const events = [event(100, "u1"), event(200, "g1", true)];
 
         await activityStore.add(events, [
-            { userKey: "u1", count: 1, lastAt: 100 },
-            { userKey: "anonymous", count: 1, lastAt: 200 },
+            { userKey: "u1", guest: false, count: 1, lastAt: 100 },
+            { userKey: "g1", guest: true, count: 1, lastAt: 200 },
         ]);
 
         expect(commits).toHaveBeenCalledTimes(1);
@@ -113,10 +113,14 @@ describe("activityStore", () => {
                 data: { ...events[1], expiresAt: { ms: NOW + 30 * DAY } },
                 options: undefined,
             },
-            { path: "activityUsers/u1", data: { count: { increment: 1 }, lastAt: 100 }, options: { merge: true } },
             {
-                path: "activityUsers/anonymous",
-                data: { count: { increment: 1 }, lastAt: 200 },
+                path: "activityUsers/u1",
+                data: { guest: false, count: { increment: 1 }, lastAt: 100 },
+                options: { merge: true },
+            },
+            {
+                path: "activityUsers/g1",
+                data: { guest: true, count: { increment: 1 }, lastAt: 200 },
                 options: { merge: true },
             },
         ]);

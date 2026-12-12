@@ -5,10 +5,11 @@ import { activityCollections } from "./activityCollections";
 // How long an event is kept after it was received: a TTL policy of Firestore on `expiresAt` removes it then.
 const KEEP_EVENTS_MS = 30 * 24 * 60 * 60 * 1000;
 
-// What one write adds to the summary of one user, named by `userKey` — the user's id, or the key of the anonymous
-// group: the number of events it adds, and the time of the latest of them, in ms since the epoch.
+// What one write adds to the summary of one user, named by `userKey` — the id of a user or of a guest: whether it is
+// a guest, the number of events it adds, and the time of the latest of them, in ms since the epoch.
 export type ActivitySummaryChange = {
     userKey: string;
+    guest: boolean;
     count: number;
     lastAt: number;
 };
@@ -32,10 +33,11 @@ const EVENT_FIELDS = ["name", "payload", "at", "sessionId", "userId", "guest"];
 // The activity events and a summary per user, in Firestore wherever the server runs, as the favorites are; reached by
 // the tasks of the `/api/activity` routes: `recordEvents` writes, `listActivityUsers` and `listUserEvents` read.
 // The tests mock Firestore. A document per event, `activityEvents/{autoId}`: the event as it came, and `expiresAt`; a
-// document per user, `activityUsers/{userKey}`: `count`, the number of its events, and `lastAt`, its last activity.
+// document per user, `activityUsers/{userKey}`: `guest`, whether it is a guest, `count`, the number of its events, and
+// `lastAt`, its last activity.
 export const activityStore = {
     // Adds the events and the change of each summary in one write: all of it or nothing. `count` grows by an
-    // increment, never by counting the events; `lastAt` is replaced by the change's.
+    // increment, never by counting the events; `guest` and `lastAt` are replaced by the change's.
     add: async (events: ActivityEvent[], changes: ActivitySummaryChange[]): Promise<void> => {
         const collections = activityCollections();
         const batch = collections.firestore.batch();
@@ -43,8 +45,9 @@ export const activityStore = {
         events.forEach((event) => {
             batch.set(collections.events.doc(), { ...event, expiresAt });
         });
-        changes.forEach(({ userKey, count, lastAt }) => {
-            batch.set(collections.users.doc(userKey), { count: FieldValue.increment(count), lastAt }, { merge: true });
+        changes.forEach(({ userKey, guest, count, lastAt }) => {
+            const summary = { guest, count: FieldValue.increment(count), lastAt };
+            batch.set(collections.users.doc(userKey), summary, { merge: true });
         });
         await batch.commit();
     },

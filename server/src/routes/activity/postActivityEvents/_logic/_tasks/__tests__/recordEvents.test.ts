@@ -28,17 +28,19 @@ describe("recordEvents", () => {
 
         await recordEvents(events);
 
-        expect(activityStore.add).toHaveBeenCalledWith(events, [{ userKey: ANNA, count: 3, lastAt: 300 }]);
+        expect(activityStore.add).toHaveBeenCalledWith(events, [
+            { userKey: ANNA, guest: false, count: 3, lastAt: 300 },
+        ]);
     });
 
-    it("counts the events of a guest who signed in midway to the guest and to the user apart", async () => {
+    it("counts the events of a guest who signed in midway to the guest, marked, and to the user", async () => {
         const events = [event(100, GUEST, true), event(200, GUEST, true), event(300, ANNA)];
 
         await recordEvents(events);
 
         expect(activityStore.add).toHaveBeenCalledWith(events, [
-            { userKey: GUEST, count: 2, lastAt: 200 },
-            { userKey: ANNA, count: 1, lastAt: 300 },
+            { userKey: GUEST, guest: true, count: 2, lastAt: 200 },
+            { userKey: ANNA, guest: false, count: 1, lastAt: 300 },
         ]);
     });
 });
