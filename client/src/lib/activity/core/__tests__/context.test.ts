@@ -53,6 +53,14 @@ describe("the context of the events", () => {
         expect(eventQueue.current.at(-1)?.payload).toEqual({ flags: { signUp: false } });
     });
 
+    it("compares an object of the context by its own values, at any depth", () => {
+        const context = { section: { list: { sort: "name", page: 1 }, view: "grid" } };
+        setContext(context);
+        setContext({ section: { list: { sort: "name", page: 2 }, view: "grid" } });
+
+        expect(eventQueue.current.at(-1)?.payload).toEqual({ section: { list: { page: 2 } } });
+    });
+
     it("tracks nothing when nothing changed", () => {
         setContext(CONTEXT);
         setContext({ ...CONTEXT, flags: { ...CONTEXT.flags } });
