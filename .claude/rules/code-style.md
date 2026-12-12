@@ -40,6 +40,9 @@ followed by hand. A new preference the owner states during a task is added when 
   `SessionResponse`, the tokens and the user), rather than the first one returning more than its name says. (#69)
   A function's name is a verb and differs from the value it returns, so a reader tells which is which:
   `getClickTrackingProps` returns `ClickTrackingProps`, never one name for both. (#134)
+  A function that reads every item of a kind says so in its name, apart from the one that reads one item:
+  `useAllFeatureFlags` next to `useFeatureFlag(name)`; not `getFeatureFlags` next to `getFeatureFlag`, one letter
+  apart. (#139)
 - A function type that more than one file names is one named type, not a signature repeated at each: `PresentChange`
   in `types/`, named for what it does in general, not for the one subject that needs it first. (#77)
 - A callback of a collection method with a body of its own — several lines, a wait, a condition — is a named function
@@ -108,6 +111,8 @@ followed by hand. A new preference the owner states during a task is added when 
   only types a generic core by the app's types is not such a layer: typing is its job. It is a typed instantiation
   of the core, not a new function: `export const getClickTrackingProps = getBaseClickTrackingProps<ClickTarget>`,
   with `type ClickTrackingProps = BaseClickTrackingProps<ClickTarget>`. (#134)
+  Nor is code moved out to a file or a function of its own only to prepare a later commit: it moves when a second
+  user comes (`queueEvents`, taken out of `trackEvent` for the context of a later step, was rolled back). (#139)
 - The state of a module that is not a store lives on `globalThis`, a holder per independent part, not one object
   that joins them: what the app hands in (`featureFlagsConfig`, set by `configureFeatureFlags`) apart from what the
   module keeps itself (`flagsPollingState`). (#127, replacing the one state object of #109) A function of the module
