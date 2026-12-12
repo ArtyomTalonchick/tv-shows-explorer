@@ -1,5 +1,4 @@
 import type { ActivityEvent } from "@tv-shows-explorer/shared";
-import { featureFlagsSchema } from "@tv-shows-explorer/shared";
 import { postActivityEvents } from "../postActivityEvents";
 
 const EVENT: ActivityEvent = {
@@ -8,7 +7,6 @@ const EVENT: ActivityEvent = {
     at: 1_765_000_000_000,
     sessionId: "6f1c1f0e-6a4b-4a4e-9a51-0b8f2f1c9d10",
     userId: null,
-    flags: featureFlagsSchema.parse({}),
 };
 
 describe("postActivityEvents", () => {

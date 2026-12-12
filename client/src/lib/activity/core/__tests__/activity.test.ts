@@ -34,7 +34,6 @@ describe("lib/activity", () => {
         sendingState.busy = false;
         configureActivity({
             getUserId: () => "user-1",
-            getFlags: () => ({ newSearch: true }),
             getSessionStartEvent,
             contextChangeEvent: "contextChanged",
             maxBatch: 100,
@@ -57,7 +56,7 @@ describe("lib/activity", () => {
         expect(sessionStorage.length).toBe(0);
     });
 
-    it("puts on each event the time, the session of the tab, the user and the flags of the moment", () => {
+    it("puts on each event the time, the session of the tab and the user of the moment", () => {
         trackEvent("pageViewed", { path: "/" });
 
         const [started, viewed] = eventQueue.current;
@@ -67,7 +66,6 @@ describe("lib/activity", () => {
             at: 1000,
             sessionId: started?.sessionId,
             userId: "user-1",
-            flags: { newSearch: true },
         });
         expect(viewed?.sessionId).toMatch(/^[0-9a-f-]{36}$/);
     });
@@ -96,7 +94,6 @@ describe("lib/activity", () => {
             getUserId: () => {
                 throw new Error("broken");
             },
-            getFlags: () => ({}),
             getSessionStartEvent,
             contextChangeEvent: "contextChanged",
             maxBatch: 100,
@@ -170,7 +167,6 @@ describe("lib/activity", () => {
         const sendAnyEvents = vi.fn<(events: unknown[]) => Promise<void>>().mockResolvedValue();
         configureActivity({
             getUserId: () => null,
-            getFlags: () => ({}),
             getSessionStartEvent,
             contextChangeEvent: "contextChanged",
             maxBatch: 100,

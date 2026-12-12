@@ -12,7 +12,6 @@ const started = (
     at: 1000,
     sessionId: SESSION_ID,
     userId: null,
-    flags: { showCard: "poster", signUp: true, announcement: null },
 });
 
 describe("formatSessionPlace", () => {

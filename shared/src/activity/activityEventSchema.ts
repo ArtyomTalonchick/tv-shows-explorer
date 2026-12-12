@@ -1,14 +1,12 @@
 import { z } from "zod";
-import { featureFlagsSchema } from "../featureFlags";
 import { activityEvents, type ActivityEventName } from "./activityEvents";
 
-// What every event carries besides its name and payload: when it happened (ms since the epoch), the tab's session,
-// the user (`null` for a guest) and the value of every feature flag at that moment.
+// What every event carries besides its name and payload: when it happened (ms since the epoch), the tab's session
+// and the user (`null` for a guest).
 const envelopeShape = {
     at: z.int().positive(),
     sessionId: z.uuid(),
     userId: z.uuid().nullable(),
-    flags: featureFlagsSchema,
 };
 
 // The schema of one event of the registry, by its name.

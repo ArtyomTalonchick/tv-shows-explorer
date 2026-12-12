@@ -27,7 +27,7 @@ export type StoredActivityEvent = {
 };
 
 // The fields of a stored event that make the event as it came: every one but `expiresAt`.
-const EVENT_FIELDS = ["name", "payload", "at", "sessionId", "userId", "flags"];
+const EVENT_FIELDS = ["name", "payload", "at", "sessionId", "userId"];
 
 // The activity events and a summary per user, in Firestore wherever the server runs, as the favorites are; reached by
 // the tasks of the `/api/activity` routes: `recordEvents` writes, `listActivityUsers` and `listUserEvents` read.

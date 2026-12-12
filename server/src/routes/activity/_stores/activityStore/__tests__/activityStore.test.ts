@@ -68,7 +68,6 @@ const event = (at: number, userId: string | null): ActivityEvent => ({
     at,
     sessionId: "6f1c2a7e-3b0d-4c8e-9f2a-1d5e7b9c0a43",
     userId,
-    flags: { showCard: "poster", signUp: true, announcement: null },
 });
 
 describe("activityStore", () => {
@@ -150,7 +149,7 @@ describe("activityStore", () => {
                 "activityEvents",
                 ["where", "userId", "==", userId],
                 ["orderBy", "at", "desc"],
-                ["select", "name", "payload", "at", "sessionId", "userId", "flags"],
+                ["select", "name", "payload", "at", "sessionId", "userId"],
                 ["limit", 50],
             ],
         ]);
@@ -166,7 +165,7 @@ describe("activityStore", () => {
                 "activityEvents",
                 ["where", "userId", "==", "u1"],
                 ["orderBy", "at", "desc"],
-                ["select", "name", "payload", "at", "sessionId", "userId", "flags"],
+                ["select", "name", "payload", "at", "sessionId", "userId"],
                 ["startAfter", "e2"],
                 ["limit", 50],
             ],

@@ -6,7 +6,7 @@ const MORNING = "11111111-8b4d-4e2a-9c7f-1a2b3c4d5e6f";
 const AFTERNOON = "22222222-8b4d-4e2a-9c7f-1a2b3c4d5e6f";
 const LATE = "33333333-8b4d-4e2a-9c7f-1a2b3c4d5e6f";
 
-const ENVELOPE = { userId: "u1", flags: { showCard: "poster", signUp: true, announcement: null } } as const;
+const ENVELOPE = { userId: "u1" } as const;
 
 const at = (day: number, hours: number, minutes: number): number => new Date(2026, 11, day, hours, minutes).getTime();
 

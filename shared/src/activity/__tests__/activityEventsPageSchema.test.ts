@@ -4,7 +4,6 @@ const event = {
     at: 1765200000000,
     sessionId: "3b241101-e2bb-4255-8caf-4136c566a962",
     userId: null,
-    flags: { showCard: "poster", signUp: true, announcement: null },
     name: "contextChanged",
     payload: { path: "/" },
 };

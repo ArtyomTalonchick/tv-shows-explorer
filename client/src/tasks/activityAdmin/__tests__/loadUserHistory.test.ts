@@ -13,7 +13,6 @@ const ANSWER: ActivityEventsPage = {
             at: 1000,
             sessionId: "3f2a6c1e-8b4d-4e2a-9c7f-1a2b3c4d5e6f",
             userId: null,
-            flags: { showCard: "poster", signUp: true, announcement: null },
         },
     ],
     next: null,

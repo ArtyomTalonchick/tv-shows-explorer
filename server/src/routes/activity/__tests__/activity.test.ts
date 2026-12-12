@@ -11,7 +11,6 @@ const event = (at: number, path = "/") => ({
     at,
     sessionId: "6f1c2a7e-3b0d-4c8e-9f2a-1d5e7b9c0a43",
     userId: null,
-    flags: { showCard: "poster", signUp: true, announcement: null },
 });
 
 // Sends the body as JSON, with no token: the route needs none.

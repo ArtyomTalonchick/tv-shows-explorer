@@ -19,7 +19,6 @@ describe("the context of the events", () => {
         activityContextState.sent = null;
         configureActivity({
             getUserId: () => null,
-            getFlags: () => ({}),
             getSessionStartEvent: () => ({ name: "sessionStarted", payload: {} }),
             contextChangeEvent: "contextChanged",
             maxBatch: 100,
