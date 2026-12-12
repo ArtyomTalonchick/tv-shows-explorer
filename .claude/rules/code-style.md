@@ -38,6 +38,8 @@ followed by hand. A new preference the owner states during a task is added when 
 - A function's name and its return type say the same thing: `issueTokens` returns `SessionTokens`. When callers
   need more than that, a second function adds it under its own name and type (`startSession` returns
   `SessionResponse`, the tokens and the user), rather than the first one returning more than its name says. (#69)
+  A function's name is a verb and differs from the value it returns, so a reader tells which is which:
+  `getClickTrackingProps` returns `ClickTrackingProps`, never one name for both. (#134)
 - A function type that more than one file names is one named type, not a signature repeated at each: `PresentChange`
   in `types/`, named for what it does in general, not for the one subject that needs it first. (#77)
 - A callback of a collection method with a body of its own — several lines, a wait, a condition — is a named function
@@ -69,7 +71,8 @@ followed by hand. A new preference the owner states during a task is added when 
   than one place (`hasShows(answer)`, `const asked = next === query && answered`). (#55)
 
 - A name says what the value means for the user: a status `denied` (no access), not `invalid`; `status` rather than
-  `content` for the state a page shows. (#99)
+  `content` for the state a page shows. (#99) A name says what the value is where it is read: the props that report
+  a click are `clickTrackingProps` in a View, not `activity`, which names the subject and not the value. (#134)
 
 - A subject has one name in the code, the API and the database: when the API names it otherwise, the whole subject
   is renamed (`analytics` → `activity`: the shared schemas, the routes, the store, the Firestore collections, `lib`,
@@ -101,7 +104,10 @@ followed by hand. A new preference the owner states during a task is added when 
   queue, no store of pending requests. (#41)
 - No layer with nothing of its own: no object that only groups functions under one name (`flag.choice` over
   `choiceFlag`), and no general function that the code calls once and exports only for a test (a schema builder
-  taking any registry): the code is written for the one case it has, inline in its file. (#89)
+  taking any registry): the code is written for the one case it has, inline in its file. (#89) An adapter that
+  only types a generic core by the app's types is not such a layer: typing is its job. It is a typed instantiation
+  of the core, not a new function: `export const getClickTrackingProps = getBaseClickTrackingProps<ClickTarget>`,
+  with `type ClickTrackingProps = BaseClickTrackingProps<ClickTarget>`. (#134)
 - The state of a module that is not a store lives on `globalThis`, a holder per independent part, not one object
   that joins them: what the app hands in (`featureFlagsConfig`, set by `configureFeatureFlags`) apart from what the
   module keeps itself (`flagsPollingState`). (#127, replacing the one state object of #109) A function of the module
