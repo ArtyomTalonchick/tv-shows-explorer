@@ -28,14 +28,16 @@ describe("UserMenu", () => {
         expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
 
-    it("opens the full email and «Sign out», which signs the user out", async () => {
+    it("opens the full email and «Sign out», marked for tracking, which signs the user out", async () => {
         fireEvent.click(trigger());
 
         const menu = await screen.findByRole("menu");
         expect(menu).toHaveTextContent("Signed in as");
         expect(menu).toHaveTextContent("anna@example.com");
 
-        fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+        const signOutItem = screen.getByRole("menuitem", { name: "Sign out" });
+        expect(signOutItem).toHaveAttribute("data-activity", "signOut");
+        fireEvent.click(signOutItem);
 
         await vi.waitFor(() => expect(sessionStore.getState()).toEqual(NO_SESSION));
     });

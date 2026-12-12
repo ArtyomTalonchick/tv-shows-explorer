@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+- The analytics now see the presses of the favourites button and of «Sign out».
+
 ## 0.5.0 — 2026-12-11
 
 - The admin area has an Analytics page: the users with activity, the anonymous visitors apart, and the history of

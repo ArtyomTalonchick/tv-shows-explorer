@@ -3,6 +3,8 @@
 export const CLICK_TARGETS = [
     // The button that opens the favourites list.
     "favoritesOpener",
+    // «Sign out» in the user's menu.
+    "signOut",
 ] as const;
 
 export type ClickTarget = (typeof CLICK_TARGETS)[number];

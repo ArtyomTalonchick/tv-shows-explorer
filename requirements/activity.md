@@ -36,6 +36,7 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    | `queryTyped` | `query`: the query, trimmed | Typing stopped, and the query is searched for |
    | `searchDone` | `query`; `found`: the number of the shows found, 0 when nothing was found | The answer of a search is shown |
    | `searchFailed` | `query`; `reason`: `connection`, `tvmaze` or `server` | The failure of a search is shown |
+   | `clicked` | `target`: the control, by the list of targets; `data`: what its tracking attributes tell | A marked control was clicked |
 
    `sessionStarted` names the device by its screen: a touch screen (`pointer: coarse`) is a `phone`, a tablet's too;
    the app runs installed when it is shown standalone (`display-mode: standalone`, or `navigator.standalone` on iOS).
@@ -53,7 +54,14 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
      owner's;
    - `sessionStarted` once per session of the tab, before its first event; a tab that tracks nothing — one that only
      shows the admin area — starts no session. The session is kept in the tab (`sessionStorage`): a reload keeps
-     it, closing the tab ends it.
+     it, closing the tab ends it;
+   - `clicked` for a press of a marked control, by mouse, touch or keyboard (#134). The targets are listed in the
+     shared package (`CLICK_TARGETS` of `shared/src/activity/clickTargets.ts`), each with a comment that names its
+     control: the button that opens the favourites (`favoritesOpener`) and «Sign out» in the user's menu (`signOut`).
+     A control is marked by the props of `getClickTrackingProps(target, data)` spread on it: `data-activity` names
+     the target, and a `data-activity-*` attribute holds each field of `data` (`showId` as `data-activity-show-id`).
+     One listener of the whole page reads the closest marked element around the clicked one, and only its tracking
+     attributes, never its text or its value.
 
    The events wait in a queue and go every 5 s, a batch at a time, and the whole queue at once when the tab is
    hidden, as it may be closing. A batch that fails goes back to the front of the queue and is sent again; the
@@ -131,6 +139,10 @@ page:
 - An address with an id that is neither `anonymous` nor a user of the list — a mistyped link, or a user whose
   events are gone — is replaced by the list, `/admin/analytics`, once the users are read. (#126)
 - A session that runs past midnight belongs to the day of its first event. (#126)
+- A click inside a marked control — on its icon or its text — is the control's click. A click that the control stops
+  (`stopPropagation`) is still reported: the listener hears it on the way down, before the control. (#134)
+- A marked element whose target the list does not name is refused by the schema on the client and never sent; the
+  typecheck already refuses such a target in the app's code. (#134)
 
 ## Decisions
 
@@ -191,3 +203,12 @@ page:
   the page goes back to the list: that answer then changes nothing. Accepted: only a wrong link does it. (#126)
 - The page never handles a refused token: the admin area checks it once, and a failure of the page's own reads
   shows its own failed state with Retry. (#126)
+- A click is reported by marking its control, not by a `trackEvent` call in each handler: a mark is data in the
+  markup, which no handler has to remember, and a click the handler never sees — a control that stops it — is still
+  heard. One listener on `window`, in the capture phase, reads every mark. (#134)
+- The mark is a data attribute, `data-activity`, rather than a prop of each component: any element takes it, of
+  the ui-kit or of Chakra, and the listener reads it from the DOM with no knowledge of the components. (#134)
+- `lib/activity` knows no target: its core makes the props of any target (`getBaseClickTrackingProps`), and its
+  adapter only types it by the list of the shared package (`getClickTrackingProps =
+  getBaseClickTrackingProps<ClickTarget>`), so a target the server would refuse is a type error. (#134)
+- The page shows a click as «Clicked favoritesOpener» until the rows of the events are written in #131. (#134)
