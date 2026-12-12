@@ -11,16 +11,17 @@ const started = (
     payload: { device, installed },
     at: 1000,
     sessionId: SESSION_ID,
-    userId: null,
+    userId: "4d2f8a1c-7e3b-4c5d-9a6f-0b1c2d3e4f5a",
+    guest: true,
 });
 
 describe("formatSessionPlace", () => {
     it.each([
-        ["a user on an installed desktop app", "u1", started("desktop", true), "Desktop · the installed app"],
-        ["a guest on a phone browser", null, started("phone", false), "Visitor 9f3a · Phone · in the browser"],
-        ["a guest whose start is not loaded yet", null, null, "Visitor 9f3a"],
-        ["a user whose start is not loaded yet", "u1", null, null],
-    ])("says who and where for %s", (_, userId, start, expected) => {
-        expect(formatSessionPlace({ sessionId: SESSION_ID, userId, started: start })).toBe(expected);
+        ["a user on an installed desktop app", false, started("desktop", true), "Desktop · the installed app"],
+        ["a guest on a phone browser", true, started("phone", false), "Visitor 9f3a · Phone · in the browser"],
+        ["a guest whose start is not loaded yet", true, null, "Visitor 9f3a"],
+        ["a user whose start is not loaded yet", false, null, null],
+    ])("says who and where for %s", (_, guest, start, expected) => {
+        expect(formatSessionPlace({ sessionId: SESSION_ID, guest, started: start })).toBe(expected);
     });
 });

@@ -3,7 +3,8 @@ import { activityBatchSchema } from "../activityBatchSchema";
 const event = {
     at: 1765200000000,
     sessionId: "3b241101-e2bb-4255-8caf-4136c566a962",
-    userId: null,
+    userId: "4d2f8a1c-7e3b-4c5d-9a6f-0b1c2d3e4f5a",
+    guest: true,
     name: "contextChanged",
     payload: { path: "/" },
 };

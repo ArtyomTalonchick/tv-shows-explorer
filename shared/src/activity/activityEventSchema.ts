@@ -2,11 +2,12 @@ import { z } from "zod";
 import { activityEvents, type ActivityEventName } from "./activityEvents";
 
 // What every event carries besides its name and payload: when it happened (ms since the epoch), the tab's session
-// and the user (`null` for a guest).
+// and the user — the signed-in user's id, or the id of the browser's guest — and whether it is a guest.
 const envelopeShape = {
     at: z.int().positive(),
     sessionId: z.uuid(),
-    userId: z.uuid().nullable(),
+    userId: z.uuid(),
+    guest: z.boolean(),
 };
 
 // The schema of one event of the registry, by its name.

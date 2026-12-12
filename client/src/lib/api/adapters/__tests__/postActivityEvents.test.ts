@@ -6,7 +6,8 @@ const EVENT: ActivityEvent = {
     payload: { path: "/" },
     at: 1_765_000_000_000,
     sessionId: "6f1c1f0e-6a4b-4a4e-9a51-0b8f2f1c9d10",
-    userId: null,
+    userId: "4d2f8a1c-7e3b-4c5d-9a6f-0b1c2d3e4f5a",
+    guest: true,
 };
 
 describe("postActivityEvents", () => {

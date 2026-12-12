@@ -5,6 +5,7 @@ const envelope = {
     at: 1765200000000,
     sessionId: "3b241101-e2bb-4255-8caf-4136c566a962",
     userId: "9a7b5c3d-1e2f-4a6b-8c0d-2e4f6a8b0c1d",
+    guest: false,
 };
 
 describe("activityEventSchema", () => {
@@ -23,9 +24,9 @@ describe("activityEventSchema", () => {
         expect(activityEventSchema.parse({ ...envelope, ...event })).toEqual({ ...envelope, ...event });
     });
 
-    it("reads an event of a guest", () => {
-        const event = { ...envelope, userId: null, name: "contextChanged", payload: { path: "/" } };
-        expect(activityEventSchema.parse(event).userId).toBeNull();
+    it("reads an event of a guest, named by the id of the guest", () => {
+        const event = { ...envelope, guest: true, name: "contextChanged", payload: { path: "/" } };
+        expect(activityEventSchema.parse(event)).toMatchObject({ userId: envelope.userId, guest: true });
     });
 
     it("drops a flag of a change of the context that the registry does not list", () => {
@@ -47,13 +48,17 @@ describe("activityEventSchema", () => {
         expect(activityEventSchema.safeParse({ ...envelope, ...event }).success).toBe(false);
     });
 
-    it.each([{ at: 0 }, { at: "2026-12-08" }, { sessionId: "tab-1" }, { userId: undefined }, { userId: "anonymous" }])(
-        "fails on the wrong envelope %j",
-        (wrong) => {
-            const event = { ...envelope, name: "contextChanged", payload: { path: "/" }, ...wrong };
-            expect(activityEventSchema.safeParse(event).success).toBe(false);
-        },
-    );
+    it.each([
+        { at: 0 },
+        { at: "2026-12-08" },
+        { sessionId: "tab-1" },
+        { userId: null },
+        { userId: "anonymous" },
+        { guest: undefined },
+    ])("fails on the wrong envelope %j", (wrong) => {
+        const event = { ...envelope, name: "contextChanged", payload: { path: "/" }, ...wrong };
+        expect(activityEventSchema.safeParse(event).success).toBe(false);
+    });
 
     it("gives the type of each event from the registry", () => {
         expectTypeOf<Extract<ActivityEvent, { name: "sessionStarted" }>["payload"]>().toEqualTypeOf<{

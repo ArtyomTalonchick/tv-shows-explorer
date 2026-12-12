@@ -28,6 +28,7 @@ describe("lib/activity", () => {
         vi.useFakeTimers();
         vi.setSystemTime(1000);
         sessionStorage.clear();
+        localStorage.clear();
         sendEvents.mockReset();
         sendEvents.mockResolvedValue(undefined);
         eventQueue.current = [];
@@ -69,6 +70,7 @@ describe("lib/activity", () => {
             at: 1001,
             sessionId: started?.sessionId,
             userId: "user-1",
+            guest: false,
         });
         expect(viewed?.sessionId).toMatch(/^[0-9a-f-]{36}$/);
     });
@@ -99,6 +101,26 @@ describe("lib/activity", () => {
         trackEvent("pageViewed", { path: "/" });
 
         expect(eventQueue.current.map((event) => [event.name, event.sessionId])).toEqual([["pageViewed", sessionId]]);
+    });
+
+    it("names a guest by an id the browser keeps for the next tabs and visits", () => {
+        configureActivity({
+            getUserId: () => null,
+            getSessionStartEvent,
+            contextChangeEvent: "contextChanged",
+            maxBatch: 100,
+            eventSchema,
+            sendEvents,
+        });
+        trackEvent("pageViewed", { path: "/" });
+        sessionStorage.clear();
+        trackEvent("pageViewed", { path: "/" });
+
+        const guestIds = eventQueue.current.map(({ userId }) => userId);
+        expect(new Set(guestIds).size).toBe(1);
+        expect(guestIds[0]).toMatch(/^[0-9a-f-]{36}$/);
+        expect(eventQueue.current.every(({ guest }) => guest)).toBe(true);
+        expect(localStorage.getItem("activityGuest")).toBe(JSON.stringify(guestIds[0]));
     });
 
     it("never throws, even when reading the user fails", () => {

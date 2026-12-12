@@ -4,8 +4,8 @@ type SessionStarted = Extract<ActivityEvent, { name: "sessionStarted" }>;
 
 type FormatSessionPlaceParams = {
     sessionId: string;
-    // Null for a guest's session.
-    userId: string | null;
+    // The session is a guest's.
+    guest: boolean;
     // The `sessionStarted` of the session, null until it is loaded.
     started: SessionStarted | null;
 };
@@ -26,8 +26,8 @@ const formatDevice = ({ payload }: SessionStarted): string => {
 
 // Who and where, as the head of a session says it: «Visitor 9f3a · Phone · in the browser»,
 // «Desktop · the installed app»; null when there is nothing to say yet.
-export const formatSessionPlace = ({ sessionId, userId, started }: FormatSessionPlaceParams): string | null => {
-    const visitor = userId === null ? formatVisitor(sessionId) : null;
+export const formatSessionPlace = ({ sessionId, guest, started }: FormatSessionPlaceParams): string | null => {
+    const visitor = guest ? formatVisitor(sessionId) : null;
     const device = started ? formatDevice(started) : null;
     const parts = [visitor, device].filter((part) => part !== null);
 

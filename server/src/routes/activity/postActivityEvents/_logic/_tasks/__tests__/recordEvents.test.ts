@@ -7,13 +7,15 @@ vi.mock("~/routes/activity/_stores/activityStore/activityStore", () => {
 });
 
 const ANNA = "9a7b5c3d-1e2f-4a6b-8c0d-2e4f6a8b0c1d";
+const GUEST = "4d2f8a1c-7e3b-4c5d-9a6f-0b1c2d3e4f5a";
 
-const event = (at: number, userId: string | null): ActivityEvent => ({
+const event = (at: number, userId: string, guest = false): ActivityEvent => ({
     name: "contextChanged",
     payload: { path: "/" },
     at,
     sessionId: "6f1c2a7e-3b0d-4c8e-9f2a-1d5e7b9c0a43",
     userId,
+    guest,
 });
 
 describe("recordEvents", () => {
@@ -29,13 +31,13 @@ describe("recordEvents", () => {
         expect(activityStore.add).toHaveBeenCalledWith(events, [{ userKey: ANNA, count: 3, lastAt: 300 }]);
     });
 
-    it("counts the events of guests to the anonymous group, apart from the user's", async () => {
-        const events = [event(100, null), event(200, null), event(300, ANNA)];
+    it("counts the events of a guest who signed in midway to the guest and to the user apart", async () => {
+        const events = [event(100, GUEST, true), event(200, GUEST, true), event(300, ANNA)];
 
         await recordEvents(events);
 
         expect(activityStore.add).toHaveBeenCalledWith(events, [
-            { userKey: "anonymous", count: 2, lastAt: 200 },
+            { userKey: GUEST, count: 2, lastAt: 200 },
             { userKey: ANNA, count: 1, lastAt: 300 },
         ]);
     });

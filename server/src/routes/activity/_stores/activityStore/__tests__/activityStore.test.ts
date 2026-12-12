@@ -62,12 +62,13 @@ vi.mock("firebase-admin/firestore", () => {
 const NOW = Date.UTC(2026, 11, 9);
 const DAY = 24 * 60 * 60 * 1000;
 
-const event = (at: number, userId: string | null): ActivityEvent => ({
+const event = (at: number, userId: string, guest = false): ActivityEvent => ({
     name: "contextChanged",
     payload: { path: "/" },
     at,
     sessionId: "6f1c2a7e-3b0d-4c8e-9f2a-1d5e7b9c0a43",
     userId,
+    guest,
 });
 
 describe("activityStore", () => {
@@ -86,14 +87,14 @@ describe("activityStore", () => {
     it("starts Firebase on the first call, not on import, and only once", async () => {
         expect(initializeApp).not.toHaveBeenCalled();
 
-        await activityStore.add([event(1, null)], []);
-        await activityStore.add([event(2, null)], []);
+        await activityStore.add([event(1, "g1", true)], []);
+        await activityStore.add([event(2, "g1", true)], []);
 
         expect(initializeApp).toHaveBeenCalledTimes(1);
     });
 
     it("writes the events and the summaries in one batch, the events kept for 30 days", async () => {
-        const events = [event(100, "u1"), event(200, null)];
+        const events = [event(100, "u1"), event(200, "g1", true)];
 
         await activityStore.add(events, [
             { userKey: "u1", count: 1, lastAt: 100 },
@@ -138,18 +139,21 @@ describe("activityStore", () => {
         { case: "a user", userId: "u1" },
         { case: "the guests", userId: null },
     ])("lists the events of $case, the newest first, with no expiresAt, each with its document", async ({ userId }) => {
-        stored.push({ id: "e2", data: event(200, userId) }, { id: "e1", data: event(100, userId) });
+        // The stored events of the guests carry a guest's id: the query is all that tells them apart.
+        const stored200 = event(200, userId ?? "g1", userId === null);
+        const stored100 = event(100, userId ?? "g1", userId === null);
+        stored.push({ id: "e2", data: stored200 }, { id: "e1", data: stored100 });
 
         expect(await activityStore.listEvents(userId, null, 50)).toEqual([
-            { id: "e2", event: event(200, userId) },
-            { id: "e1", event: event(100, userId) },
+            { id: "e2", event: stored200 },
+            { id: "e1", event: stored100 },
         ]);
         expect(queries).toEqual([
             [
                 "activityEvents",
                 ["where", "userId", "==", userId],
                 ["orderBy", "at", "desc"],
-                ["select", "name", "payload", "at", "sessionId", "userId"],
+                ["select", "name", "payload", "at", "sessionId", "userId", "guest"],
                 ["limit", 50],
             ],
         ]);
@@ -165,7 +169,7 @@ describe("activityStore", () => {
                 "activityEvents",
                 ["where", "userId", "==", "u1"],
                 ["orderBy", "at", "desc"],
-                ["select", "name", "payload", "at", "sessionId", "userId"],
+                ["select", "name", "payload", "at", "sessionId", "userId", "guest"],
                 ["startAfter", "e2"],
                 ["limit", 50],
             ],
