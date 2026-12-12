@@ -4,7 +4,7 @@ import { getActivityUsersByIdEvents } from "../getActivityUsersByIdEvents";
 const ANSWER: ActivityEventsPage = {
     events: [
         {
-            name: "pageViewed",
+            name: "contextChanged",
             payload: { path: "/" },
             at: 1000,
             sessionId: "3f2a6c1e-8b4d-4e2a-9c7f-1a2b3c4d5e6f",

@@ -5,7 +5,7 @@ const event = {
     sessionId: "3b241101-e2bb-4255-8caf-4136c566a962",
     userId: null,
     flags: { showCard: "poster", signUp: true, announcement: null },
-    name: "pageViewed",
+    name: "contextChanged",
     payload: { path: "/" },
 };
 

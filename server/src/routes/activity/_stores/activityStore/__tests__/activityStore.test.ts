@@ -63,7 +63,7 @@ const NOW = Date.UTC(2026, 11, 9);
 const DAY = 24 * 60 * 60 * 1000;
 
 const event = (at: number, userId: string | null): ActivityEvent => ({
-    name: "pageViewed",
+    name: "contextChanged",
     payload: { path: "/" },
     at,
     sessionId: "6f1c2a7e-3b0d-4c8e-9f2a-1d5e7b9c0a43",

@@ -1,10 +1,10 @@
 import { Flex } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Navigate, Route, Routes } from "react-router";
-import { PageViewTracker } from "~/lib/activity";
 import { Toaster } from "~/ui-kit/Toaster/Toaster";
 import { AdminLayout } from "./AdminLayout/AdminLayout";
 import { ActivityAdminPage } from "./ActivityAdminPage/ActivityAdminPage";
+import { ActivityContextTracker } from "./ActivityContextTracker/ActivityContextTracker";
 import { AnnouncementBanner } from "./AnnouncementBanner/AnnouncementBanner";
 import { FavoritesDrawer } from "./FavoritesDrawer/FavoritesDrawer";
 import { FlagsAdminPage } from "./FlagsAdminPage/FlagsAdminPage";
@@ -19,7 +19,8 @@ import { usePresenter } from "./_logic/usePresenter";
 // pages for a signed-in user. The pages of the admin area lie under a layout route of their own, and `/admin` alone
 // is an unknown address. The pages lie in one layout route, which animates a change of the page; the banner lies
 // outside it and stays. The two fill the viewport together: a page takes the height the banner leaves, so the banner
-// adds no scroll. Each page opened is reported as activity, but those of the admin area, which are the owner's.
+// adds no scroll. The page and the flags are told to the activity as the context of its events, but on the pages of
+// the admin area, which are the owner's.
 export const App: FC = () => {
     const { isSignedIn } = usePresenter();
 
@@ -43,7 +44,7 @@ export const App: FC = () => {
             </Flex>
             <FavoritesDrawer />
             <Toaster />
-            <PageViewTracker untrackedPrefix="/admin" />
+            <ActivityContextTracker />
         </>
     );
 };

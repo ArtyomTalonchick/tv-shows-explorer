@@ -54,7 +54,6 @@ const EVENT_TEXTS: EventTexts = {
     sessionStarted: () => "Started a session",
     contextChanged: describeContextChange,
     clicked: ({ target }) => `Clicked ${target}`,
-    pageViewed: ({ path }) => describePage(path),
     searchOpened: () => "Opened the search field",
     queryTyped: ({ query }) => `Typed “${query}”`,
     searchDone: ({ query, found }) => `Searched for “${query}” — ${describeFound(found)}`,

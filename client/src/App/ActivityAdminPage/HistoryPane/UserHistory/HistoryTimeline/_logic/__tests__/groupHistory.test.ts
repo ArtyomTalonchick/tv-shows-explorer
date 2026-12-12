@@ -20,7 +20,7 @@ const startedAt = (sessionId: string, time: number): ActivityEvent => ({
 
 const viewedAt = (sessionId: string, time: number, path: string): ActivityEvent => ({
     ...ENVELOPE,
-    name: "pageViewed",
+    name: "contextChanged",
     payload: { path },
     at: time,
     sessionId,

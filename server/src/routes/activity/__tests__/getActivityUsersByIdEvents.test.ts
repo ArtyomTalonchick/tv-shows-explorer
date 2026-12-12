@@ -10,7 +10,7 @@ const USER_ID = "3b241101-e2bb-4255-8caf-4136c566a962";
 const BEFORE = "kQ2m8xYbT4fN1pLz7cRd";
 
 const event = (at: number): ActivityEvent => ({
-    name: "pageViewed",
+    name: "contextChanged",
     payload: { path: "/" },
     at,
     sessionId: "6f1c2a7e-3b0d-4c8e-9f2a-1d5e7b9c0a43",

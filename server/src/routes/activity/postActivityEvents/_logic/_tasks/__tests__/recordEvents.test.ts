@@ -9,7 +9,7 @@ vi.mock("~/routes/activity/_stores/activityStore/activityStore", () => {
 const ANNA = "9a7b5c3d-1e2f-4a6b-8c0d-2e4f6a8b0c1d";
 
 const event = (at: number, userId: string | null): ActivityEvent => ({
-    name: "pageViewed",
+    name: "contextChanged",
     payload: { path: "/" },
     at,
     sessionId: "6f1c2a7e-3b0d-4c8e-9f2a-1d5e7b9c0a43",

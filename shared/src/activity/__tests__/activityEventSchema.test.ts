@@ -15,7 +15,6 @@ describe("activityEventSchema", () => {
         { name: "contextChanged", payload: { flags: { signUp: false } } },
         { name: "contextChanged", payload: { path: "/sign-in" } },
         { name: "clicked", payload: { target: "favoritesOpener", data: { place: "hero" } } },
-        { name: "pageViewed", payload: { path: "/sign-in" } },
         { name: "searchDone", payload: { query: "office", found: 0 } },
         { name: "searchFailed", payload: { query: "dark", reason: "tvmaze" } },
     ])("reads the event $name", (event) => {
@@ -23,12 +22,12 @@ describe("activityEventSchema", () => {
     });
 
     it("reads an event of a guest", () => {
-        const event = { ...envelope, userId: null, name: "pageViewed", payload: { path: "/" } };
+        const event = { ...envelope, userId: null, name: "contextChanged", payload: { path: "/" } };
         expect(activityEventSchema.parse(event).userId).toBeNull();
     });
 
     it("gives a missing flag its default", () => {
-        const event = { ...envelope, flags: {}, name: "pageViewed", payload: { path: "/" } };
+        const event = { ...envelope, flags: {}, name: "contextChanged", payload: { path: "/" } };
         expect(activityEventSchema.parse(event).flags).toEqual(envelope.flags);
     });
 
@@ -44,8 +43,6 @@ describe("activityEventSchema", () => {
         { name: "sessionStarted", payload: { device: "phone" } },
         { name: "clicked", payload: { target: "somewhere", data: {} } },
         { name: "clicked", payload: { target: "favoritesOpener", data: { count: 3 } } },
-        { name: "pageViewed", payload: { path: "sign-in" } },
-        { name: "pageViewed", payload: { device: "phone", installed: true } },
         { name: "searchDone", payload: { query: "office", found: -1 } },
         { name: "searchFailed", payload: { query: "dark", reason: "timeout" } },
         { name: "showOpened", payload: {} },
@@ -61,7 +58,7 @@ describe("activityEventSchema", () => {
         { userId: "anonymous" },
         { flags: { signUp: "yes" } },
     ])("fails on the wrong envelope %j", (wrong) => {
-        const event = { ...envelope, name: "pageViewed", payload: { path: "/" }, ...wrong };
+        const event = { ...envelope, name: "contextChanged", payload: { path: "/" }, ...wrong };
         expect(activityEventSchema.safeParse(event).success).toBe(false);
     });
 
@@ -70,12 +67,10 @@ describe("activityEventSchema", () => {
             device: "desktop" | "phone";
             installed: boolean;
         }>();
-        expectTypeOf<Extract<ActivityEvent, { name: "pageViewed" }>["payload"]>().toEqualTypeOf<{ path: string }>();
         expectTypeOf<ActivityEvent["name"]>().toEqualTypeOf<
             | "sessionStarted"
             | "contextChanged"
             | "clicked"
-            | "pageViewed"
             | "searchOpened"
             | "queryTyped"
             | "searchDone"

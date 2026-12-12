@@ -8,7 +8,6 @@ describe("describeEvent", () => {
     });
 
     it.each([
-        [{ path: "/sign-in" }, "Opened the sign-in page"],
         [{ flags: { signUp: false } }, "Flags: signUp = false"],
         [
             { path: "/", flags: { showCard: "poster" as const, announcement: null } },
@@ -30,7 +29,7 @@ describe("describeEvent", () => {
         ["/sign-up", "Opened the sign-up page"],
         ["/somewhere", "Opened /somewhere"],
     ])("names the page opened at %s", (path, expected) => {
-        expect(describeEvent({ name: "pageViewed", payload: { path } })).toBe(expected);
+        expect(describeEvent({ name: "contextChanged", payload: { path } })).toBe(expected);
     });
 
     it("says that the search was opened", () => {

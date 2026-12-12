@@ -1,7 +1,7 @@
 import { activityEventSchema, MAX_ACTIVITY_BATCH, type ActivityEventName } from "@tv-shows-explorer/shared";
 import { configureActivity, listenToClicks } from "~/lib/activity";
 import { postActivityEvents } from "~/lib/api";
-import { getFeatureFlags } from "~/lib/featureFlags";
+import { getAllFeatureFlags } from "~/lib/featureFlags";
 import { getUser } from "~/stores/sessionStore";
 import { getSessionStartedEvent } from "./getSessionStartedEvent";
 
@@ -12,13 +12,13 @@ import { getSessionStartedEvent } from "./getSessionStartedEvent";
 export const connectActivity = (): void => {
     configureActivity({
         getUserId: () => getUser()?.id ?? null,
-        getFlags: getFeatureFlags,
+        getFlags: getAllFeatureFlags,
         getSessionStartEvent: getSessionStartedEvent,
         contextChangeEvent: "contextChanged" satisfies ActivityEventName,
         maxBatch: MAX_ACTIVITY_BATCH,
         eventSchema: activityEventSchema,
         sendEvents: (events) => postActivityEvents({ events }),
-        context: { path: window.location.pathname, flags: getFeatureFlags() },
+        context: { path: window.location.pathname, flags: getAllFeatureFlags() },
     });
     listenToClicks();
 };

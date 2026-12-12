@@ -26,8 +26,6 @@ export const activityEvents = {
     contextChanged: z.object({ path: z.string().startsWith("/").optional(), flags: flagChangesSchema.optional() }),
     // A marked control was clicked: which one, and what its tracking attributes tell — never its text or its value.
     clicked: z.object({ target: z.enum(CLICK_TARGETS), data: z.record(z.string(), z.string()) }),
-    // A page was opened, by its address.
-    pageViewed: z.object({ path: z.string().startsWith("/") }),
     // The search was opened: the start screen gave way to the results screen.
     searchOpened: z.object({}),
     // The user typed a query and stopped: the query searched for, trimmed.
