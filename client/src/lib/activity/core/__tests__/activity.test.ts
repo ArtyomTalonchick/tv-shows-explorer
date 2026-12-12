@@ -3,6 +3,7 @@ import { activityConfig } from "../config/activityConfig";
 import { configureActivity } from "../config";
 import { eventQueue } from "../trackEvent/queue/eventQueue";
 import { sendingState } from "../trackEvent/scheduleSending/sendingState";
+import { eventTimeState } from "../trackEvent/eventTimeState";
 import { trackEvent } from "../trackEvent/trackEvent";
 
 const SEND_INTERVAL = 5000;
@@ -32,6 +33,7 @@ describe("lib/activity", () => {
         eventQueue.current = [];
         sendingState.scheduled = false;
         sendingState.busy = false;
+        eventTimeState.last = 0;
         configureActivity({
             getUserId: () => "user-1",
             getSessionStartEvent,
@@ -63,11 +65,21 @@ describe("lib/activity", () => {
         expect(viewed).toEqual({
             name: "pageViewed",
             payload: { path: "/" },
-            at: 1000,
+            // A millisecond after `sessionStarted`, tracked at the same moment.
+            at: 1001,
             sessionId: started?.sessionId,
             userId: "user-1",
         });
         expect(viewed?.sessionId).toMatch(/^[0-9a-f-]{36}$/);
+    });
+
+    it("gives each event of the tab a later time than the one before, when the clock has not moved", () => {
+        trackEvent("pageViewed", { path: "/" });
+        trackEvent("pageViewed", { path: "/sign-in" });
+        vi.setSystemTime(2000);
+        trackEvent("pageViewed", { path: "/" });
+
+        expect(eventQueue.current.map(({ at }) => at)).toEqual([1000, 1001, 1002, 2000]);
     });
 
     it("tracks the start of the session once, before the first event, and keeps it in the tab for a reload", () => {

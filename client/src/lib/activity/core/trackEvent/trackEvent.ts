@@ -1,13 +1,17 @@
 import { getActivityConfig } from "../config";
-import type { TrackableEvent, TrackedEvent } from "../TrackedEvent";
+import type { TrackableEvent } from "../TrackedEvent";
 import { pushToQueue } from "./queue";
 import { scheduleSending } from "./scheduleSending/scheduleSending";
+import { eventTimeState } from "./eventTimeState";
 import { getSession } from "./getSession";
 
-// The event with the envelope of this moment.
-const toTrackedEvent = ({ name, payload }: TrackableEvent, sessionId: string): TrackedEvent => {
+// Puts the event into the queue with the envelope of this moment. Its time is later than the time of the tab's last
+// event, by 1 ms when the clock has not moved since, so the events of a tab read back in the order they were tracked.
+const queueEvent = ({ name, payload }: TrackableEvent, sessionId: string): void => {
     const { getUserId } = getActivityConfig();
-    return { name, payload, at: Date.now(), sessionId, userId: getUserId() };
+    const at = Math.max(Date.now(), eventTimeState.last + 1);
+    eventTimeState.last = at;
+    pushToQueue({ name, payload, at, sessionId, userId: getUserId() });
 };
 
 // Puts an event into the queue with what it carries at this moment: the time, the session of the tab and the user.
@@ -19,9 +23,9 @@ export const trackEvent = (name: string, payload: unknown): void => {
         const { getSessionStartEvent } = getActivityConfig();
         const session = getSession();
         if (session.isNew) {
-            pushToQueue(toTrackedEvent(getSessionStartEvent(), session.id));
+            queueEvent(getSessionStartEvent(), session.id);
         }
-        pushToQueue(toTrackedEvent({ name, payload }, session.id));
+        queueEvent({ name, payload }, session.id);
         scheduleSending();
     } catch {
         // The event is lost; the app goes on.

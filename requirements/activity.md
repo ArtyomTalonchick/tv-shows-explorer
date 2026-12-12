@@ -12,7 +12,7 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    the schema of its payload. Adding an event is one line there; the schema of an event, of a batch, and their
    types come from that list, not written by hand. The client builds events by it, the server checks them by it,
    the analytics page reads them by it. (#118)
-2. Every event has the same envelope (#118):
+2. Every event has the same envelope (#118, #139):
 
    | Field | What it holds |
    |---|---|
@@ -21,7 +21,6 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    | `at` | When it happened, in ms since the epoch |
    | `sessionId` | The session of the tab, a UUID |
    | `userId` | The user's id, a UUID, or `null` for a guest |
-   | `flags` | The value of every feature flag at the moment of the event |
 
 3. A client sends events in batches, `{ events }`, of 1 to `MAX_ACTIVITY_BATCH` (100) events, to
    `POST /api/activity/events`. The endpoint needs no token and no session; it answers 204 with no body. (#118,
@@ -31,7 +30,7 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    | Event | Payload | When |
    |---|---|---|
    | `sessionStarted` | `device`: `desktop` or `phone`; `installed`: whether the app runs installed | A tab opened the app |
-   | `pageViewed` | `path`: the address of the page, from `/` | A page was opened |
+   | `contextChanged` | `path`: the address of the page, from `/`; `flags`: the flags whose value changed, each with its value; each only when it changed | The page or a flag changed; the first one of a load of the tab holds the whole context (#139) |
    | `searchOpened` | — | The search was opened: the start screen gave way to the results screen |
    | `queryTyped` | `query`: the query, trimmed | Typing stopped, and the query is searched for |
    | `searchDone` | `query`; `found`: the number of the shows found, 0 when nothing was found | The answer of a search is shown |
@@ -49,9 +48,13 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
 
 5. The client tracks (#121):
 
-   - an event with the envelope of its moment: the time, the session of the tab, the signed-in user and the flags;
-   - `pageViewed` for every page the tab opens, except the pages of the admin area (`/admin…`), which are the
-     owner's;
+   - an event with the envelope of its moment: the time, the session of the tab and the signed-in user. The time of
+     an event is later than the one of the tab's event before it, by 1 ms when the clock has not moved since, so the
+     events of a tab read back in the order they were tracked (#139);
+   - `contextChanged`, the context of the events — the page and the value of every flag — when the page opens and on
+     every change of the address or of a flag: the whole context first, after a load of the tab, then only the path
+     when it changed and only the flags whose value changed; nothing when nothing changed. Not on the pages of the
+     admin area (`/admin…`), which are the owner's (#139);
    - `sessionStarted` once per session of the tab, before its first event; a tab that tracks nothing — one that only
      shows the admin area — starts no session. The session is kept in the tab (`sessionStorage`): a reload keeps
      it, closing the tab ends it;
@@ -126,16 +129,17 @@ page:
   does not list.
 - A batch with one wrong event is refused whole: 400, and nothing is stored. (#119)
 - A body over 64 KB is refused with 413, before it is read as JSON. (#119)
-- An event tracked before the flags have been read carries the flags kept from the last visit, or the defaults.
-  (#121)
+- The first context of a load of the tab, set before the flags have been read, carries the flags kept from the last
+  visit, or the defaults; the flags read later come as a change. (#121, #139)
 - A batch may hold the events of a guest who signed in midway: they go to two summaries, `anonymous` and the
   user's. (#119)
 - A summary whose `userId` has no account — a forged UUID — is left out of `GET /api/activity/users`. (#120)
 - `GET /api/activity/users/:id/events` refuses with 400 an id that is neither a UUID nor `anonymous`, and a
   `before` that is no id of a document. A user with no events, and a `before` whose event is no longer kept, get an
   empty page. (#120)
-- A flag missing from the event's `flags` reads as its default, and a flag the registry does not list is dropped, as
-  in the feature flags.
+- A flag of `contextChanged` that the registry does not list is dropped, as in the feature flags; a value that does not
+  fit its flag's schema refuses the event. (#139)
+- A click on a marked control of the admin area goes with no context before it: those pages set none. (#139)
 - An address with an id that is neither `anonymous` nor a user of the list — a mistyped link, or a user whose
   events are gone — is replaced by the list, `/admin/analytics`, once the users are read. (#126)
 - A session that runs past midnight belongs to the day of its first event. (#126)
@@ -212,3 +216,15 @@ page:
   adapter only types it by the list of the shared package (`getClickTrackingProps =
   getBaseClickTrackingProps<ClickTarget>`), so a target the server would refuse is a type error. (#134)
 - The page shows a click as «Clicked favoritesOpener» until the rows of the events are written in #131. (#134)
+- The context of the events — the page and the flags — is an event of its own, `contextChanged`, sent when it
+  changes and only with what changed, rather than the flags in every event and `pageViewed`: the events stay small,
+  and the history reads the context from the event before. (#139)
+- The context is sent only when the app sets it (`setContext`, from one effect on the address and the flags), as any
+  event: `trackEvent` knows no context. Every page sets it on its first render, before any action of the user can
+  track an event. (#139)
+- `lib/activity` knows no field of the context: it compares any object of values, an object inside by its own
+  values, and sends the ones that changed. (#139)
+- The events of a tab keep their order by `at` alone, which grows by 1 ms when two events share a moment, rather
+  than a number inside the session, which would need a new composite index of Firestore. (#139)
+- Accepted (#139): a lost `contextChanged` leaves the context wrong until the next load of the tab; «every event
+  with flag X on» is no longer a filter of Firestore; the events stored before #139 are not kept readable.

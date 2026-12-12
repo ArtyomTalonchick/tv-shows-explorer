@@ -4,6 +4,7 @@ import { activityContextState } from "../context/activityContextState";
 import { setContext } from "../setContext";
 import { eventQueue } from "../trackEvent/queue/eventQueue";
 import { sendingState } from "../trackEvent/scheduleSending/sendingState";
+import { eventTimeState } from "../trackEvent/eventTimeState";
 
 const CONTEXT = { path: "/sign-in", flags: { showCard: "poster", signUp: true } };
 
@@ -16,6 +17,7 @@ describe("the context of the events", () => {
         eventQueue.current = [];
         sendingState.scheduled = false;
         sendingState.busy = false;
+        eventTimeState.last = 0;
         activityContextState.sent = null;
         configureActivity({
             getUserId: () => null,
