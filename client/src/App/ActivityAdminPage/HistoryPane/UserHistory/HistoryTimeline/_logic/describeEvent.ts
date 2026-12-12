@@ -31,10 +31,30 @@ const FAILURE_REASONS: Record<FailureReason, string> = {
     server: "the server failed",
 };
 
+// The page opened, by its address.
+const describePage = (path: string): string => {
+    return `Opened ${PAGE_NAMES[path] ?? path}`;
+};
+
+// The flags of a change of the context, each with its value: «signUp = false, showCard = "poster"».
+const describeFlags = (flags: Record<string, unknown>): string => {
+    return Object.entries(flags)
+        .map(([name, value]) => `${name} = ${JSON.stringify(value)}`)
+        .join(", ");
+};
+
+// A change of the context: the page opened and the flags set, each when the change holds it.
+const describeContextChange = ({ path, flags }: PayloadOf<"contextChanged">): string => {
+    const page = path === undefined ? null : describePage(path);
+    const flagsText = flags === undefined ? null : `Flags: ${describeFlags(flags)}`;
+    return [page, flagsText].filter((part) => part !== null).join("; ");
+};
+
 const EVENT_TEXTS: EventTexts = {
     sessionStarted: () => "Started a session",
+    contextChanged: describeContextChange,
     clicked: ({ target }) => `Clicked ${target}`,
-    pageViewed: ({ path }) => `Opened ${PAGE_NAMES[path] ?? path}`,
+    pageViewed: ({ path }) => describePage(path),
     searchOpened: () => "Opened the search field",
     queryTyped: ({ query }) => `Typed “${query}”`,
     searchDone: ({ query, found }) => `Searched for “${query}” — ${describeFound(found)}`,

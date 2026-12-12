@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { activityConfig } from "../config/activityConfig";
 import { configureActivity } from "../config";
+import { activityContextState } from "../context/activityContextState";
 import { eventQueue } from "../trackEvent/queue/eventQueue";
 import { sendingState } from "../trackEvent/scheduleSending/sendingState";
 import { trackEvent } from "../trackEvent/trackEvent";
@@ -36,10 +37,14 @@ describe("lib/activity", () => {
             getUserId: () => "user-1",
             getFlags: () => ({ newSearch: true }),
             getSessionStartEvent,
+            contextChangeEvent: "contextChanged",
             maxBatch: 100,
             eventSchema,
             sendEvents,
+            context: { path: "/", flags: { newSearch: true } },
         });
+        // The context of the load is sent: these tests follow the events alone.
+        activityContextState.sent = activityContextState.current;
     });
 
     afterEach(() => {
@@ -97,9 +102,11 @@ describe("lib/activity", () => {
             },
             getFlags: () => ({}),
             getSessionStartEvent,
+            contextChangeEvent: "contextChanged",
             maxBatch: 100,
             eventSchema,
             sendEvents,
+            context: { path: "/", flags: {} },
         });
 
         expect(() => trackEvent("pageViewed", { path: "/" })).not.toThrow();
@@ -170,14 +177,20 @@ describe("lib/activity", () => {
             getUserId: () => null,
             getFlags: () => ({}),
             getSessionStartEvent,
+            contextChangeEvent: "contextChanged",
             maxBatch: 100,
             sendEvents: sendAnyEvents,
+            context: { path: "/", flags: {} },
         });
         trackEvent("unknown", {});
 
         await vi.advanceTimersByTimeAsync(SEND_INTERVAL);
 
-        expect(sendAnyEvents.mock.calls[0]?.[0]).toMatchObject([{ name: "sessionStarted" }, { name: "unknown" }]);
+        expect(sendAnyEvents.mock.calls[0]?.[0]).toMatchObject([
+            { name: "sessionStarted" },
+            { name: "contextChanged" },
+            { name: "unknown" },
+        ]);
     });
 
     it("keeps at most 500 events, dropping the oldest", () => {

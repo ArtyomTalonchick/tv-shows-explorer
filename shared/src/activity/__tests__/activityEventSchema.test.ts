@@ -11,6 +11,9 @@ const envelope = {
 describe("activityEventSchema", () => {
     it.each([
         { name: "sessionStarted", payload: { device: "phone", installed: true } },
+        { name: "contextChanged", payload: { path: "/", flags: envelope.flags } },
+        { name: "contextChanged", payload: { flags: { signUp: false } } },
+        { name: "contextChanged", payload: { path: "/sign-in" } },
         { name: "clicked", payload: { target: "favoritesOpener", data: { place: "hero" } } },
         { name: "pageViewed", payload: { path: "/sign-in" } },
         { name: "searchDone", payload: { query: "office", found: 0 } },
@@ -29,8 +32,15 @@ describe("activityEventSchema", () => {
         expect(activityEventSchema.parse(event).flags).toEqual(envelope.flags);
     });
 
+    it("drops a flag of a change of the context that the registry does not list", () => {
+        const event = { ...envelope, name: "contextChanged", payload: { flags: { signUp: false, newSearch: true } } };
+        expect(activityEventSchema.parse(event).payload).toEqual({ flags: { signUp: false } });
+    });
+
     it.each([
         { name: "sessionStarted", payload: { device: "tablet", installed: true } },
+        { name: "contextChanged", payload: { path: "sign-in" } },
+        { name: "contextChanged", payload: { flags: { signUp: "yes" } } },
         { name: "sessionStarted", payload: { device: "phone" } },
         { name: "clicked", payload: { target: "somewhere", data: {} } },
         { name: "clicked", payload: { target: "favoritesOpener", data: { count: 3 } } },
@@ -62,7 +72,14 @@ describe("activityEventSchema", () => {
         }>();
         expectTypeOf<Extract<ActivityEvent, { name: "pageViewed" }>["payload"]>().toEqualTypeOf<{ path: string }>();
         expectTypeOf<ActivityEvent["name"]>().toEqualTypeOf<
-            "sessionStarted" | "clicked" | "pageViewed" | "searchOpened" | "queryTyped" | "searchDone" | "searchFailed"
+            | "sessionStarted"
+            | "contextChanged"
+            | "clicked"
+            | "pageViewed"
+            | "searchOpened"
+            | "queryTyped"
+            | "searchDone"
+            | "searchFailed"
         >();
     });
 });

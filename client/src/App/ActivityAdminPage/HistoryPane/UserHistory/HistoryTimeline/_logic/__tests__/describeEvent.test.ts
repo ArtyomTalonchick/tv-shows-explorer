@@ -7,6 +7,17 @@ describe("describeEvent", () => {
         );
     });
 
+    it.each([
+        [{ path: "/sign-in" }, "Opened the sign-in page"],
+        [{ flags: { signUp: false } }, "Flags: signUp = false"],
+        [
+            { path: "/", flags: { showCard: "poster" as const, announcement: null } },
+            'Opened the search; Flags: showCard = "poster", announcement = null',
+        ],
+    ])("tells what a change of the context holds: %j", (payload, expected) => {
+        expect(describeEvent({ name: "contextChanged", payload })).toBe(expected);
+    });
+
     it("names the control clicked", () => {
         expect(describeEvent({ name: "clicked", payload: { target: "favoritesOpener", data: {} } })).toBe(
             "Clicked favoritesOpener",
