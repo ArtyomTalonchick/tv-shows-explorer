@@ -7,7 +7,6 @@ export * from "./activity/activityEvents";
 export * from "./activity/activityEventSchema";
 export * from "./activity/activityEventsPageSchema";
 export * from "./activity/activityUsersSchema";
-export * from "./activity/anonymousId";
 export * from "./activity/clickTargets";
 export * from "./activity/failureReasonSchema";
 export * from "./credentials/credentialsSchema";

@@ -10,13 +10,15 @@ const USER: ActivityUsers["users"][number] = {
     lastAt: 1000,
 };
 
+const GUEST: ActivityUsers["guests"][number] = { id: "g1", count: 12, lastAt: 2000 };
+
 describe("activityUsersStore reads", () => {
     it.each([
-        ["a guest's events", { count: 12, lastAt: 2000 }, [], true],
-        ["a user's events", null, [USER], true],
-        ["no events at all", null, [], false],
-    ])("tells whether there are events, for %s", (_, anonymous, users, expected) => {
-        activityUsersStore.setState({ anonymous, users });
+        ["a guest's events", [GUEST], [], true],
+        ["a user's events", [], [USER], true],
+        ["no events at all", [], [], false],
+    ])("tells whether there are events, for %s", (_, guests, users, expected) => {
+        activityUsersStore.setState({ guests, users });
 
         expect(getHasEvents()).toBe(expected);
     });

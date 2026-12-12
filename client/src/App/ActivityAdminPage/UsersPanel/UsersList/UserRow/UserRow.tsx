@@ -6,10 +6,10 @@ import { usePresenter, type UserAvatar, type UserRowProps } from "./_logic/usePr
 
 export type { UserRowProps } from "./_logic/usePresenter";
 
-// A user's avatar is the inverted initial; the anonymous group's is the users icon on the page's colour.
+// A user's avatar is the inverted initial; a guest's is the user icon on the page's colour.
 const AVATAR_STYLES = {
     user: { bg: "fg", color: "bg" },
-    anonymous: { bg: "bg", color: "fg.muted", borderWidth: "1px", borderColor: "border" },
+    guest: { bg: "bg", color: "fg.muted", borderWidth: "1px", borderColor: "border" },
 } satisfies Record<UserAvatar, BoxProps>;
 
 // .user-row of design/library: the avatar, the name, the number of events and the last activity; a link to the history,
@@ -60,7 +60,7 @@ export const UserRow: FC<UserRowProps> = (props) => {
                         aria-hidden="true"
                         {...AVATAR_STYLES[avatar]}
                     >
-                        {avatar === "anonymous" ? <Icon name="users" boxSize="5" /> : initial}
+                        {initial ?? <Icon name="user" boxSize="5" />}
                     </Box>
                     <Box flex="1" minW="0">
                         <Text fontWeight="bold" lineHeight="tight" truncate>

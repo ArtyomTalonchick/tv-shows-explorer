@@ -14,12 +14,17 @@ export type ActivitySummaryChange = {
     lastAt: number;
 };
 
-// The summary of one user as it is kept, named by `userKey`: the number of all its events, and the time of the latest.
+// The summary of one user as it is kept, named by `userKey`: whether it is a guest, the number of all its events, and
+// the time of the latest.
 export type ActivitySummary = {
     userKey: string;
+    guest: boolean;
     count: number;
     lastAt: number;
 };
+
+// A summary as its document holds it: one kept before the guests were marked (#130) has no `guest`.
+type KeptSummary = Omit<ActivitySummary, "userKey" | "guest"> & { guest?: boolean };
 
 // An event as it came, and the id of its document, by which a page names the event it starts after.
 export type StoredActivityEvent = {
@@ -51,18 +56,18 @@ export const activityStore = {
         });
         await batch.commit();
     },
-    // Every summary, the anonymous group among them, the newest activity first.
+    // Every summary, the guests' among them, the newest activity first; one with no `guest` is no guest's.
     listSummaries: async (): Promise<ActivitySummary[]> => {
         const snapshot = await activityCollections().users.orderBy("lastAt", "desc").get();
         return snapshot.docs.map((doc) => {
-            const { count, lastAt } = doc.data() as Omit<ActivitySummary, "userKey">;
-            return { userKey: doc.id, count, lastAt };
+            const { guest = false, count, lastAt } = doc.data() as KeptSummary;
+            return { userKey: doc.id, guest, count, lastAt };
         });
     },
-    // At most `limit` events of one user, or of the guests for a `null` id, the newest first, starting after the event
-    // `before` names; none when that event is no longer kept. Needs the composite index of `activityEvents` on
-    // `userId` and `at` descending (`requirements/activity.md`).
-    listEvents: async (userId: string | null, before: string | null, limit: number): Promise<StoredActivityEvent[]> => {
+    // At most `limit` events of one user or guest, the newest first, starting after the event `before` names; none
+    // when that event is no longer kept. Needs the composite index of `activityEvents` on `userId` and `at`
+    // descending (`requirements/activity.md`).
+    listEvents: async (userId: string, before: string | null, limit: number): Promise<StoredActivityEvent[]> => {
         const { events } = activityCollections();
         const ordered = events
             .where("userId", "==", userId)

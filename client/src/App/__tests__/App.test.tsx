@@ -40,7 +40,7 @@ const stubServer = (saved: Favorite[] = [], { isUp = true } = {}) => {
             return new Response(JSON.stringify(SESSION));
         }
         if (url === "/api/activity/users") {
-            return new Response(JSON.stringify({ anonymous: null, users: [] }));
+            return new Response(JSON.stringify({ guests: [], users: [] }));
         }
         if (!url.startsWith("/api/favorites")) {
             return new Response(JSON.stringify(NOTHING_FOUND));

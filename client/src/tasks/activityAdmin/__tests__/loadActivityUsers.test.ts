@@ -1,12 +1,12 @@
 import type { ActivityUsers } from "@tv-shows-explorer/shared";
 import { getActivityUsers } from "~/lib/api";
-import { getAnonymous, getUsers, getUsersStatus, setUsersStatusInStore } from "~/stores/activityUsersStore";
+import { getGuests, getUsers, getUsersStatus, setUsersStatusInStore } from "~/stores/activityUsersStore";
 import { loadActivityUsers } from "../loadActivityUsers";
 
 vi.mock("~/lib/api", () => ({ getActivityUsers: vi.fn() }));
 
 const ANSWER: ActivityUsers = {
-    anonymous: { count: 12, lastAt: 2000 },
+    guests: [{ id: "g1", count: 12, lastAt: 2000 }],
     users: [{ id: "u1", email: "anna@example.com", createdAt: 500, count: 3, lastAt: 1000 }],
 };
 
@@ -30,7 +30,7 @@ describe("loadActivityUsers", () => {
         await loading;
 
         expect(getActivityUsers).toHaveBeenCalledWith({ token: "secret", signal: expect.any(AbortSignal) });
-        expect(getAnonymous()).toEqual(ANSWER.anonymous);
+        expect(getGuests()).toEqual(ANSWER.guests);
         expect(getUsers()).toEqual(ANSWER.users);
         expect(getUsersStatus()).toBe("loaded");
     });
@@ -57,7 +57,7 @@ describe("loadActivityUsers", () => {
 
     it("drops an answer that comes after a later call has started", async () => {
         vi.mocked(getActivityUsers)
-            .mockResolvedValueOnce({ anonymous: null, users: [] })
+            .mockResolvedValueOnce({ guests: [], users: [] })
             .mockImplementationOnce(answerOnlyAbort);
 
         const first = loadActivityUsers("old");

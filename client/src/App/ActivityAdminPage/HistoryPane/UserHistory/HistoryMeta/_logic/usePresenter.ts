@@ -1,14 +1,13 @@
-import { ANONYMOUS_ID } from "@tv-shows-explorer/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { formatEventCount } from "~/logic/activity/formatEventCount";
-import { useAnonymous, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
+import { useGuestById, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
 
 type UsePresenterResult = {
     // The users are being read: the line shows its skeleton.
     loading: boolean;
-    // How many events, and since when or whose: «248 events · since 2 Dec», «1 204 events · every visitor who is
-    // not signed in, a session each»; null while the users load, or when they could not be read.
+    // How many events, and since when, or that it is a guest: «248 events · since 2 Dec», «12 events · not signed
+    // in»; null while the users load, or when they could not be read.
     text: string | null;
 };
 
@@ -26,7 +25,7 @@ export const usePresenter = (): UsePresenterResult => {
     // The pane shows only with an id in the address.
     const { id = "" } = useParams();
     const status = useUsersStatus();
-    const anonymous = useAnonymous();
+    const guest = useGuestById(id);
     const user = useUserById(id);
     // The moment the pane is first shown: the year of the account is told from it.
     const [now] = useState(Date.now);
@@ -34,9 +33,8 @@ export const usePresenter = (): UsePresenterResult => {
     if (status !== "loaded") {
         return { loading: status === "loading", text: null };
     }
-    if (id === ANONYMOUS_ID) {
-        const count = formatEventCount(anonymous?.count ?? 0);
-        return { loading: false, text: `${count} · every visitor who is not signed in, a session each` };
+    if (guest) {
+        return { loading: false, text: `${formatEventCount(guest.count)} · not signed in` };
     }
     if (!user) {
         return { loading: false, text: null };

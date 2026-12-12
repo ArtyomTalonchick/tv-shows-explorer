@@ -10,8 +10,8 @@ export const setUsersRequestInStore = (usersRequest: AbortController | null): vo
     activityUsersStore.setState({ usersRequest });
 };
 
-export const setAnonymousInStore = (anonymous: ActivityUsers["anonymous"]): void => {
-    activityUsersStore.setState({ anonymous });
+export const setGuestsInStore = (guests: ActivityUsers["guests"]): void => {
+    activityUsersStore.setState({ guests });
 };
 
 export const setUsersInStore = (users: ActivityUsers["users"]): void => {

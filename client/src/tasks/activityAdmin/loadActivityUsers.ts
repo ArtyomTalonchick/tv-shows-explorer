@@ -1,7 +1,7 @@
 import { getActivityUsers } from "~/lib/api";
 import {
     getUsersRequest,
-    setAnonymousInStore,
+    setGuestsInStore,
     setUsersInStore,
     setUsersRequestInStore,
     setUsersStatusInStore,
@@ -18,11 +18,11 @@ export const loadActivityUsers = async (token: string): Promise<void> => {
 
     const isCurrent = (): boolean => getUsersRequest() === controller;
     try {
-        const { anonymous, users } = await getActivityUsers({ token, signal: controller.signal });
+        const { guests, users } = await getActivityUsers({ token, signal: controller.signal });
         if (!isCurrent()) {
             return;
         }
-        setAnonymousInStore(anonymous);
+        setGuestsInStore(guests);
         setUsersInStore(users);
         setUsersStatusInStore("loaded");
         setUsersRequestInStore(null);

@@ -6,7 +6,7 @@ type UserGroupProps = {
     children: ReactNode;
 };
 
-// .user-list of design/library with its __label: the rows of one group, the anonymous visitors or the users.
+// .user-list of design/library with its __label: the rows of one group, the guests or the users.
 export const UserGroup: FC<UserGroupProps> = ({ label, children }) => {
     return (
         <Box>

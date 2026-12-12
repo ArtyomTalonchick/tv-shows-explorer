@@ -61,13 +61,9 @@ describe("GET /users/:id/events", () => {
         expect(activityStore.listEvents).toHaveBeenCalledWith(USER_ID, BEFORE, 51);
     });
 
-    it("answers the events of the guests for anonymous", async () => {
-        expect(await open("/users/anonymous/events")).toEqual({ status: 200, body: { events: [], next: null } });
-        expect(activityStore.listEvents).toHaveBeenCalledWith(null, null, 51);
-    });
-
     it.each([
         { case: "an id that is no UUID", path: "/users/u1/events" },
+        { case: "the guests' group of before #130", path: "/users/anonymous/events" },
         { case: "a before that is no document id", path: `/users/${USER_ID}/events?before=e1/x` },
     ])("refuses $case with 400 and reads nothing", async ({ path }) => {
         expect((await open(path)).status).toBe(400);

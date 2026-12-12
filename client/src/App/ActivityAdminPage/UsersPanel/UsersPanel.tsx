@@ -24,7 +24,7 @@ const CHOICE_STYLES = {
     chosen: { display: { base: "none", md: "flex" } },
 } satisfies Record<UsersChoice, BoxProps>;
 
-// The users panel of design/v0.5: who has activity, the anonymous visitors apart.
+// The users panel of design/v0.5: who has activity, the guests apart.
 export const UsersPanel: FC = () => {
     const { content, choice } = usePresenter();
     const Content = CONTENTS[content];

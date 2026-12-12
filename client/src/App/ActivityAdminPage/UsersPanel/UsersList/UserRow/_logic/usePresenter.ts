@@ -1,4 +1,3 @@
-import { ANONYMOUS_ID } from "@tv-shows-explorer/shared";
 import { useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { formatEventCount } from "~/logic/activity/formatEventCount";
@@ -6,7 +5,9 @@ import { formatLastActivity } from "./formatLastActivity";
 
 export type UserRowProps = {
     id: string;
-    // The email of the user, or the name of the anonymous group.
+    // The row is a guest's.
+    guest: boolean;
+    // The email of the user, or the name of the guest.
     name: string;
     // The number of events.
     count: number;
@@ -14,12 +15,12 @@ export type UserRowProps = {
     lastAt: number;
 };
 
-// The avatar of a row: the initial of a user, or the users icon of the anonymous group.
-export type UserAvatar = "user" | "anonymous";
+// The avatar of a row: the initial of a user, or the user icon of a guest.
+export type UserAvatar = "user" | "guest";
 
 type UsePresenterResult = {
     avatar: UserAvatar;
-    // The initial of a user's email, or null for the anonymous group, whose avatar is the users icon.
+    // The initial of a user's email, or null for a guest, whose avatar is the user icon.
     initial: string | null;
     name: string;
     // The number of events and the last activity, «248 events · 5 min ago».
@@ -30,17 +31,15 @@ type UsePresenterResult = {
     ariaCurrent: "true" | undefined;
 };
 
-export const usePresenter = ({ id, name, count, lastAt }: UserRowProps): UsePresenterResult => {
+export const usePresenter = ({ id, guest, name, count, lastAt }: UserRowProps): UsePresenterResult => {
     const { hash } = useLocation();
     const params = useParams();
     // The moment the row is first shown: the last activity is told from it.
     const [now] = useState(Date.now);
 
-    const isAnonymous = id === ANONYMOUS_ID;
-
     return {
-        avatar: isAnonymous ? "anonymous" : "user",
-        initial: isAnonymous ? null : name.charAt(0),
+        avatar: guest ? "guest" : "user",
+        initial: guest ? null : name.charAt(0),
         name,
         meta: `${formatEventCount(count)} · ${formatLastActivity(lastAt, now)}`,
         to: `/admin/analytics/${id}${hash}`,

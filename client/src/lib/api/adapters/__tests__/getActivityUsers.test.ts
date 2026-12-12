@@ -1,7 +1,7 @@
 import { getActivityUsers } from "../getActivityUsers";
 
 const ANSWER = {
-    anonymous: null,
+    guests: [],
     users: [{ id: "u1", email: "anna@example.com", createdAt: 500, count: 3, lastAt: 1000 }],
 };
 

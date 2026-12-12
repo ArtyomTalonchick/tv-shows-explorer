@@ -29,17 +29,21 @@ describe("GET /users", () => {
         vi.unstubAllEnvs();
     });
 
-    it("answers the users with their email in the store's order, and the guests apart", async () => {
+    it("answers the guests and the users with their email apart, each in the store's order", async () => {
         vi.mocked(activityStore.listSummaries).mockResolvedValue([
-            { userKey: "u-bob", count: 4, lastAt: 300 },
-            { userKey: "anonymous", count: 9, lastAt: 200 },
-            { userKey: "u-ann", count: 2, lastAt: 100 },
+            { userKey: "u-bob", guest: false, count: 4, lastAt: 300 },
+            { userKey: "g-two", guest: true, count: 9, lastAt: 250 },
+            { userKey: "g-one", guest: true, count: 1, lastAt: 200 },
+            { userKey: "u-ann", guest: false, count: 2, lastAt: 100 },
         ]);
 
         expect(await open()).toEqual({
             status: 200,
             body: {
-                anonymous: { count: 9, lastAt: 200 },
+                guests: [
+                    { id: "g-two", count: 9, lastAt: 250 },
+                    { id: "g-one", count: 1, lastAt: 200 },
+                ],
                 users: [
                     { id: "u-bob", email: "bob@example.com", createdAt: 2000, count: 4, lastAt: 300 },
                     { id: "u-ann", email: "ann@example.com", createdAt: 1000, count: 2, lastAt: 100 },
@@ -48,16 +52,17 @@ describe("GET /users", () => {
         });
     });
 
-    it("answers no guests as null, and leaves out a summary whose user has no account", async () => {
+    it("leaves out a summary of no guest with no account, the guests' one of before #130 too", async () => {
         vi.mocked(activityStore.listSummaries).mockResolvedValue([
-            { userKey: "u-gone", count: 1, lastAt: 300 },
-            { userKey: "u-ann", count: 2, lastAt: 100 },
+            { userKey: "u-gone", guest: false, count: 1, lastAt: 300 },
+            { userKey: "anonymous", guest: false, count: 5, lastAt: 200 },
+            { userKey: "u-ann", guest: false, count: 2, lastAt: 100 },
         ]);
 
         expect(await open()).toEqual({
             status: 200,
             body: {
-                anonymous: null,
+                guests: [],
                 users: [{ id: "u-ann", email: "ann@example.com", createdAt: 1000, count: 2, lastAt: 100 }],
             },
         });

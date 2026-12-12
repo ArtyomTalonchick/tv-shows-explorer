@@ -4,15 +4,17 @@ import { UserGroup } from "./UserGroup/UserGroup";
 import { UserRow } from "./UserRow/UserRow";
 import { usePresenter } from "./_logic/usePresenter";
 
-// The users with activity: the anonymous visitors apart, then the users, newest activity first.
+// The users with activity: the guests apart, then the users, each newest activity first.
 export const UsersList: FC = () => {
-    const { anonymous, users } = usePresenter();
+    const { guests, users } = usePresenter();
 
     return (
         <Box>
-            {anonymous && (
+            {guests && (
                 <UserGroup label="Not signed in">
-                    <UserRow {...anonymous} />
+                    {guests.map((guest) => (
+                        <UserRow key={guest.id} {...guest} />
+                    ))}
                 </UserGroup>
             )}
             {users && (

@@ -38,12 +38,12 @@ describe("loadUserHistory", () => {
     it("is loading while the request runs, and keeps the events once they come", async () => {
         vi.mocked(getActivityUsersByIdEvents).mockResolvedValue(ANSWER);
 
-        const loading = loadUserHistory({ id: "anonymous", token: "secret" });
+        const loading = loadUserHistory({ id: "g1", token: "secret" });
         expect(getHistoryStatus()).toBe("loading");
         await loading;
 
         expect(getActivityUsersByIdEvents).toHaveBeenCalledWith({
-            id: "anonymous",
+            id: "g1",
             token: "secret",
             signal: expect.any(AbortSignal),
         });
@@ -55,7 +55,7 @@ describe("loadUserHistory", () => {
         vi.mocked(getActivityUsersByIdEvents).mockImplementationOnce(answerOnlyAbort).mockResolvedValueOnce(ANSWER);
 
         const first = loadUserHistory({ id: "u1", token: "secret" });
-        const second = loadUserHistory({ id: "anonymous", token: "secret" });
+        const second = loadUserHistory({ id: "g1", token: "secret" });
         await Promise.all([first, second]);
 
         expect(vi.mocked(getActivityUsersByIdEvents).mock.calls[0]?.[0].signal?.aborted).toBe(true);
@@ -66,7 +66,7 @@ describe("loadUserHistory", () => {
     it("has failed when the request fails", async () => {
         vi.mocked(getActivityUsersByIdEvents).mockRejectedValue(new TypeError("Failed to fetch"));
 
-        await loadUserHistory({ id: "anonymous", token: "secret" });
+        await loadUserHistory({ id: "g1", token: "secret" });
 
         expect(getHistoryStatus()).toBe("failed");
     });
@@ -77,7 +77,7 @@ describe("loadUserHistory", () => {
             .mockImplementationOnce(answerOnlyAbort);
 
         const first = loadUserHistory({ id: "u1", token: "secret" });
-        void loadUserHistory({ id: "anonymous", token: "secret" });
+        void loadUserHistory({ id: "g1", token: "secret" });
         await first;
 
         expect(getHistoryStatus()).toBe("loading");

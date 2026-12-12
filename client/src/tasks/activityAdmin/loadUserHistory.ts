@@ -7,14 +7,14 @@ import {
 } from "~/stores/activityHistoryStore";
 
 type LoadUserHistoryParams = {
-    // A user's id, or `anonymous` for the guests.
+    // The id of a user or of a guest.
     id: string;
     // The admin token of the link the page was opened by.
     token: string;
 };
 
-// Reads the history of a user: the first page of their events. The latest call wins: choosing another user cancels the
-// request on its way, and an answer or a failure of a request no longer current changes nothing.
+// Reads the history of a user or of a guest: the first page of their events. The latest call wins: choosing another
+// user cancels the request on its way, and an answer or a failure of a request no longer current changes nothing.
 export const loadUserHistory = async ({ id, token }: LoadUserHistoryParams): Promise<void> => {
     getHistoryRequest()?.abort();
     const controller = new AbortController();

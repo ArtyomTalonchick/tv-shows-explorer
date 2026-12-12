@@ -1,9 +1,8 @@
-import { ANONYMOUS_ID } from "@tv-shows-explorer/shared";
 import { useEffect } from "react";
 import { useLocation, useParams } from "react-router";
 import { getTokenFromHash } from "~/logic/admin/getTokenFromHash";
 import { useHistoryStatus } from "~/stores/activityHistoryStore";
-import { useUserById, useUsersStatus } from "~/stores/activityUsersStore";
+import { useGuestById, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
 import { loadUserHistory } from "~/tasks/activityAdmin/loadUserHistory";
 
 // What the pane shows below its header: the skeleton while the history is read, then the history, or the failure.
@@ -11,8 +10,8 @@ export type HistoryBody = "loading" | "timeline" | "failed";
 
 type UsePresenterResult = {
     body: HistoryBody;
-    // The users are read and none has the id of the address, a link to someone gone or a mistyped one: the page goes
-    // back to the list.
+    // The users are read and no user or guest has the id of the address, a link to someone gone or a mistyped one:
+    // the page goes back to the list.
     unknown: boolean;
     // The address of the users list, with the hash of the current one: the admin token goes on with the owner.
     listTo: string;
@@ -27,6 +26,7 @@ export const usePresenter = (): UsePresenterResult => {
     const status = useHistoryStatus();
     const usersStatus = useUsersStatus();
     const user = useUserById(id);
+    const guest = useGuestById(id);
 
     useEffect(() => {
         void loadUserHistory({ id, token });
@@ -34,7 +34,7 @@ export const usePresenter = (): UsePresenterResult => {
 
     return {
         body: status === "loaded" ? "timeline" : status,
-        unknown: usersStatus === "loaded" && id !== ANONYMOUS_ID && user === null,
+        unknown: usersStatus === "loaded" && user === null && guest === null,
         listTo: `/admin/analytics${hash}`,
     };
 };

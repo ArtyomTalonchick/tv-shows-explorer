@@ -1,11 +1,11 @@
-import { ANONYMOUS_ID } from "@tv-shows-explorer/shared";
 import { useParams } from "react-router";
-import { useUserById, useUsersStatus } from "~/stores/activityUsersStore";
+import { formatGuestName } from "~/logic/activity/formatGuestName";
+import { useGuestById, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
 
 type UsePresenterResult = {
     // The users are being read: the title shows its skeleton.
     loading: boolean;
-    // The email of the chosen user, or the name of the anonymous group; null while the users load, or when they could
+    // The email of the chosen user, or the name of the chosen guest; null while the users load, or when they could
     // not be read.
     text: string | null;
 };
@@ -16,9 +16,10 @@ export const usePresenter = (): UsePresenterResult => {
     const { id = "" } = useParams();
     const status = useUsersStatus();
     const user = useUserById(id);
+    const guest = useGuestById(id);
 
-    if (id === ANONYMOUS_ID) {
-        return { loading: false, text: "Anonymous" };
+    if (guest) {
+        return { loading: false, text: formatGuestName(guest.id) };
     }
     return { loading: status === "loading", text: user?.email ?? null };
 };

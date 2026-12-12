@@ -6,8 +6,8 @@ export type ActivityUsersState = {
     usersStatus: ActivityUsersStatus;
     // The request of the users on its way, or null when none is: a new one cancels it.
     usersRequest: AbortController | null;
-    // The guests as one group, null before any guest's event.
-    anonymous: ActivityUsers["anonymous"];
+    // The guests, newest activity first.
+    guests: ActivityUsers["guests"];
     // The users with an account, newest activity first.
     users: ActivityUsers["users"];
 };
@@ -15,6 +15,6 @@ export type ActivityUsersState = {
 export const activityUsersStore = createStore<ActivityUsersState>()((): ActivityUsersState => ({
     usersStatus: "loading",
     usersRequest: null,
-    anonymous: null,
+    guests: [],
     users: [],
 }));

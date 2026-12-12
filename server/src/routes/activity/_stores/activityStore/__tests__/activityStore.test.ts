@@ -126,42 +126,44 @@ describe("activityStore", () => {
         ]);
     });
 
-    it("lists the summaries, newest activity first, each named by its document", async () => {
+    it("lists the summaries, newest activity first, each by its document, one with no mark as no guest's", async () => {
         stored.push(
-            { id: "u1", data: { count: 3, lastAt: 300 } },
+            { id: "g1", data: { guest: true, count: 2, lastAt: 400 } },
+            { id: "u1", data: { guest: false, count: 3, lastAt: 300 } },
             { id: "anonymous", data: { count: 5, lastAt: 200 } },
         );
 
         expect(await activityStore.listSummaries()).toEqual([
-            { userKey: "u1", count: 3, lastAt: 300 },
-            { userKey: "anonymous", count: 5, lastAt: 200 },
+            { userKey: "g1", guest: true, count: 2, lastAt: 400 },
+            { userKey: "u1", guest: false, count: 3, lastAt: 300 },
+            { userKey: "anonymous", guest: false, count: 5, lastAt: 200 },
         ]);
         expect(queries).toEqual([["activityUsers", ["orderBy", "lastAt", "desc"]]]);
     });
 
     it.each([
-        { case: "a user", userId: "u1" },
-        { case: "the guests", userId: null },
-    ])("lists the events of $case, the newest first, with no expiresAt, each with its document", async ({ userId }) => {
-        // The stored events of the guests carry a guest's id: the query is all that tells them apart.
-        const stored200 = event(200, userId ?? "g1", userId === null);
-        const stored100 = event(100, userId ?? "g1", userId === null);
-        stored.push({ id: "e2", data: stored200 }, { id: "e1", data: stored100 });
+        { case: "a user", userId: "u1", guest: false },
+        { case: "a guest", userId: "g1", guest: true },
+    ])(
+        "lists the events of $case, the newest first, with no expiresAt, each with its document",
+        async ({ userId, guest }) => {
+            stored.push({ id: "e2", data: event(200, userId, guest) }, { id: "e1", data: event(100, userId, guest) });
 
-        expect(await activityStore.listEvents(userId, null, 50)).toEqual([
-            { id: "e2", event: stored200 },
-            { id: "e1", event: stored100 },
-        ]);
-        expect(queries).toEqual([
-            [
-                "activityEvents",
-                ["where", "userId", "==", userId],
-                ["orderBy", "at", "desc"],
-                ["select", "name", "payload", "at", "sessionId", "userId", "guest"],
-                ["limit", 50],
-            ],
-        ]);
-    });
+            expect(await activityStore.listEvents(userId, null, 50)).toEqual([
+                { id: "e2", event: event(200, userId, guest) },
+                { id: "e1", event: event(100, userId, guest) },
+            ]);
+            expect(queries).toEqual([
+                [
+                    "activityEvents",
+                    ["where", "userId", "==", userId],
+                    ["orderBy", "at", "desc"],
+                    ["select", "name", "payload", "at", "sessionId", "userId", "guest"],
+                    ["limit", 50],
+                ],
+            ]);
+        },
+    );
 
     it("starts after the event that before names", async () => {
         stored.push({ id: "e2", data: event(200, "u1") });
