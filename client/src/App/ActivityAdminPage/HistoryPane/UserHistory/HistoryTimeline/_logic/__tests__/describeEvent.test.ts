@@ -7,6 +7,12 @@ describe("describeEvent", () => {
         );
     });
 
+    it("names the control clicked", () => {
+        expect(describeEvent({ name: "clicked", payload: { target: "favoritesOpener", data: {} } })).toBe(
+            "Clicked favoritesOpener",
+        );
+    });
+
     it.each([
         ["/", "Opened the search"],
         ["/sign-in", "Opened the sign-in page"],

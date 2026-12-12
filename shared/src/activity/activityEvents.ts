@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CLICK_TARGETS } from "./clickTargets";
 import { failureReasonSchema } from "./failureReasonSchema";
 
 // Every activity event of the app, by its name: the schema of its payload. Adding an event is one line here; the
@@ -6,6 +7,8 @@ import { failureReasonSchema } from "./failureReasonSchema";
 export const activityEvents = {
     // A tab opened the app: the kind of device and whether the app runs installed.
     sessionStarted: z.object({ device: z.enum(["desktop", "phone"]), installed: z.boolean() }),
+    // A marked control was clicked: which one, and what its tracking attributes tell — never its text or its value.
+    clicked: z.object({ target: z.enum(CLICK_TARGETS), data: z.record(z.string(), z.string()) }),
     // A page was opened, by its address.
     pageViewed: z.object({ path: z.string().startsWith("/") }),
     // The search was opened: the start screen gave way to the results screen.

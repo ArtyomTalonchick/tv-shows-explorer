@@ -33,6 +33,7 @@ const FAILURE_REASONS: Record<FailureReason, string> = {
 
 const EVENT_TEXTS: EventTexts = {
     sessionStarted: () => "Started a session",
+    clicked: ({ target }) => `Clicked ${target}`,
     pageViewed: ({ path }) => `Opened ${PAGE_NAMES[path] ?? path}`,
     searchOpened: () => "Opened the search field",
     queryTyped: ({ query }) => `Typed “${query}”`,

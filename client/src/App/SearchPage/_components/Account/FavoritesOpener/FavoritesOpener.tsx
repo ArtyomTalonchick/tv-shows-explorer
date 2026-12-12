@@ -6,9 +6,10 @@ import { FavoritesCount } from "./FavoritesCount/FavoritesCount";
 
 // .fav-button of design/library, in the hero and in the search bar: a round glass button with a bookmark,
 // «Favourites» and the number of them, which a guest does not have (.fav-button--guest). It opens the favourites list
-// in a drawer. The line is as tall as the counter, so the button is as tall without it.
+// in a drawer, and its click is reported as activity. The line is as tall as the counter, so the button is as tall
+// without it.
 export const FavoritesOpener: FC = () => {
-    const { open } = usePresenter();
+    const { open, clickTrackingProps } = usePresenter();
 
     return (
         <chakra.button
@@ -39,6 +40,7 @@ export const FavoritesOpener: FC = () => {
             _focusVisible={{ outline: "3px solid", outlineColor: "accent.solid", outlineOffset: "3px" }}
             _hover={{ borderColor: "fg.subtle", bg: "bg.muted" }}
             _active={{ bg: "bg.subtle" }}
+            {...clickTrackingProps}
         >
             <Icon name="bookmark" boxSize="1.25em" />
             Favourites
