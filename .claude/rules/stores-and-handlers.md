@@ -43,3 +43,6 @@ The owner's preferences for Zustand stores and for the handlers that call tasks.
   (`FlagReset/_logic/resetFlag`), with its task in `_logic/_tasks/`. (#99)
 - A handler that reads the store to call a task is a task of its own (`recheckFlagsToken` reads the token and checks
   it again); the Presenter only hands it on. (#99)
+- An activity event is sent where the action happens — the handler, or the task that shows the result
+  (`loadShows` sends `showsShown`) — not from an effect with machinery against duplicates, and not by marks carried
+  through a composite ui-kit component. (#135)
