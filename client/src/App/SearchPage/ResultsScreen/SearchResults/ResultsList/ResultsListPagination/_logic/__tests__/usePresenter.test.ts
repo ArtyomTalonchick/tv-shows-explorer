@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
+import { trackEvent } from "~/lib/activity";
 import { withViewTransition } from "~/lib/viewTransition";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
@@ -16,6 +17,7 @@ const present = async (): Promise<void> => {};
 
 vi.mock("../_tasks/changePage", () => ({ changePage: vi.fn(async () => {}) }));
 vi.mock("../showPageNotLoadedToast", () => ({ showPageNotLoadedToast: vi.fn() }));
+vi.mock("~/lib/activity", () => ({ trackEvent: vi.fn() }));
 vi.mock("~/lib/viewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
 
 // Page 1 of the seven found shows, three on a page.
@@ -30,6 +32,7 @@ describe("ResultsListPagination usePresenter", () => {
     beforeEach(() => {
         clearSearch();
         vi.mocked(withViewTransition).mockClear();
+        vi.mocked(trackEvent).mockClear();
     });
 
     it("pages the shows of the shown answer, and marks the asked page at once", () => {
@@ -48,6 +51,14 @@ describe("ResultsListPagination usePresenter", () => {
         const result = renderList({ query: "dark", page: 1 }, { ...PAGE, found: 3, total: 3 });
 
         expect(result.current).toBeNull();
+    });
+
+    it("reports the click of a page button by the page it opens", () => {
+        const result = renderList({ query: "dark", page: 1 });
+
+        result.current?.onPageChange(2);
+
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("clicked", { target: "pageButton", data: { page: "2" } });
     });
 
     it("says so in a toast when the page fails to load", async () => {
