@@ -58,8 +58,9 @@ server's routes. How the preferences are collected: `code-style.md`.
   - A pattern several schemas repeat is one schema in `shared/src/primitives/` (`wholeNumberTextSchema.ts`), a
     folder named by what it is, not by a subject such as `url/`. (#31)
   - A value both apps use — a constant, not only a schema — lies in `shared/` once, in the folder of its subject, and
-    each app imports it, rather than a copy in each: `ANONYMOUS_ID` of the anonymous group, in
-    `shared/src/activity/anonymousId.ts`, which the server's routes and the client's page both name. (#126)
+    each app imports it, rather than a copy in each: `MAX_ACTIVITY_BATCH`, in
+    `shared/src/activity/activityBatchSchema.ts`, by which the server checks a batch and the client cuts its queue.
+    (#126; its first example, `ANONYMOUS_ID`, went with #130)
 
 ## Server routes
 
