@@ -60,6 +60,9 @@ preferences are collected: `code-style.md`.
   caller can change one, and before the attributes the component relies on, so a caller cannot replace them. `ref` is
   declared by hand: Chakra's prop types leave it out. (#18)
 
+- A prop that hands attributes to a part of the component is named `…Props` by the part, whatever its type narrows
+  to: `clearButtonProps` of `SearchInput`, even when it takes only `data-*` attributes. (#135)
+
 - A parent only joins its blocks: a block decides itself what it shows and when, rather than the parent choosing
   it. The analytics page puts the users panel and the history pane side by side, and each reads the address: the
   history pane shows «Choose a user» or the history, and on a phone the users panel hides itself once a user is
