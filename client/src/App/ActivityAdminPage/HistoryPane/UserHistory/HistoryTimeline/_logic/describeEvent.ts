@@ -31,6 +31,15 @@ const FAILURE_REASONS: Record<FailureReason, string> = {
     server: "the server failed",
 };
 
+// The results of a search shown: the page of the found shows, of a genre when one was chosen, or that nothing was found.
+const describeShowsShown = ({ query, genre, page, found }: PayloadOf<"showsShown">): string => {
+    if (found === 0) {
+        return `Found nothing for “${query}”`;
+    }
+    const genreText = genre === null ? "" : ` in ${genre}`;
+    return `Saw page ${page} of ${describeFound(found)} for “${query}”${genreText}`;
+};
+
 // The page opened, by its address.
 const describePage = (path: string): string => {
     return `Opened ${PAGE_NAMES[path] ?? path}`;
@@ -54,6 +63,7 @@ const EVENT_TEXTS: EventTexts = {
     sessionStarted: () => "Started a session",
     contextChanged: describeContextChange,
     clicked: ({ target }) => `Clicked ${target}`,
+    showsShown: describeShowsShown,
     searchOpened: () => "Opened the search field",
     queryTyped: ({ query }) => `Typed “${query}”`,
     searchDone: ({ query, found }) => `Searched for “${query}” — ${describeFound(found)}`,

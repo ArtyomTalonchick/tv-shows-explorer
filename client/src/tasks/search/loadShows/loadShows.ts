@@ -11,6 +11,7 @@ import {
     markLateInStore,
     startRequestInStore,
 } from "~/stores/searchStore";
+import { trackEvent } from "~/lib/activity";
 import type { PresentChange } from "~/types/PresentChange";
 import { hasShows } from "~/logic/search/hasShows";
 import { getFailureReason } from "./getFailureReason";
@@ -43,7 +44,8 @@ export type LoadedShows = { data: ShowsPage | null; failure: FailureReason | nul
 // Asks the server for the query, the genre and the page of the search store, a page as long as the cards of the
 // showCard flag fill, and keeps the answer there. The latest call wins: it cancels the request on its way, and an
 // answer to a request no longer current is dropped. Found shows stay on screen while it loads, until the answer is
-// late; an empty or failed answer does not. Resolves to what it showed, or null when a later call took its place.
+// late; an empty or failed answer does not. Found shows, or that nothing was found, are tracked once they are on
+// screen (`showsShown`). Resolves to what it showed, or null when a later call took its place.
 export const loadShows = async ({
     onFailure = "showError",
     markLate = "afterDelay",
@@ -88,6 +90,9 @@ export const loadShows = async ({
         stopLateTimer();
         const loaded: LoadedShows = { data, failure: null };
         const shown = await showIfCurrent(() => finishRequestInStore({ query, data, failed: false }));
+        if (shown) {
+            trackEvent("showsShown", { query, genre: data.genre, page: data.page, found: data.total });
+        }
         return shown ? loaded : null;
     } catch (error) {
         stopLateTimer();

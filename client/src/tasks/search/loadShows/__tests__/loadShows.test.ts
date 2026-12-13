@@ -1,4 +1,5 @@
 import { HttpError, type ShowsPage } from "@tv-shows-explorer/shared";
+import { trackEvent } from "~/lib/activity";
 import { getShows } from "~/lib/api";
 import { getFeatureFlag, loadFeatureFlags } from "~/lib/featureFlags";
 import { forgetSearchInStore, getAnswer, getIsLoading, getAskedPage } from "~/stores/searchStore";
@@ -6,6 +7,7 @@ import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { loadShows } from "../loadShows";
 
+vi.mock("~/lib/activity", () => ({ trackEvent: vi.fn() }));
 vi.mock("~/lib/api", () => ({ getShows: vi.fn() }));
 vi.mock("~/lib/featureFlags", () => ({ getFeatureFlag: vi.fn(), loadFeatureFlags: vi.fn() }));
 
@@ -37,6 +39,7 @@ describe("loadShows", () => {
         clearSearch();
         searchStore.setState({ value: "dark", query: "dark", genre: "Drama", page: 2 });
         vi.mocked(getShows).mockReset();
+        vi.mocked(trackEvent).mockClear();
         vi.mocked(getFeatureFlag).mockReturnValue("poster");
         vi.mocked(loadFeatureFlags).mockResolvedValue();
     });
@@ -102,6 +105,23 @@ describe("loadShows", () => {
         expect(loaded).toEqual({ data: pageOf(4), failure: null });
     });
 
+    it("tracks the shown answer once it is on screen", async () => {
+        vi.mocked(getShows).mockResolvedValue({ ...pageOf(7), genre: "Drama", total: 5, page: 2 });
+        const present = vi.fn(async (show: () => void) => {
+            expect(trackEvent).not.toHaveBeenCalled();
+            show();
+        });
+
+        await loadShows({ present });
+
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("showsShown", {
+            query: "dark",
+            genre: "Drama",
+            page: 2,
+            found: 5,
+        });
+    });
+
     it("drops the answer when a later call started before present ran it", async () => {
         vi.mocked(getShows).mockResolvedValueOnce(pageOf(4)).mockReturnValueOnce(deferred().promise);
         const present = async (show: () => void): Promise<void> => {
@@ -113,6 +133,7 @@ describe("loadShows", () => {
 
         expect(searchStore.getState()).toMatchObject({ isLoading: true, answer: null });
         expect(loaded).toBeNull();
+        expect(trackEvent).not.toHaveBeenCalled();
     });
 
     it("keeps a failure as a failed answer, without rejecting", async () => {

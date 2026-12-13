@@ -27,6 +27,14 @@ export const activityEvents = {
     // A marked control was clicked: which one, and what its tracking attributes tell, when they tell more — never its
     // text or its value.
     clicked: z.object({ target: z.enum(CLICK_TARGETS), data: z.record(z.string(), z.string()).optional() }),
+    // The results of a search were shown: the query, the genre (`null` for all) and the page on screen, and the number
+    // of the shows of that genre found for the query, 0 when nothing was found. Once for each answer.
+    showsShown: z.object({
+        query: z.string().min(1),
+        genre: z.string().nullable(),
+        page: z.int().positive(),
+        found: z.int().nonnegative(),
+    }),
     // The search was opened: the start screen gave way to the results screen.
     searchOpened: z.object({}),
     // The user typed a query and stopped: the query searched for, trimmed.

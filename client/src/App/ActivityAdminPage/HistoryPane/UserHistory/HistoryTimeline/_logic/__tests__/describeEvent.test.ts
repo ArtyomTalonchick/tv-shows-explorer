@@ -32,6 +32,14 @@ describe("describeEvent", () => {
         expect(describeEvent({ name: "contextChanged", payload: { path } })).toBe(expected);
     });
 
+    it.each([
+        [{ query: "office", genre: null, page: 1, found: 12 }, "Saw page 1 of 12 results for “office”"],
+        [{ query: "office", genre: "Drama", page: 2, found: 5 }, "Saw page 2 of 5 results for “office” in Drama"],
+        [{ query: "officee", genre: null, page: 1, found: 0 }, "Found nothing for “officee”"],
+    ])("says which results of a search were shown: %j", (payload, expected) => {
+        expect(describeEvent({ name: "showsShown", payload })).toBe(expected);
+    });
+
     it("says that the search was opened", () => {
         expect(describeEvent({ name: "searchOpened", payload: {} })).toBe("Opened the search field");
     });
