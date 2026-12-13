@@ -45,7 +45,7 @@ const toDatedSession = (events: SessionEvents): DatedSession => {
         key: last.sessionId,
         time: from === to ? from : `${from} – ${to}`,
         device: started?.payload.device ?? null,
-        place: formatSessionPlace({ sessionId: last.sessionId, guest: last.guest, started }),
+        place: formatSessionPlace(started),
         lines: events.map(toLine),
     };
     return { session, dayKey: new Date(first.at).toDateString(), dayAt: first.at };

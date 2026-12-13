@@ -16,7 +16,7 @@ export type HistorySession = {
     time: string;
     // Null until its `sessionStarted` is loaded.
     device: HistoryDevice | null;
-    // Who and where, «Visitor 9f3a · Phone · in the browser»; null when there is nothing to say yet.
+    // Where the app ran, «Phone · in the browser»; null until the start of the session is loaded.
     place: string | null;
     lines: HistoryLine[];
 };

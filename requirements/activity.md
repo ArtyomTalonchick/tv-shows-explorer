@@ -12,7 +12,7 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    the schema of its payload. Adding an event is one line there; the schema of an event, of a batch, and their
    types come from that list, not written by hand. The client builds events by it, the server checks them by it,
    the analytics page reads them by it. (#118)
-2. Every event has the same envelope (#118, #139):
+2. Every event has the same envelope (#118, #130, #139):
 
    | Field | What it holds |
    |---|---|
@@ -20,7 +20,8 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    | `payload` | What the event tells, by the schema of its name |
    | `at` | When it happened, in ms since the epoch |
    | `sessionId` | The session of the tab, a UUID |
-   | `userId` | The user's id, a UUID, or `null` for a guest |
+   | `userId` | The user's id, a UUID; for a guest, the id their browser keeps, a UUID too |
+   | `guest` | Whether the event is a guest's: `true` before the sign-in, `false` after it |
 
 3. A client sends events in batches, `{ events }`, of 1 to `MAX_ACTIVITY_BATCH` (100) events, to
    `POST /api/activity/events`. The endpoint needs no token and no session; it answers 204 with no body. (#118,
@@ -55,6 +56,8 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
      every change of the address or of a flag: the whole context first, after a load of the tab, then only the path
      when it changed and only the flags whose value changed; nothing when nothing changed. Not on the pages of the
      admin area (`/admin…`), which are the owner's (#139);
+   - a guest by an id of their own, a UUID kept in the browser (`localStorage`, under `activityGuest`) across tabs
+     and visits; it stays when the guest signs in and out, so the same browser is the same guest (#130);
    - `sessionStarted` once per session of the tab, before its first event; a tab that tracks nothing — one that only
      shows the admin area — starts no session. The session is kept in the tab (`sessionStorage`): a reload keeps
      it, closing the tab ends it;
@@ -74,36 +77,38 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
 
    - `activityEvents` — a document per event: the event as it came, and `expiresAt`, 30 days after the server
      received it. A TTL policy of Firestore on that field removes the event then.
-   - `activityUsers` — a summary per user, named by the user's id, and one for all the guests, `anonymous`:
-     `count`, the number of the user's events, and `lastAt`, the time of the latest one.
+   - `activityUsers` — a summary per user and per guest, named by the `userId` of the events: `count`, the number
+     of its events, `lastAt`, the time of the latest one, and `guest`, whether it is a guest's, as the last batch
+     said. (#130)
 
    The events of a batch and the summaries they change are written at once: all of them, or nothing. `count` grows
    by an increment, never by counting the events.
-7. `GET /api/activity/users` answers the users with activity, newest activity first, each with its email, the
-   time its account was made, `count` and `lastAt`; and the guests apart, as one group, `null` before any guest
-   has an event: `{ anonymous, users }` (`activityUsersSchema`). It needs the admin token in `X-Admin-Token`, 403
+7. `GET /api/activity/users` answers the users with activity, newest activity first, each with its email, the time its
+   account was made, `count` and `lastAt`; and the guests apart, newest activity first, each with its id, `count` and
+   `lastAt`: `{ guests, users }` (`activityUsersSchema`). (#130) It needs the admin token in `X-Admin-Token`, 403
    without it, as the writes of the feature flags. (#120)
-8. `GET /api/activity/users/:id/events` answers the events of one user, or of the guests for `anonymous` as the
-   id, page by page: 50 events, the newest first, and `next`, the id of the last one, which `?before=` takes for
-   the earlier events; `null` when there are no more: `{ events, next }` (`activityEventsPageSchema`). An event is
-   answered as it came, with no `expiresAt`. The same admin token, 403 without it. (#120)
+8. `GET /api/activity/users/:id/events` answers the events of one user or of one guest, page by page: 50 events, the
+   newest first, and `next`, the id of the last one, which `?before=` takes for the earlier events; `null` when there
+   are no more: `{ events, next }` (`activityEventsPageSchema`). An event is answered as it came, with no `expiresAt`.
+   The same admin token, 403 without it. (#120)
 
 ## Analytics page
 
 1. The owner reads the activity on `/admin/analytics#token=…`, a link with the admin token, as the flags page: the
    admin area checks the token once for both pages, and its navigation leads from one to the other. (#126)
-2. The page reads the users (`GET /api/activity/users`) and shows them in the left panel: the anonymous visitors
-   apart, «Not signed in», as one row «Anonymous»; then the users, newest activity first, each with an avatar of its
-   initial, its email, its number of events and its last activity («248 events · 5 min ago»). Above the rows: «4
-   users and the anonymous visitors».
-3. A row is a link to the history of its user, `/admin/analytics/:id`, or `/admin/analytics/anonymous`; the
-   hash goes with it, so the token stays. The row of the chosen user is marked.
+2. The page reads the users (`GET /api/activity/users`) and shows them in the left panel: the guests apart, under «Not
+   signed in», newest activity first, a row each with a person icon, «Visitor 9f3a» — the start of the guest's id —, the
+   number of events and the last activity (#130); then the users, newest activity first, each with an avatar of its
+   initial, its email, its number of events and its last activity («248 events · 5 min ago»). Above the rows: «4 users
+   and 7 guests».
+3. A row is a link to the history of its user, `/admin/analytics/:id`, a guest's too; the hash goes with it, so
+   the token stays. The row of the chosen user is marked.
 4. With no user chosen, the right pane says «Choose a user». With one, it reads the user's history
-   (`GET /api/activity/users/:id/events`) and shows, under the user's email («Anonymous» for the guests) and
-   «248 events · since 2 Dec» («… · every visitor who is not signed in, a session each»), the events newest first:
+   (`GET /api/activity/users/:id/events`) and shows, under the user's email («Visitor 9f3a» for a guest) and
+   «248 events · since 2 Dec» («12 events · not signed in»), the events newest first:
    - by day — «Today · Tue 8 Dec», «Yesterday · Mon 7 Dec», «Sat 28 Nov»;
    - by session of a day — when it ran («14:02 – 14:31»), the device and whether the app ran installed («Desktop ·
-     the installed app»), and for a guest who it was («Visitor 9f3a · Phone · in the browser»);
+     the installed app»);
    - an event a line — its time and a sentence: «Searched for “dark” — 9 results».
 5. A phone shows one pane: the list until a user is chosen; then the history alone, with «All users» above it, back
    to the list.
@@ -131,16 +136,20 @@ page:
 - A body over 64 KB is refused with 413, before it is read as JSON. (#119)
 - The first context of a load of the tab, set before the flags have been read, carries the flags kept from the last
   visit, or the defaults; the flags read later come as a change. (#121, #139)
-- A batch may hold the events of a guest who signed in midway: they go to two summaries, `anonymous` and the
-  user's. (#119)
-- A summary whose `userId` has no account — a forged UUID — is left out of `GET /api/activity/users`. (#120)
-- `GET /api/activity/users/:id/events` refuses with 400 an id that is neither a UUID nor `anonymous`, and a
+- A batch may hold the events of a guest who signed in midway: they go to two summaries, the guest's and the
+  user's. (#119, #130)
+- A browser that denies `localStorage` makes a new guest with each event, as it starts a session with each. (#130)
+- The summary `activityUsers/anonymous` of the guests before #130 stays in the database: it has no `guest` and no
+  account, so the answer leaves it out, as a forged id. (#130)
+- A summary whose `userId` has no account and that is no guest's — a forged UUID — is left out of
+  `GET /api/activity/users`; one with no `guest` field reads as no guest's. (#120, #130)
+- `GET /api/activity/users/:id/events` refuses with 400 an id that is no UUID, `anonymous` too, and a
   `before` that is no id of a document. A user with no events, and a `before` whose event is no longer kept, get an
   empty page. (#120)
 - A flag of `contextChanged` that the registry does not list is dropped, as in the feature flags; a value that does not
   fit its flag's schema refuses the event. (#139)
 - A click on a marked control of the admin area goes with no context before it: those pages set none. (#139)
-- An address with an id that is neither `anonymous` nor a user of the list — a mistyped link, or a user whose
+- An address with an id that is no user and no guest of the list — a mistyped link, or a user whose
   events are gone — is replaced by the list, `/admin/analytics`, once the users are read. (#126)
 - A session that runs past midnight belongs to the day of its first event. (#126)
 - A click inside a marked control — on its icon or its text — is the control's click. A click that the control stops
@@ -156,8 +165,7 @@ page:
   tab closes cannot wait for a token refresh, and a forged one spoils only the statistics. (#118)
 - A payload never holds an email, a password or a token. (#118)
 - `at` is in ms since the epoch, as `addedAt` of the favorites. (#118)
-- `userId` is a UUID, as every id of the server: a forged id cannot name a path in Firestore, or the anonymous group.
-  (#119)
+- `userId` is a UUID, as every id of the server: a forged id cannot name a path in Firestore. (#119)
 - `lastAt` of a summary is the latest `at` of the last batch, written over the old one: a batch of older events
   that comes late, a send retried after a failure, moves it back until the next batch. Accepted, as the simplest
   write. (#119)
@@ -170,8 +178,8 @@ page:
 - `lib/activity` knows no user, no flag, no request and no event of the registry but those it tracks itself: a task
   (`connectActivity`) hands it on start the reads, the send, the schema of an event and the event that starts a
   session, as `lib/api` gets the session, so no lib module depends on another for the app's data. (#121)
-- The client checks each event by the schema of the registry before it sends it, and drops one the schema refuses: the server
-  refuses a batch whole, and a batch sent again after a failure would block the queue for good. (#121)
+- The client checks each event by the schema of the registry before it sends it, and drops one the schema refuses: the
+  server refuses a batch whole, and a batch sent again after a failure would block the queue for good. (#121)
 - A redirect is tracked as it happens: opening `/sign-in` signed in, or an unknown address, reports that address
   and then `/`. Accepted: the history shows what the tab opened. (#121)
 - The session of a tab lives only in `sessionStorage`, read on each event, with no copy in memory: a browser that
@@ -199,8 +207,16 @@ page:
   choosing a genre and changing the page are not: the owner decided these events are enough for now. (#122)
 - The analytics page shows the first page of a history, the 50 newest events; the earlier ones, loaded as the
   history scrolls down, and the changes of the feature flags between two events come in #131. (#126)
-- A guest is named by the start of the id of their session, «Visitor 9f3a», until the guests are told apart (#130).
-  (#126)
+- A guest is told apart by an id of their own, kept in `localStorage`, rather than by the session of a tab: one
+  browser is one guest across its tabs and visits. The id is the `userId` of a guest's events, never `null`, and
+  `guest` says whose it is, one name in the event and in the summary; no `visitorId` beside `userId`. A guest who
+  signs in is tied to the user only by the session of the tab. (#130)
+- The id of a guest lives only in `localStorage`, read on each event, with no copy in memory, as the session. (#130)
+- The summaries of the guests are in `activityUsers`, marked by `guest`, rather than a collection of their own; the
+  history of a guest is read by the same `userId`, with no new index. `guest` of a summary is written by each
+  batch, the last one wins. (#130)
+- A guest is shown as «Visitor 9f3a», the first 4 characters of their id. (#130)
+- The events stored before #130, with no `guest`, are not kept readable. (#130)
 - The texts of the events are written in one table of the client, a text per event of the registry: a new event
   with no text fails the typecheck. (#126)
 - While the users load, the history of an id of the address is read too, even when the id turns out unknown and

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The analytics now see the presses of the favourites button and of «Sign out».
 - The analytics show a change of the page or of a flag as an event of its own, instead of the opened page and the
   flags on every event.
+- The analytics tell the guests apart: a row «Visitor 9f3a» for each browser that visits unsigned, with its own
+  history, rather than one row for all the anonymous visitors.
 
 ## 0.5.0 — 2026-12-11
 
