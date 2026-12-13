@@ -7,6 +7,8 @@ export type SearchInputProps = Omit<HTMLChakraProps<"input">, "value" | "onChang
     value: string;
     onChange: (value: string) => void;
     onClear?: () => void;
+    // `data-*` attributes of the clear button.
+    clearButtonProps?: Record<`data-${string}`, string>;
     size?: "md" | "sm";
     // The accessible name: the field has no visible label.
     label: string;
@@ -16,7 +18,10 @@ export type SearchInputProps = Omit<HTMLChakraProps<"input">, "value" | "onChang
     ref?: Ref<HTMLInputElement>;
 };
 
-type UsePresenterResult = Pick<SearchInputProps, "value" | "onClear" | "label" | "viewTransitionName"> & {
+type UsePresenterResult = Pick<
+    SearchInputProps,
+    "value" | "onClear" | "clearButtonProps" | "label" | "viewTransitionName"
+> & {
     // The rest of the props, for the input.
     inputProps: HTMLChakraProps<"input"> & { ref?: Ref<HTMLInputElement> };
     size: NonNullable<SearchInputProps["size"]>;
@@ -29,6 +34,7 @@ export const usePresenter = ({
     value,
     onChange,
     onClear,
+    clearButtonProps,
     size = "md",
     label,
     viewTransitionName,
@@ -42,6 +48,7 @@ export const usePresenter = ({
         value,
         handleChange: (event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
         onClear,
+        clearButtonProps,
         showClear: value !== "" && onClear !== undefined,
     };
 };

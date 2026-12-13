@@ -5,7 +5,7 @@ import { usePresenter } from "./_logic/usePresenter";
 
 // No results: TVmaze found nothing for the query.
 export const ResultsEmpty: FC = () => {
-    const { query, onClear } = usePresenter();
+    const { query, onClear, clearTrackingProps } = usePresenter();
 
     return (
         <Box flex="1" display="grid" mt="4">
@@ -14,7 +14,7 @@ export const ResultsEmpty: FC = () => {
                 title={<>Nothing found for “{query}”</>}
                 text="Check the spelling or try another title."
                 action={
-                    <Button variant="ghost" onClick={onClear}>
+                    <Button variant="ghost" onClick={onClear} {...clearTrackingProps}>
                         Clear search
                     </Button>
                 }

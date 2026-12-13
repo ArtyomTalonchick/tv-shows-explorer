@@ -18,6 +18,7 @@ describe("activityEventSchema", () => {
         { name: "contextChanged", payload: { flags: { signUp: false } } },
         { name: "contextChanged", payload: { path: "/sign-in" } },
         { name: "clicked", payload: { target: "favoritesOpener", data: { place: "hero" } } },
+        { name: "clicked", payload: { target: "searchField" } },
         { name: "searchDone", payload: { query: "office", found: 0 } },
         { name: "searchFailed", payload: { query: "dark", reason: "tvmaze" } },
     ])("reads the event $name", (event) => {

@@ -4,11 +4,11 @@ import { CLICK_TRACKING_ATTRIBUTE } from "../clickTrackingAttribute";
 const DATASET_PREFIX = "activity";
 
 // What a tracked click tells: the target of the control, and each `data-activity-*` by its name in camelCase,
-// `data-activity-show-id` as `showId`. Only the tracking attributes are read, never the text or the value of the
+// `data-activity-show-id` as `showId`; no `data` for a control that tells nothing more. Only the tracking attributes are read, never the text or the value of the
 // element.
 type TrackedClick = {
     target: string;
-    data: Record<string, string>;
+    data?: Record<string, string>;
 };
 
 // The name of a data attribute in `data`: `activityShowId` of the dataset is `showId`.
@@ -34,5 +34,9 @@ export const readTrackedClick = (clicked: EventTarget | null): TrackedClick | nu
     const entries = Object.entries(marked.dataset).flatMap(([key, value]): [string, string][] =>
         isDataAttribute(key) && value !== undefined ? [[toDataKey(key), value]] : [],
     );
-    return { target: marked.getAttribute(CLICK_TRACKING_ATTRIBUTE) ?? "", data: Object.fromEntries(entries) };
+    const target = marked.getAttribute(CLICK_TRACKING_ATTRIBUTE) ?? "";
+    if (entries.length === 0) {
+        return { target };
+    }
+    return { target, data: Object.fromEntries(entries) };
 };

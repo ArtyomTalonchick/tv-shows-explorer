@@ -39,7 +39,7 @@ describe("listenToClicks", () => {
     it("reports a click inside a marked control as the control's", () => {
         click(render('<button data-activity="favoritesOpener"><svg><path></path></svg> Favourites</button>', "path"));
 
-        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("clicked", { target: "favoritesOpener", data: {} });
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("clicked", { target: "favoritesOpener" });
     });
 
     it("reports nothing for a control with no mark", () => {
@@ -51,7 +51,7 @@ describe("listenToClicks", () => {
     it("never reads the text or the value of the control", () => {
         click(render('<input data-activity="query" value="secret" data-other="x">', "input"));
 
-        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("clicked", { target: "query", data: {} });
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("clicked", { target: "query" });
     });
 
     it("reports a click that the control stops", () => {

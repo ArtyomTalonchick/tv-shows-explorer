@@ -22,7 +22,7 @@ const SIZE_STYLES = {
 // .search-input of design/library: a pill with an icon, the field, and the clear button.
 // No submit button: the query is sent while typing.
 export const SearchInput: FC<SearchInputProps> = (props) => {
-    const { inputProps, size, viewTransitionName, label, value, handleChange, onClear, showClear } =
+    const { inputProps, size, viewTransitionName, label, value, handleChange, onClear, clearButtonProps, showClear } =
         usePresenter(props);
 
     return (
@@ -81,6 +81,7 @@ export const SearchInput: FC<SearchInputProps> = (props) => {
                     color="fg.muted"
                     cursor="pointer"
                     _hover={{ bg: "border", color: "fg" }}
+                    {...clearButtonProps}
                 >
                     <Icon name="close" boxSize="4" />
                 </chakra.button>

@@ -24,8 +24,9 @@ export const activityEvents = {
     // The context of the events changed: the page, by its address, and the flags whose value changed. The first one
     // after a load of the tab holds the whole context; a later one only what changed.
     contextChanged: z.object({ path: z.string().startsWith("/").optional(), flags: flagChangesSchema.optional() }),
-    // A marked control was clicked: which one, and what its tracking attributes tell — never its text or its value.
-    clicked: z.object({ target: z.enum(CLICK_TARGETS), data: z.record(z.string(), z.string()) }),
+    // A marked control was clicked: which one, and what its tracking attributes tell, when they tell more — never its
+    // text or its value.
+    clicked: z.object({ target: z.enum(CLICK_TARGETS), data: z.record(z.string(), z.string()).optional() }),
     // The search was opened: the start screen gave way to the results screen.
     searchOpened: z.object({}),
     // The user typed a query and stopped: the query searched for, trimmed.

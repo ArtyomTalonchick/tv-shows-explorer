@@ -5,6 +5,11 @@ export const CLICK_TARGETS = [
     "favoritesOpener",
     // «Sign out» in the user's menu.
     "signOut",
+    // The search field of the start screen, which opens the results screen. Not marked: it is gone before the
+    // browser's click comes, so the handler that opens the results tracks the click itself.
+    "searchField",
+    // A control that empties the search, by `place`: the × of the field, or «Clear search» when nothing was found.
+    "searchClear",
 ] as const;
 
 export type ClickTarget = (typeof CLICK_TARGETS)[number];
