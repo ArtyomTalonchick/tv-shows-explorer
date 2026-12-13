@@ -1,4 +1,3 @@
-import type { FailureReason, ShowsPage } from "@tv-shows-explorer/shared";
 import {
     dropAnswerInStore,
     finishRequestInStore,
@@ -38,19 +37,16 @@ type LoadShowsOptions = {
     present?: PresentChange;
 };
 
-// What a call showed: the found shows, or why it failed.
-export type LoadedShows = { data: ShowsPage | null; failure: FailureReason | null };
-
 // Asks the server for the query, the genre and the page of the search store, a page as long as the cards of the
 // showCard flag fill, and keeps the answer there. The latest call wins: it cancels the request on its way, and an
 // answer to a request no longer current is dropped. Found shows stay on screen while it loads, until the answer is
 // late; an empty or failed answer does not. Found shows, or that nothing was found, are tracked once they are on
-// screen (`showsShown`), and so is a failure (`errorShown`). Resolves to what it showed, or null when a later call took its place.
+// screen (`showsShown`), and so is a failure (`errorShown`).
 export const loadShows = async ({
     onFailure = "showError",
     markLate = "afterDelay",
     present = presentAtOnce,
-}: LoadShowsOptions = {}): Promise<LoadedShows | null> => {
+}: LoadShowsOptions = {}): Promise<void> => {
     const query = getAskedQuery();
     const genre = getAskedGenre();
     const page = getAskedPage();
@@ -63,16 +59,13 @@ export const loadShows = async ({
 
     const isCurrent = (): boolean => getRequest() === controller;
     // Each change asks again whether this call is current: `present` may run it later (after a running view
-    // transition, say), when a later call has started. Resolves to whether the change was shown.
-    const showIfCurrent = async (change: () => void, how = present): Promise<boolean> => {
-        const state = { shown: false };
-        await how(() => {
+    // transition, say), when a later call has started.
+    const showIfCurrent = (change: () => void, how = present): Promise<void> => {
+        return how(() => {
             if (isCurrent()) {
                 change();
-                state.shown = true;
             }
         });
-        return state.shown;
     };
 
     // An empty or a failed answer goes as the request starts: the results load until the answer.
@@ -88,27 +81,22 @@ export const loadShows = async ({
     try {
         const data = await requestShows({ query, genre, page, signal: controller.signal });
         stopLateTimer();
-        const loaded: LoadedShows = { data, failure: null };
-        const shown = await showIfCurrent(() => finishRequestInStore({ query, data, failed: false }));
-        if (shown) {
+        await showIfCurrent(() => {
+            finishRequestInStore({ query, data, failed: false });
             trackEvent("showsShown", { query, genre: data.genre, page: data.page, found: data.total });
-        }
-        return shown ? loaded : null;
+        });
     } catch (error) {
         stopLateTimer();
         if (!isCurrent()) {
-            return null;
+            return;
         }
         if (onFailure === "keepShown" && kept) {
             await showIfCurrent(() => keepShownInStore(kept.data));
             throw error;
         }
-        const failure = getFailureReason(error);
-        const loaded: LoadedShows = { data: null, failure };
-        const shown = await showIfCurrent(() => finishRequestInStore({ query, data: null, failed: true }));
-        if (shown) {
-            trackEvent("errorShown", { error: "showsNotLoaded", reason: failure });
-        }
-        return shown ? loaded : null;
+        await showIfCurrent(() => {
+            finishRequestInStore({ query, data: null, failed: true });
+            trackEvent("errorShown", { error: "showsNotLoaded", reason: getFailureReason(error) });
+        });
     }
 };

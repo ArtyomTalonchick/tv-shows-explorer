@@ -32,20 +32,19 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    |---|---|---|
    | `sessionStarted` | `device`: `desktop` or `phone`; `installed`: whether the app runs installed | A tab opened the app |
    | `contextChanged` | `path`: the address of the page, from `/`; `flags`: the flags whose value changed, each with its value; each only when it changed | The page or a flag changed; the first one of a load of the tab holds the whole context (#139) |
-   | `searchOpened` | — | The search was opened: the start screen gave way to the results screen |
-   | `queryTyped` | `query`: the query, trimmed | Typing stopped, and the query is searched for |
-   | `searchDone` | `query`; `found`: the number of the shows found, 0 when nothing was found | The answer of a search is shown |
-   | `searchFailed` | `query`; `reason`: `connection`, `tvmaze` or `server` | The failure of a search is shown |
-   | `clicked` | `target`: the control, by the list of targets; `data`: what its tracking attributes tell | A marked control was clicked |
+   | `clicked` | `target`: the control, by the list of targets; `data`, when the control tells more: its fields, each a string | A control of the list was clicked |
+   | `showsShown` | `query`; `genre`: the genre chosen, `null` for all; `page`; `found`: the number of the shows of that genre found for the query, 0 when nothing was found | The results of a search are on screen (#135) |
+   | `errorShown` | `error`: `showsNotLoaded` (the error with Retry), `genreNotChanged` or `pageNotLoaded` (a toast); `reason`: `connection`, `tvmaze` or `server`, when the app tells why | An error of the search is on screen (#135) |
 
    `sessionStarted` names the device by its screen: a touch screen (`pointer: coarse`) is a `phone`, a tablet's too;
    the app runs installed when it is shown standalone (`display-mode: standalone`, or `navigator.standalone` on iOS).
    (#121)
 
-   The reason of a failed search is told by its error: `tvmaze` when the server answers 502 (TVmaze did not answer
+   The reason of an error is told by the failed request: `tvmaze` when the server answers 502 (TVmaze did not answer
    it), `server` for another status or an answer the client cannot read, and `connection` when the request got no
-   answer. A search whose answer a later search took the place of reports neither `searchDone` nor `searchFailed`.
-   (#122)
+   answer. (#122) Only `showsNotLoaded` carries it; a toast tells no reason. `showsShown`, and `errorShown` of
+   `showsNotLoaded`, are sent once for each answer shown: an answer that a later request took the place of reports
+   nothing. (#135)
 
 5. The client tracks (#121):
 
@@ -63,11 +62,19 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
      it, closing the tab ends it;
    - `clicked` for a press of a marked control, by mouse, touch or keyboard (#134). The targets are listed in the
      shared package (`CLICK_TARGETS` of `shared/src/activity/clickTargets.ts`), each with a comment that names its
-     control: the button that opens the favourites (`favoritesOpener`) and «Sign out» in the user's menu (`signOut`).
+     control: the button that opens the favourites (`favoritesOpener`), «Sign out» in the user's menu (`signOut`),
+     and of the search (#135): the field of the start screen (`searchField`), a control that empties the search
+     (`searchClear`, by `place`: `field` for the × of the field, `empty` for «Clear search» when nothing was found), a
+     genre chip, «All» among them (`genreChip`, by its `genre`), a button of the pages (`pageButton`, by the `page`
+     it opens) and Retry of the error (`searchRetry`).
      A control is marked by the props of `getClickTrackingProps(target, data)` spread on it: `data-activity` names
      the target, and a `data-activity-*` attribute holds each field of `data` (`showId` as `data-activity-show-id`).
      One listener of the whole page reads the closest marked element around the clicked one, and only its tracking
-     attributes, never its text or its value.
+     attributes, never its text or its value. A control that cannot be marked reports its click from its handler,
+     `trackEvent("clicked", …)`: the field of the start screen, gone before the browser's click comes, and a page
+     button, a part of the ui-kit's pagination (#135);
+   - `showsShown` and `errorShown` from the code that shows them: the task that loads the shows, once its answer or
+     its failure is on screen, and the handler that shows a toast (#135).
 
    The events wait in a queue and go every 5 s, a batch at a time, and the whole queue at once when the tab is
    hidden, as it may be closing. A batch that fails goes back to the front of the queue and is sent again; the
@@ -109,7 +116,7 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    - by day — «Today · Tue 8 Dec», «Yesterday · Mon 7 Dec», «Sat 28 Nov»;
    - by session of a day — when it ran («14:02 – 14:31»), the device and whether the app ran installed («Desktop ·
      the installed app»);
-   - an event a line — its time and a sentence: «Searched for “dark” — 9 results».
+   - an event a line — its time and a sentence: «Saw page 1 of 9 results for “dark”».
 5. A phone shows one pane: the list until a user is chosen; then the history alone, with «All users» above it, back
    to the list.
 
@@ -203,8 +210,23 @@ page:
   --project=tv-shows-explorer`. (#120, #132)
 - A summary whose user has no account is left out rather than shown with no email: only a forged `userId` makes
   one, and its events say nothing about a real user. (#120)
-- Of the search, only opening it, the typed query and the answer of a search are reported. Clearing the search,
-  choosing a genre and changing the page are not: the owner decided these events are enough for now. (#122)
+- The search reports the clicks of its controls and what it shows — the results (`showsShown`) and an error
+  (`errorShown`) — rather than events of its own steps (`searchOpened`, `queryTyped`, `searchDone`, `searchFailed`
+  of #122, dropped): the history reads what the user did and what they saw. (#135, replacing #122)
+- `found` of `showsShown` is the number of the shows of the genre shown, not of the whole query, so «page 2 of 5 …
+  in Drama» is true. (#135)
+- What is shown is reported by the code that shows it — the task that puts the answer on screen, the handler that
+  shows a toast — not by an effect of the screen: an effect runs twice on mount in StrictMode and again on a remount
+  over the same answer, and would need machinery against the duplicates. (#135)
+- A control is marked when it is one element of the app's markup. A control inside a composite component of the
+  ui-kit (a page button of `Pagination`) reports its click by one `trackEvent` line in the handler the app already
+  passes, rather than the marks carried through the ui-kit's parts. The field of the start screen reports its click
+  by hand too: the results screen takes its place before the click comes, and a focus by Tab reports a click as
+  well. (#135)
+- The client has one typed adapter of `lib/activity` for every event, `trackEvent(name, payload)`, not an adapter
+  per event. (#135)
+- The error screen of the search does not tell the reasons apart: the task that loads the shows knows the reason
+  itself and sends it; a toast sends no reason. (#135)
 - The analytics page shows the first page of a history, the 50 newest events; the earlier ones, loaded as the
   history scrolls down, and the changes of the feature flags between two events come in #131. (#126)
 - A guest is told apart by an id of their own, kept in `localStorage`, rather than by the session of a tab: one
@@ -225,7 +247,8 @@ page:
   shows its own failed state with Retry. (#126)
 - A click is reported by marking its control, not by a `trackEvent` call in each handler: a mark is data in the
   markup, which no handler has to remember, and a click the handler never sees — a control that stops it — is still
-  heard. One listener on `window`, in the capture phase, reads every mark. (#134)
+  heard. One listener on `window`, in the capture phase, reads every mark. (#134) A control that cannot be marked
+  is the exception, below. (#135)
 - The mark is a data attribute, `data-activity`, rather than a prop of each component: any element takes it, of
   the ui-kit or of Chakra, and the listener reads it from the DOM with no knowledge of the components. (#134)
 - `lib/activity` knows no target: its core makes the props of any target (`getBaseClickTrackingProps`), and its

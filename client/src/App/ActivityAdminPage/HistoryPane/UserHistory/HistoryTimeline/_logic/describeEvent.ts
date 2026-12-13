@@ -13,11 +13,8 @@ const PAGE_NAMES: Record<string, string> = {
     "/sign-up": "the sign-up page",
 };
 
-// The number of the shows a search found, in words.
+// The number of the shows a search found, at least one, in words.
 const describeFound = (found: number): string => {
-    if (found === 0) {
-        return "nothing found";
-    }
     if (found === 1) {
         return "1 result";
     }
@@ -80,10 +77,6 @@ const EVENT_TEXTS: EventTexts = {
     clicked: ({ target }) => `Clicked ${target}`,
     showsShown: describeShowsShown,
     errorShown: describeErrorShown,
-    searchOpened: () => "Opened the search field",
-    queryTyped: ({ query }) => `Typed “${query}”`,
-    searchDone: ({ query, found }) => `Searched for “${query}” — ${describeFound(found)}`,
-    searchFailed: ({ query, reason }) => `Search for “${query}” failed — ${FAILURE_REASONS[reason]}`,
 };
 
 type DescribeEventParams<N extends ActivityEventName> = {

@@ -19,8 +19,9 @@ describe("activityEventSchema", () => {
         { name: "contextChanged", payload: { path: "/sign-in" } },
         { name: "clicked", payload: { target: "favoritesOpener", data: { place: "hero" } } },
         { name: "clicked", payload: { target: "searchField" } },
-        { name: "searchDone", payload: { query: "office", found: 0 } },
-        { name: "searchFailed", payload: { query: "dark", reason: "tvmaze" } },
+        { name: "showsShown", payload: { query: "office", genre: null, page: 1, found: 0 } },
+        { name: "errorShown", payload: { error: "showsNotLoaded", reason: "tvmaze" } },
+        { name: "errorShown", payload: { error: "pageNotLoaded" } },
     ])("reads the event $name", (event) => {
         expect(activityEventSchema.parse({ ...envelope, ...event })).toEqual({ ...envelope, ...event });
     });
@@ -42,8 +43,8 @@ describe("activityEventSchema", () => {
         { name: "sessionStarted", payload: { device: "phone" } },
         { name: "clicked", payload: { target: "somewhere", data: {} } },
         { name: "clicked", payload: { target: "favoritesOpener", data: { count: 3 } } },
-        { name: "searchDone", payload: { query: "office", found: -1 } },
-        { name: "searchFailed", payload: { query: "dark", reason: "timeout" } },
+        { name: "showsShown", payload: { query: "office", genre: null, page: 1, found: -1 } },
+        { name: "errorShown", payload: { error: "showsNotLoaded", reason: "timeout" } },
         { name: "showOpened", payload: {} },
     ])("fails on the payload that does not fit %j", (event) => {
         expect(activityEventSchema.safeParse({ ...envelope, ...event }).success).toBe(false);
@@ -67,15 +68,7 @@ describe("activityEventSchema", () => {
             installed: boolean;
         }>();
         expectTypeOf<ActivityEvent["name"]>().toEqualTypeOf<
-            | "sessionStarted"
-            | "contextChanged"
-            | "clicked"
-            | "showsShown"
-            | "errorShown"
-            | "searchOpened"
-            | "queryTyped"
-            | "searchDone"
-            | "searchFailed"
+            "sessionStarted" | "contextChanged" | "clicked" | "showsShown" | "errorShown"
         >();
     });
 });

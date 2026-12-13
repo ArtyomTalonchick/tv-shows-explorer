@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   flags on every event.
 - The analytics tell the guests apart: a row «Visitor 9f3a» for each browser that visits unsigned, with its own
   history, rather than one row for all the anonymous visitors.
+- The analytics see the search by its controls and by what it shows: the presses of the field, of clearing, of the
+  genres, the pages and Retry, the results shown and the errors, instead of the opening, the typed query and the
+  answer of a search.
 
 ## 0.5.0 — 2026-12-11
 

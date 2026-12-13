@@ -41,14 +41,6 @@ export const activityEvents = {
         error: z.enum(["showsNotLoaded", "genreNotChanged", "pageNotLoaded"]),
         reason: failureReasonSchema.optional(),
     }),
-    // The search was opened: the start screen gave way to the results screen.
-    searchOpened: z.object({}),
-    // The user typed a query and stopped: the query searched for, trimmed.
-    queryTyped: z.object({ query: z.string().min(1) }),
-    // A search answered: the query and the number of the shows found for it, 0 when nothing was found.
-    searchDone: z.object({ query: z.string().min(1), found: z.number().int().nonnegative() }),
-    // A search failed: the query and why.
-    searchFailed: z.object({ query: z.string().min(1), reason: failureReasonSchema }),
 };
 
 export type ActivityEventName = keyof typeof activityEvents;

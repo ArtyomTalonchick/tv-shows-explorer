@@ -98,11 +98,10 @@ describe("loadShows", () => {
             show();
         });
 
-        const loaded = await loadShows({ present });
+        await loadShows({ present });
 
         expect(present).toHaveBeenCalledOnce();
         expect(getAnswer()).toEqual({ query: "dark", data: pageOf(4), failed: false });
-        expect(loaded).toEqual({ data: pageOf(4), failure: null });
     });
 
     it("tracks the shown answer once it is on screen", async () => {
@@ -129,20 +128,18 @@ describe("loadShows", () => {
             show();
         };
 
-        const loaded = await loadShows({ present });
+        await loadShows({ present });
 
         expect(searchStore.getState()).toMatchObject({ isLoading: true, answer: null });
-        expect(loaded).toBeNull();
         expect(trackEvent).not.toHaveBeenCalled();
     });
 
     it("keeps a failure as a failed answer, without rejecting", async () => {
         vi.mocked(getShows).mockRejectedValue(new HttpError(502));
 
-        const loaded = await loadShows();
+        await loadShows();
 
         expect(getAnswer()).toEqual({ query: "dark", data: null, failed: true });
-        expect(loaded).toEqual({ data: null, failure: "tvmaze" });
         expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "showsNotLoaded", reason: "tvmaze" });
     });
 
@@ -265,7 +262,7 @@ describe("loadShows", () => {
         const secondLoad = loadShows({ onFailure: "keepShown" });
         first.reject(new Error("aborted"));
 
-        await expect(firstLoad).resolves.toBeNull();
+        await expect(firstLoad).resolves.toBeUndefined();
         expect(getAskedPage()).toBe(3);
         second.resolve({ ...pageOf(4), page: 3 });
         await secondLoad;
