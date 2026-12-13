@@ -1,4 +1,5 @@
 import type { ChipProps } from "~/ui-kit/Chip/Chip";
+import { getClickTrackingProps } from "~/lib/activity";
 import { withViewTransition } from "~/lib/viewTransition";
 import { showToast } from "~/ui-kit/toast/showToast";
 import { useAnswer, useAskedGenre, useIsAnswerCurrent } from "~/stores/searchStore";
@@ -27,5 +28,15 @@ export const usePresenter = ({ genre, count }: GenreFilterChipProps): ChipProps 
         }
     };
 
-    return { children: genre ?? "All", count, selected: genre === selected, onClick: () => void select() };
+    const genreName = genre ?? "All";
+
+    const clickTrackingProps = getClickTrackingProps("genreChip", { genre: genreName });
+
+    return {
+        ...clickTrackingProps,
+        children: genreName,
+        count,
+        selected: genre === selected,
+        onClick: () => void select(),
+    };
 };

@@ -6,10 +6,11 @@ export type { ChipProps } from "./_logic/usePresenter";
 
 // .chip of design/library: a round toggle button with a label and a count, filled when it is selected.
 export const Chip: FC<ChipProps> = (props) => {
-    const { children, count, ariaPressed, onClick, disabled } = usePresenter(props);
+    const { children, count, ariaPressed, onClick, disabled, dataProps } = usePresenter(props);
 
     return (
         <chakra.button
+            {...dataProps}
             type="button"
             aria-pressed={ariaPressed}
             disabled={disabled}

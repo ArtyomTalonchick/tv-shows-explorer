@@ -72,6 +72,17 @@ describe("GenreFilterChip", () => {
         ]);
     });
 
+    it.each([
+        ["Drama 3", "Drama"],
+        ["All 4", "All"],
+    ])("marks the chip «%s» for tracking by its genre", (name, genre) => {
+        renderChips(null);
+
+        const chip = screen.getByRole("button", { name });
+        expect(chip).toHaveAttribute("data-activity", "genreChip");
+        expect(chip).toHaveAttribute("data-activity-genre", genre);
+    });
+
     it("says so in a toast when the genre fails to load", async () => {
         vi.mocked(selectGenre).mockRejectedValueOnce(new Error("502"));
         renderChips(null);

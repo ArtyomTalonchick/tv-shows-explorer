@@ -10,6 +10,8 @@ export const CLICK_TARGETS = [
     "searchField",
     // A control that empties the search, by `place`: the × of the field, or «Clear search» when nothing was found.
     "searchClear",
+    // A genre chip above the results, «All» among them, by the `genre` it shows.
+    "genreChip",
 ] as const;
 
 export type ClickTarget = (typeof CLICK_TARGETS)[number];
