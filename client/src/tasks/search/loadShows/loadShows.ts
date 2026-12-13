@@ -45,7 +45,7 @@ export type LoadedShows = { data: ShowsPage | null; failure: FailureReason | nul
 // showCard flag fill, and keeps the answer there. The latest call wins: it cancels the request on its way, and an
 // answer to a request no longer current is dropped. Found shows stay on screen while it loads, until the answer is
 // late; an empty or failed answer does not. Found shows, or that nothing was found, are tracked once they are on
-// screen (`showsShown`). Resolves to what it showed, or null when a later call took its place.
+// screen (`showsShown`), and so is a failure (`errorShown`). Resolves to what it showed, or null when a later call took its place.
 export const loadShows = async ({
     onFailure = "showError",
     markLate = "afterDelay",
@@ -103,8 +103,12 @@ export const loadShows = async ({
             await showIfCurrent(() => keepShownInStore(kept.data));
             throw error;
         }
-        const loaded: LoadedShows = { data: null, failure: getFailureReason(error) };
+        const failure = getFailureReason(error);
+        const loaded: LoadedShows = { data: null, failure };
         const shown = await showIfCurrent(() => finishRequestInStore({ query, data: null, failed: true }));
+        if (shown) {
+            trackEvent("errorShown", { error: "showsNotLoaded", reason: failure });
+        }
         return shown ? loaded : null;
     }
 };

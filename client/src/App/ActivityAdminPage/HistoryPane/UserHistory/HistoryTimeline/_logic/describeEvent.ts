@@ -40,6 +40,21 @@ const describeShowsShown = ({ query, genre, page, found }: PayloadOf<"showsShown
     return `Saw page ${page} of ${describeFound(found)} for “${query}”${genreText}`;
 };
 
+// The errors of the search, by what the user saw.
+const ERROR_TEXTS: Record<PayloadOf<"errorShown">["error"], string> = {
+    showsNotLoaded: "Saw an error: the shows did not load",
+    genreNotChanged: "Saw an error: the genre did not change",
+    pageNotLoaded: "Saw an error: the page did not load",
+};
+
+// An error of the search shown, and why it came when the event tells it.
+const describeErrorShown = ({ error, reason }: PayloadOf<"errorShown">): string => {
+    if (reason === undefined) {
+        return ERROR_TEXTS[error];
+    }
+    return `${ERROR_TEXTS[error]} — ${FAILURE_REASONS[reason]}`;
+};
+
 // The page opened, by its address.
 const describePage = (path: string): string => {
     return `Opened ${PAGE_NAMES[path] ?? path}`;
@@ -64,6 +79,7 @@ const EVENT_TEXTS: EventTexts = {
     contextChanged: describeContextChange,
     clicked: ({ target }) => `Clicked ${target}`,
     showsShown: describeShowsShown,
+    errorShown: describeErrorShown,
     searchOpened: () => "Opened the search field",
     queryTyped: ({ query }) => `Typed “${query}”`,
     searchDone: ({ query, found }) => `Searched for “${query}” — ${describeFound(found)}`,

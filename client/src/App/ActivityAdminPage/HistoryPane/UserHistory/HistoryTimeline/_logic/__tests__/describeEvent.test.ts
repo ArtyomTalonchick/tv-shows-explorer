@@ -40,6 +40,14 @@ describe("describeEvent", () => {
         expect(describeEvent({ name: "showsShown", payload })).toBe(expected);
     });
 
+    it.each([
+        [{ error: "showsNotLoaded", reason: "connection" }, "Saw an error: the shows did not load — no connection"],
+        [{ error: "genreNotChanged" }, "Saw an error: the genre did not change"],
+        [{ error: "pageNotLoaded" }, "Saw an error: the page did not load"],
+    ] as const)("names the error of the search shown: %j", (payload, expected) => {
+        expect(describeEvent({ name: "errorShown", payload })).toBe(expected);
+    });
+
     it("says that the search was opened", () => {
         expect(describeEvent({ name: "searchOpened", payload: {} })).toBe("Opened the search field");
     });

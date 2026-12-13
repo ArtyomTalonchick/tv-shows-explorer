@@ -15,6 +15,8 @@ export const CLICK_TARGETS = [
     // A button of the pages below the results, by the `page` it opens. Not marked: a button of the ui-kit's
     // pagination, so the handler of a page change tracks the click itself.
     "pageButton",
+    // Retry of the error of the search, which sends the query again.
+    "searchRetry",
 ] as const;
 
 export type ClickTarget = (typeof CLICK_TARGETS)[number];

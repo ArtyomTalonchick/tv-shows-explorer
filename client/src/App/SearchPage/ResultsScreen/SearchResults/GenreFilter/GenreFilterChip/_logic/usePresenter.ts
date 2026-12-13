@@ -1,5 +1,5 @@
 import type { ChipProps } from "~/ui-kit/Chip/Chip";
-import { getClickTrackingProps } from "~/lib/activity";
+import { getClickTrackingProps, trackEvent } from "~/lib/activity";
 import { withViewTransition } from "~/lib/viewTransition";
 import { showToast } from "~/ui-kit/toast/showToast";
 import { useAnswer, useAskedGenre, useIsAnswerCurrent } from "~/stores/searchStore";
@@ -24,6 +24,7 @@ export const usePresenter = ({ genre, count }: GenreFilterChipProps): ChipProps 
         try {
             await selectGenre(genre, withViewTransition(RESULTS_CHANGE_TRANSITION));
         } catch {
+            trackEvent("errorShown", { error: "genreNotChanged" });
             showToast({ icon: "alert", tone: "accent", urgent: true, text: "Couldn’t change the genre" });
         }
     };

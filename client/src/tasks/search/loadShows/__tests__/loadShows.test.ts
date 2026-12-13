@@ -143,6 +143,7 @@ describe("loadShows", () => {
 
         expect(getAnswer()).toEqual({ query: "dark", data: null, failed: true });
         expect(loaded).toEqual({ data: null, failure: "tvmaze" });
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "showsNotLoaded", reason: "tvmaze" });
     });
 
     it("keeps found shows while it loads, but not an empty or a failed answer", () => {

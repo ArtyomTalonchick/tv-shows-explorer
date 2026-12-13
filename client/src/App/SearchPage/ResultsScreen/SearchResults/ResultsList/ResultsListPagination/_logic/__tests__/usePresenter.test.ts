@@ -61,13 +61,14 @@ describe("ResultsListPagination usePresenter", () => {
         expect(trackEvent).toHaveBeenCalledExactlyOnceWith("clicked", { target: "pageButton", data: { page: "2" } });
     });
 
-    it("says so in a toast when the page fails to load", async () => {
+    it("says so in a toast when the page fails to load, and reports the error", async () => {
         vi.mocked(changePage).mockRejectedValueOnce(new Error("502"));
         const result = renderList({ query: "dark", page: 1 });
 
         result.current?.onPageChange(2);
 
         await waitFor(() => expect(showPageNotLoadedToast).toHaveBeenCalledWith(2));
+        expect(trackEvent).toHaveBeenCalledWith("errorShown", { error: "pageNotLoaded" });
     });
 
     it.each([

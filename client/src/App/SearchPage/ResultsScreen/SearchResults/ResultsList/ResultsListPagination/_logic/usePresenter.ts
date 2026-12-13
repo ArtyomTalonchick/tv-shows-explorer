@@ -36,6 +36,7 @@ export const usePresenter = (): PaginationProps | null => {
         try {
             await changePage(next, withViewTransition(type));
         } catch {
+            trackEvent("errorShown", { error: "pageNotLoaded" });
             showPageNotLoadedToast(next);
         }
     };

@@ -1,6 +1,7 @@
 import { ChakraProvider } from "@chakra-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ShowsPage } from "@tv-shows-explorer/shared";
+import { trackEvent } from "~/lib/activity";
 import { withViewTransition } from "~/lib/viewTransition";
 import { system } from "~/ui-kit/theme/system";
 import { showToast } from "~/ui-kit/toast/showToast";
@@ -14,6 +15,10 @@ import { selectGenre } from "../_logic/_tasks/selectGenre";
 const present = async (): Promise<void> => {};
 
 vi.mock("../_logic/_tasks/selectGenre", () => ({ selectGenre: vi.fn(async () => {}) }));
+vi.mock("~/lib/activity", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("~/lib/activity")>()),
+    trackEvent: vi.fn(),
+}));
 vi.mock("~/ui-kit/toast/showToast", () => ({ showToast: vi.fn() }));
 vi.mock("~/lib/viewTransition", () => ({ withViewTransition: vi.fn(() => present) }));
 
@@ -83,12 +88,13 @@ describe("GenreFilterChip", () => {
         expect(chip).toHaveAttribute("data-activity-genre", genre);
     });
 
-    it("says so in a toast when the genre fails to load", async () => {
+    it("says so in a toast when the genre fails to load, and reports the error", async () => {
         vi.mocked(selectGenre).mockRejectedValueOnce(new Error("502"));
         renderChips(null);
 
         fireEvent.click(screen.getByRole("button", { name: "Drama 3" }));
 
         await waitFor(() => expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ urgent: true })));
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "genreNotChanged" });
     });
 });

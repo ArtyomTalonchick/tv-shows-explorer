@@ -35,6 +35,12 @@ export const activityEvents = {
         page: z.int().positive(),
         found: z.int().nonnegative(),
     }),
+    // An error of the search was shown: the shows did not load (`showsNotLoaded`, the error with Retry), or a toast said
+    // that the genre did not change or the page did not load; `reason` when the app tells why.
+    errorShown: z.object({
+        error: z.enum(["showsNotLoaded", "genreNotChanged", "pageNotLoaded"]),
+        reason: failureReasonSchema.optional(),
+    }),
     // The search was opened: the start screen gave way to the results screen.
     searchOpened: z.object({}),
     // The user typed a query and stopped: the query searched for, trimmed.

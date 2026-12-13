@@ -71,6 +71,7 @@ describe("activityEventSchema", () => {
             | "contextChanged"
             | "clicked"
             | "showsShown"
+            | "errorShown"
             | "searchOpened"
             | "queryTyped"
             | "searchDone"

@@ -6,7 +6,7 @@ import { usePresenter } from "./_logic/usePresenter";
 
 // Error: the request failed; Retry sends the current query again.
 export const ResultsError: FC = () => {
-    const { onRetry } = usePresenter();
+    const { onRetry, retryTrackingProps } = usePresenter();
 
     return (
         <Box flex="1" display="grid" mt="4">
@@ -16,7 +16,7 @@ export const ResultsError: FC = () => {
                 title="Could not load shows"
                 text="TVmaze did not answer. Check your connection and try again."
                 action={
-                    <Button onClick={onRetry}>
+                    <Button onClick={onRetry} {...retryTrackingProps}>
                         <Icon name="retry" />
                         Retry
                     </Button>
