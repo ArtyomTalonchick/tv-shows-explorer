@@ -1,10 +1,13 @@
-import { Text } from "@chakra-ui/react";
+import { Button, Text } from "@chakra-ui/react";
 import type { FC } from "react";
 import { Icon } from "~/ui-kit/Icon/Icon";
 import { EarlierNote } from "../_components/EarlierNote/EarlierNote";
+import { usePresenter } from "./_logic/usePresenter";
 
-// The earlier events that could not be read: what is shown stays, and the line says what to do.
+// The earlier events that could not be read: what is shown stays, the line says what to do, and Retry reads them again.
 export const EarlierFailed: FC = () => {
+    const { onRetry } = usePresenter();
+
     return (
         <EarlierNote
             role="alert"
@@ -16,6 +19,11 @@ export const EarlierFailed: FC = () => {
                     </Text>
                 </>
             }
-        />
+        >
+            <Button size="sm" onClick={onRetry}>
+                <Icon name="retry" />
+                Retry
+            </Button>
+        </EarlierNote>
     );
 };

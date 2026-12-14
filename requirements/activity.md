@@ -114,8 +114,16 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    - by day — «Today · Tue 8 Dec», «Yesterday · Mon 7 Dec», «Sat 28 Nov»;
    - by session of a day — when it ran («14:02 – 14:31»), the device and whether the app ran installed («Desktop ·
      the installed app»);
-   - an event a line — its time and a sentence: «Saw page 1 of 9 results for “dark”».
-5. A phone shows one pane: the list until a user is chosen; then the history alone, with «All users» above it, back
+   - an event a row — its time and a short line of three parts: the text of the event, a term in italics — a name
+     of the code, a camelCase name written apart in words («Favorite toggle») — and, muted after « · », the fields of
+     its payload as they are, `key: value`: «Clicked *Favorite toggle* · showId: 17861, showName: Dark, place: card,
+     action: add», «Error shown: *Shows not loaded* · reason: connection», «Context changed · path: /, showCard:
+     poster». (#131)
+5. The earlier events load by themselves, a page at a time, once the history is scrolled to its end, on a desktop
+   as on a phone: a line «Loading earlier events…» while they come, then they go below the ones shown. A history
+   shorter than the pane reads on until it fills it. When the first event is shown, the last line says where the
+   history starts: «The history starts here · 28 Nov, 18:40». (#131)
+6. A phone shows one pane: the list until a user is chosen; then the history alone, with «All users» above it, back
    to the list.
 
 ## States
@@ -132,6 +140,9 @@ page:
 | History loading | The user's title and line, and skeletons of a day and two sessions |
 | History | The days, the sessions and the events |
 | History failed | «Couldn’t load the history», with Retry; the list stays |
+| Earlier events loading | The history, and below it «Loading earlier events…» with a spinner |
+| Earlier events failed | The history stays; below it «Couldn’t load earlier events. Check your connection and try again.», with Retry |
+| History start | The whole history, and below it «The history starts here · 28 Nov, 18:40» |
 
 ## Edge cases
 
@@ -225,8 +236,8 @@ page:
   per event. (#135)
 - The error screen of the search does not tell the reasons apart: the task that loads the shows knows the reason
   itself and sends it; a toast sends no reason. (#135)
-- The analytics page shows the first page of a history, the 50 newest events; the earlier ones, loaded as the
-  history scrolls down, and the changes of the feature flags between two events come in #131. (#126)
+- The analytics page shows the first page of a history, the 50 newest events; the earlier ones load as the history
+  is scrolled to its end, from #131. (#126, #131)
 - A guest is told apart by an id of their own, kept in `localStorage`, rather than by the session of a tab: one
   browser is one guest across its tabs and visits. The id is the `userId` of a guest's events, never `null`, and
   `guest` says whose it is, one name in the event and in the summary; no `visitorId` beside `userId`. A guest who
@@ -255,8 +266,6 @@ page:
 - A target is a free name, not one of a list: no list is kept, in the code or here, and a mistyped target is stored
   and seen in the history rather than dropped silently by the client. A mark through a ui-kit component has a test
   of the attribute on the DOM element, as TypeScript does not check a hyphenated prop in JSX. (#141)
-- The page shows a click as «Clicked favoritesOpener» until the rows of the events are written in #131; a target
-  with no text of its own keeps that form there. (#134, #141)
 - The context of the events — the page and the flags — is an event of its own, `contextChanged`, sent when it
   changes and only with what changed, rather than the flags in every event and `pageViewed`: the events stay small,
   and the history reads the context from the event before. (#139)
@@ -283,3 +292,14 @@ page:
   the events after it, which carry the user's id in the same session of the tab. Accepted: a session that ended by
   itself — a refresh token the server refused — is not seen, as the user's history just stops. The fields of the
   forms are not reported, and the closed sign-up page has no event: the context holds the page and the flag. (#137)
+- A row of the history is the text of its event, a term and the fields of its payload as they are, with no tables
+  of texts inside the events: no names of the errors, of the pages, of the reasons or of the click targets. A
+  target or an error is shown by its name in the code, written apart in words; a new value needs no new text. One
+  describer per event stays, in a file of its own, and the table of them: a new event with no describer fails the
+  typecheck, as #126 decided. (#131)
+- The first `contextChanged` of a load of the tab lists every flag in its row: accepted, it is the whole context.
+  No row of its own marks the start of a visit, and a change of a flag has no row of its own: it is its
+  `contextChanged`. (#131)
+- The earlier events load as the history is scrolled to its end, by a mark that the browser sees on screen
+  (`IntersectionObserver`), not by a button «Show earlier». A failed page shows a line with Retry, not the mark again,
+  which would ask again and again with no connection. (#131)
