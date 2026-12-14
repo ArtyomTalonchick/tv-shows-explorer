@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { featureFlags, type FeatureFlagName } from "../featureFlags";
-import { CLICK_TARGETS } from "./clickTargets";
 import { failureReasonSchema } from "./failureReasonSchema";
 
 // The schema of each flag by its name, with no default and optional.
@@ -24,9 +23,9 @@ export const activityEvents = {
     // The context of the events changed: the page, by its address, and the flags whose value changed. The first one
     // after a load of the tab holds the whole context; a later one only what changed.
     contextChanged: z.object({ path: z.string().startsWith("/").optional(), flags: flagChangesSchema.optional() }),
-    // A marked control was clicked: which one, and what its tracking attributes tell, when they tell more — never its
-    // text or its value.
-    clicked: z.object({ target: z.enum(CLICK_TARGETS), data: z.record(z.string(), z.string()).optional() }),
+    // A marked control was clicked: which one, by the name its `data-activity` carries, and what its tracking attributes
+    // tell, when they tell more — never its text or its value. Any name is taken, so a mistyped one is still stored.
+    clicked: z.object({ target: z.string().min(1).max(64), data: z.record(z.string(), z.string()).optional() }),
     // The results of a search were shown: the query, the genre (`null` for all) and the page on screen, and the number
     // of the shows of that genre found for the query, 0 when nothing was found. Once for each answer.
     showsShown: z.object({

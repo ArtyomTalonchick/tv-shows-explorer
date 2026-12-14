@@ -60,15 +60,11 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    - `sessionStarted` once per session of the tab, before its first event; a tab that tracks nothing — one that only
      shows the admin area — starts no session. The session is kept in the tab (`sessionStorage`): a reload keeps
      it, closing the tab ends it;
-   - `clicked` for a press of a marked control, by mouse, touch or keyboard (#134). The targets are listed in the
-     shared package (`CLICK_TARGETS` of `shared/src/activity/clickTargets.ts`), each with a comment that names its
-     control: the button that opens the favourites (`favoritesOpener`), «Sign out» in the user's menu (`signOut`),
-     and of the search (#135): the field of the start screen (`searchField`), a control that empties the search
-     (`searchClear`, by `place`: `field` for the × of the field, `empty` for «Clear search» when nothing was found), a
-     genre chip, «All» among them (`genreChip`, by its `genre`), a button of the pages (`pageButton`, by the `page`
-     it opens) and Retry of the error (`searchRetry`).
-     A control is marked by the props of `getClickTrackingProps(target, data)` spread on it: `data-activity` names
-     the target, and a `data-activity-*` attribute holds each field of `data` (`showId` as `data-activity-show-id`).
+   - `clicked` for a press of a marked control, by mouse, touch or keyboard (#134). A control is
+     marked by its View, as any attribute of its markup (#141): `data-activity` names the target, a free name, and a
+     `data-activity-*` attribute, written by hand in kebab-case, tells more of the click (`data-activity-show-id`,
+     read back as `showId`). The values are literals, or ready values of the props or of the Presenter. No list of
+     the targets is kept: they are found by a search for `data-activity=` and `trackEvent("clicked"`.
      One listener of the whole page reads the closest marked element around the clicked one, and only its tracking
      attributes, never its text or its value. A control that cannot be marked reports its click from its handler,
      `trackEvent("clicked", …)`: the field of the start screen, gone before the browser's click comes, and a page
@@ -161,8 +157,8 @@ page:
 - A session that runs past midnight belongs to the day of its first event. (#126)
 - A click inside a marked control — on its icon or its text — is the control's click. A click that the control stops
   (`stopPropagation`) is still reported: the listener hears it on the way down, before the control. (#134)
-- A marked element whose target the list does not name is refused by the schema on the client and never sent; the
-  typecheck already refuses such a target in the app's code. (#134)
+- A mistyped target is a target as any other: it is stored and shown in the history. An empty one
+  (`data-activity=""`) is refused by the schema on the client and never sent. (#141)
 
 ## Decisions
 
@@ -251,10 +247,14 @@ page:
   is the exception, below. (#135)
 - The mark is a data attribute, `data-activity`, rather than a prop of each component: any element takes it, of
   the ui-kit or of Chakra, and the listener reads it from the DOM with no knowledge of the components. (#134)
-- `lib/activity` knows no target: its core makes the props of any target (`getBaseClickTrackingProps`), and its
-  adapter only types it by the list of the shared package (`getClickTrackingProps =
-  getBaseClickTrackingProps<ClickTarget>`), so a target the server would refuse is a type error. (#134)
-- The page shows a click as «Clicked favoritesOpener» until the rows of the events are written in #131. (#134)
+- The View writes the mark, as it writes `aria-label`: a mark is markup, not logic, so no function builds it and no
+  Presenter hands it on. A function that built the props from a typed list of targets (#134) was no simpler than a
+  `trackEvent` call in the handler. (#141)
+- A target is a free name, not one of a list: no list is kept, in the code or here, and a mistyped target is stored
+  and seen in the history rather than dropped silently by the client. A mark through a ui-kit component has a test
+  of the attribute on the DOM element, as TypeScript does not check a hyphenated prop in JSX. (#141)
+- The page shows a click as «Clicked favoritesOpener» until the rows of the events are written in #131; a target
+  with no text of its own keeps that form there. (#134, #141)
 - The context of the events — the page and the flags — is an event of its own, `contextChanged`, sent when it
   changes and only with what changed, rather than the flags in every event and `pageViewed`: the events stay small,
   and the history reads the context from the event before. (#139)
