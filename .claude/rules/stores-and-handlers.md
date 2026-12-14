@@ -50,3 +50,5 @@ The owner's preferences for Zustand stores and for the handlers that call tasks.
   first of all; an event of its own, or a `trackEvent` call, only in an edge case the marks cannot tell: an error
   shown, a control that cannot be marked. A click that tells what changed (`data-activity-action="add"`) needs no
   event of the change after it, `favoritesChanged`, nor of what it opens, `drawerOpened`. (#136)
+- What the context of the events already tells gets no event of its own: the announcement banner on screen is read
+  from the `announcement` flag of `contextChanged`, not from a `bannerShown`. (#138)
