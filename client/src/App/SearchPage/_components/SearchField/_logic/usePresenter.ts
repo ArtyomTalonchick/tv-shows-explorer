@@ -1,5 +1,4 @@
 import { useMemo, useRef, type RefObject } from "react";
-import { getClickTrackingProps, type ClickTrackingProps } from "~/lib/activity";
 import { debounce } from "~/lib/debounce";
 import { withViewTransition } from "~/lib/viewTransition";
 import type { SearchInputProps } from "~/ui-kit/SearchInput/SearchInput";
@@ -11,7 +10,8 @@ import { changeQuery } from "./_tasks/changeQuery";
 import { searchQuery } from "./_tasks/searchQuery";
 
 // The props of the field (`size`, `onFocus`, `autoFocus`, `caretColor`…) go to it as they are. What it holds, its
-// name, its placeholder, its id and its × button, which reports its click, are the search's own; `clearable` shows the × while it holds text.
+// name, its placeholder, its id and the marks of its × button are the search's own; `clearable` shows the × while it
+// holds text.
 export type SearchFieldProps = Omit<
     SearchInputProps,
     "value" | "onChange" | "onClear" | "clearButtonProps" | "label" | "placeholder" | "id" | "ref"
@@ -30,8 +30,6 @@ type UsePresenterResult = {
     handleChange: (value: string) => void;
     // The × button: empties the field, forgets the search and gives the field the focus back.
     handleClear: (() => void) | undefined;
-    // The × reports its click.
-    clearTrackingProps: ClickTrackingProps;
 };
 
 export const usePresenter = ({ clearable = false, ...inputProps }: SearchFieldProps): UsePresenterResult => {
@@ -62,6 +60,5 @@ export const usePresenter = ({ clearable = false, ...inputProps }: SearchFieldPr
         value,
         handleChange,
         handleClear: clearable ? clear : undefined,
-        clearTrackingProps: getClickTrackingProps("searchClear", { place: "field" }),
     };
 };

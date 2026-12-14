@@ -7,7 +7,7 @@ export type { SearchFieldProps } from "./_logic/usePresenter";
 // The search field, the same in the hero and in the search bar: one field in the search store. Typing searches once
 // it stops; an emptied field stops the search at once. Its × empties it and gives it the focus back.
 export const SearchField: FC<SearchFieldProps> = (props) => {
-    const { inputProps, id, ref, value, handleChange, handleClear, clearTrackingProps } = usePresenter(props);
+    const { inputProps, id, ref, value, handleChange, handleClear } = usePresenter(props);
 
     return (
         <SearchInput
@@ -19,7 +19,7 @@ export const SearchField: FC<SearchFieldProps> = (props) => {
             value={value}
             onChange={handleChange}
             onClear={handleClear}
-            clearButtonProps={clearTrackingProps}
+            clearButtonProps={{ "data-activity": "searchClear", "data-activity-place": "field" }}
         />
     );
 };

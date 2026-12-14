@@ -6,7 +6,7 @@ import { usePresenter } from "./_logic/usePresenter";
 // .user-menu of design/library: the signed-in user in the header, an avatar with the first letter on every screen. A
 // press opens the full email and «Sign out»; Chakra's menu closes it on Escape and on a press outside.
 export const UserMenu: FC = () => {
-    const { email, initial, onSignOut, signOutTrackingProps } = usePresenter();
+    const { email, initial, onSignOut } = usePresenter();
 
     return (
         <Menu.Root positioning={{ placement: "bottom-end", gutter: 8 }}>
@@ -70,6 +70,7 @@ export const UserMenu: FC = () => {
                         <Menu.Item
                             value="sign-out"
                             onSelect={onSignOut}
+                            data-activity="signOut"
                             gap="3"
                             px="3"
                             py="2"
@@ -79,7 +80,6 @@ export const UserMenu: FC = () => {
                             fontWeight="semibold"
                             cursor="pointer"
                             _highlighted={{ bg: "bg.muted" }}
-                            {...signOutTrackingProps}
                         >
                             <Icon name="log-out" boxSize="4" color="fg.muted" />
                             Sign out

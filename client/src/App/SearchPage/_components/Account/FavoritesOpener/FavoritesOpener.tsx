@@ -9,12 +9,13 @@ import { FavoritesCount } from "./FavoritesCount/FavoritesCount";
 // in a drawer, and its click is reported as activity. The line is as tall as the counter, so the button is as tall
 // without it.
 export const FavoritesOpener: FC = () => {
-    const { open, clickTrackingProps } = usePresenter();
+    const { open } = usePresenter();
 
     return (
         <chakra.button
             type="button"
             aria-haspopup="dialog"
+            data-activity="favoritesOpener"
             onClick={open}
             display="inline-flex"
             alignItems="center"
@@ -40,7 +41,6 @@ export const FavoritesOpener: FC = () => {
             _focusVisible={{ outline: "3px solid", outlineColor: "accent.solid", outlineOffset: "3px" }}
             _hover={{ borderColor: "fg.subtle", bg: "bg.muted" }}
             _active={{ bg: "bg.subtle" }}
-            {...clickTrackingProps}
         >
             <Icon name="bookmark" boxSize="1.25em" />
             Favourites

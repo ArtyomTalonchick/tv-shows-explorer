@@ -1,5 +1,5 @@
 import type { ChipProps } from "~/ui-kit/Chip/Chip";
-import { getClickTrackingProps, trackEvent } from "~/lib/activity";
+import { trackEvent } from "~/lib/activity";
 import { withViewTransition } from "~/lib/viewTransition";
 import { showToast } from "~/ui-kit/toast/showToast";
 import { useAnswer, useAskedGenre, useIsAnswerCurrent } from "~/stores/searchStore";
@@ -12,7 +12,13 @@ export type GenreFilterChipProps = {
     count: number;
 };
 
-export const usePresenter = ({ genre, count }: GenreFilterChipProps): ChipProps => {
+type UsePresenterResult = {
+    chip: ChipProps;
+    // The genre the chip shows, «All» among them: its text, and what its click reports.
+    genreName: string;
+};
+
+export const usePresenter = ({ genre, count }: GenreFilterChipProps): UsePresenterResult => {
     const isCurrent = useIsAnswerCurrent();
     const asked = useAskedGenre();
     const answer = useAnswer();
@@ -31,13 +37,8 @@ export const usePresenter = ({ genre, count }: GenreFilterChipProps): ChipProps 
 
     const genreName = genre ?? "All";
 
-    const clickTrackingProps = getClickTrackingProps("genreChip", { genre: genreName });
-
     return {
-        ...clickTrackingProps,
-        children: genreName,
-        count,
-        selected: genre === selected,
-        onClick: () => void select(),
+        chip: { children: genreName, count, selected: genre === selected, onClick: () => void select() },
+        genreName,
     };
 };
