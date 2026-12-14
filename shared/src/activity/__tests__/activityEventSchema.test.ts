@@ -71,7 +71,7 @@ describe("activityEventSchema", () => {
             installed: boolean;
         }>();
         expectTypeOf<ActivityEvent["name"]>().toEqualTypeOf<
-            "sessionStarted" | "contextChanged" | "clicked" | "showsShown" | "errorShown"
+            "sessionStarted" | "contextChanged" | "clicked" | "showsShown" | "cameBack" | "errorShown"
         >();
     });
 });

@@ -1,13 +1,13 @@
 import { activityEventSchema, MAX_ACTIVITY_BATCH, type ActivityEventName } from "@tv-shows-explorer/shared";
-import { configureActivity, listenToClicks } from "~/lib/activity";
+import { configureActivity, listenToClicks, listenToReturns } from "~/lib/activity";
 import { postActivityEvents } from "~/lib/api";
 import { getUser } from "~/stores/sessionStore";
 import { getSessionStartedEvent } from "./getSessionStartedEvent";
 
 // Connects `lib/activity` to the app: each event carries the signed-in user of its moment, a tab's
 // session starts with `sessionStarted`, the context — the page and the flags — goes in `contextChanged`, the clicks
-// of the marked controls are reported, and the batches of the events of the registry go to the server. Called once on
-// start, before the first event (`main.tsx`).
+// of the marked controls and the user coming back to the tab are reported, and the batches of the events of the
+// registry go to the server. Called once on start, before the first event (`main.tsx`).
 export const connectActivity = (): void => {
     configureActivity({
         getUserId: () => getUser()?.id ?? null,
@@ -18,4 +18,5 @@ export const connectActivity = (): void => {
         sendEvents: (events) => postActivityEvents({ events }),
     });
     listenToClicks();
+    listenToReturns();
 };

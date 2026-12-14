@@ -52,6 +52,14 @@ describe("describeEvent", () => {
         });
     });
 
+    it("says how long the user was away", () => {
+        expect(describeEvent({ name: "cameBack", payload: { away: 185_000 } })).toEqual({
+            text: "Came back after 3 min",
+            term: null,
+            detail: null,
+        });
+    });
+
     it.each([
         [{ error: "showsNotLoaded", reason: "connection" }, "Shows not loaded", "reason: connection"],
         [{ error: "genreNotChanged" }, "Genre not changed", null],

@@ -34,6 +34,9 @@ export const activityEvents = {
         page: z.int().positive(),
         found: z.int().nonnegative(),
     }),
+    // The user came back to the tab: it was hidden for more than a minute and is shown again; `away` is how long it was
+    // hidden, in ms.
+    cameBack: z.object({ away: z.int().positive() }),
     // An error was shown: the shows did not load (`showsNotLoaded`, the error with Retry); a toast said that the
     // genre did not change, the page did not load, or a show was not added to the favourites or not removed from
     // them; or a form said that the email and the password are wrong, that the email has an account, or that the

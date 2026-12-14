@@ -1,5 +1,6 @@
 import type { ActivityEventName, ActivityPayload } from "@tv-shows-explorer/shared";
 import type { EventDescription } from "../../types";
+import { describeCameBack } from "./describeCameBack";
 import { describeClicked } from "./describeClicked";
 import { describeContextChanged } from "./describeContextChanged";
 import { describeErrorShown } from "./describeErrorShown";
@@ -12,6 +13,7 @@ const EVENT_TEXTS: { [N in ActivityEventName]: (payload: ActivityPayload<N>) => 
     contextChanged: describeContextChanged,
     clicked: describeClicked,
     showsShown: describeShowsShown,
+    cameBack: describeCameBack,
     errorShown: describeErrorShown,
 };
 
