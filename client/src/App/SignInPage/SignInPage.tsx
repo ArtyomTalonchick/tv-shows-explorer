@@ -22,7 +22,14 @@ export const SignInPage: FC = () => {
                 {alert && <FormAlert>{alert}</FormAlert>}
                 <Field {...email} />
                 <PasswordField {...password} />
-                <Button type="submit" size="md" w="full" loading={isLoading} loadingText="Signing in…">
+                <Button
+                    type="submit"
+                    size="md"
+                    w="full"
+                    loading={isLoading}
+                    loadingText="Signing in…"
+                    data-activity="signIn"
+                >
                     Sign in
                 </Button>
             </chakra.form>

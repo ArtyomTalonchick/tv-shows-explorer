@@ -61,6 +61,10 @@ describe("SignInPage", () => {
         expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     });
 
+    it("marks «Sign in» for the activity", () => {
+        expect(screen.getByRole("button", { name: "Sign in" })).toHaveAttribute("data-activity", "signIn");
+    });
+
     it("checks the fields on «Sign in», sends nothing while one is wrong and drops an error once right", async () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);

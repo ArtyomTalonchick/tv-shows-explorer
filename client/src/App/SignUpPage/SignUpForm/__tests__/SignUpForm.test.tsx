@@ -36,6 +36,10 @@ describe("SignUpForm", () => {
         vi.unstubAllGlobals();
     });
 
+    it("marks «Create account» for the activity", () => {
+        expect(submit()).toHaveAttribute("data-activity", "signUp");
+    });
+
     it("gives the password rule as a hint before anything is typed", () => {
         expect(password()).toHaveAccessibleDescription("At least 8 characters");
     });

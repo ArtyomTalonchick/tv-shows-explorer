@@ -24,7 +24,14 @@ export const SignUpForm: FC = () => {
                 <Field {...email} error={emailError && <EmailError {...emailError} />} />
                 <PasswordField {...password} />
                 <PasswordField {...passwordConfirmation} />
-                <Button type="submit" size="md" w="full" loading={isLoading} loadingText="Creating account…">
+                <Button
+                    type="submit"
+                    size="md"
+                    w="full"
+                    loading={isLoading}
+                    loadingText="Creating account…"
+                    data-activity="signUp"
+                >
                     Create account
                 </Button>
             </chakra.form>
