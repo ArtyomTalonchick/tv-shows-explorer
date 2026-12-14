@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The analytics see the search by its controls and by what it shows: the presses of the field, of clearing, of the
   genres, the pages and Retry, the results shown and the errors, instead of the opening, the typed query and the
   answer of a search.
+- The analytics see the presses of the bookmark — which show, on a card or in the list, added or removed — and a
+  show that failed to be added or removed.
 
 ## 0.5.0 — 2026-12-11
 

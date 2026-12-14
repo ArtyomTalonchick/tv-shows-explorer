@@ -34,10 +34,11 @@ export const activityEvents = {
         page: z.int().positive(),
         found: z.int().nonnegative(),
     }),
-    // An error of the search was shown: the shows did not load (`showsNotLoaded`, the error with Retry), or a toast said
-    // that the genre did not change or the page did not load; `reason` when the app tells why.
+    // An error was shown: the shows did not load (`showsNotLoaded`, the error with Retry), or a toast said that the
+    // genre did not change, the page did not load, or a show was not added to the favourites or not removed from
+    // them; `reason` when the app tells why.
     errorShown: z.object({
-        error: z.enum(["showsNotLoaded", "genreNotChanged", "pageNotLoaded"]),
+        error: z.enum(["showsNotLoaded", "genreNotChanged", "pageNotLoaded", "favoriteNotAdded", "favoriteNotRemoved"]),
         reason: failureReasonSchema.optional(),
     }),
 };

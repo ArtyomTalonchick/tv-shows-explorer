@@ -23,6 +23,7 @@ describe("activityEventSchema", () => {
         { name: "showsShown", payload: { query: "office", genre: null, page: 1, found: 0 } },
         { name: "errorShown", payload: { error: "showsNotLoaded", reason: "tvmaze" } },
         { name: "errorShown", payload: { error: "pageNotLoaded" } },
+        { name: "errorShown", payload: { error: "favoriteNotRemoved" } },
     ])("reads the event $name", (event) => {
         expect(activityEventSchema.parse({ ...envelope, ...event })).toEqual({ ...envelope, ...event });
     });

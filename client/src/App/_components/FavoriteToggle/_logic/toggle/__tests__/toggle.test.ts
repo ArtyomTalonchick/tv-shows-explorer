@@ -1,9 +1,15 @@
 import type { Favorite, SessionResponse } from "@tv-shows-explorer/shared";
+import { trackEvent } from "~/lib/activity";
 import { toaster } from "~/ui-kit/toast/toaster";
 import { getFavoriteById, getFavorites } from "~/stores/favoritesStore";
 import { favoritesStore } from "~/stores/favoritesStore/favoritesStore";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { toggle } from "../toggle";
+
+vi.mock("~/lib/activity", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("~/lib/activity")>()),
+    trackEvent: vi.fn(),
+}));
 
 const DARK: Favorite = {
     id: 17861,
@@ -33,6 +39,7 @@ describe("toggle", () => {
         favoritesStore.setState({ favorites: [] });
         sessionStore.setState(SESSION);
         vi.spyOn(toaster, "create").mockReturnValue("toast");
+        vi.mocked(trackEvent).mockClear();
     });
 
     afterEach(() => {
@@ -49,6 +56,7 @@ describe("toggle", () => {
         expect(lastToast()).toMatchObject({ meta: { icon: "bookmark", tone: "accent" }, action: undefined });
         await press;
         expect(toaster.create).toHaveBeenCalledTimes(1);
+        expect(trackEvent).not.toHaveBeenCalled();
     });
 
     it("removes a show at once, and says so with no Undo", async () => {
@@ -78,6 +86,7 @@ describe("toggle", () => {
 
         expect(getFavorites()).toEqual([DARK]);
         expect(lastToast()).toMatchObject({ type: "error", meta: { icon: "alert" } });
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "favoriteNotRemoved" });
     });
 
     it("says so when the request fails, once the bookmark is back", async () => {
@@ -88,6 +97,16 @@ describe("toggle", () => {
 
         expect(getFavorites()).toEqual([DARK]);
         expect(lastToast()).toMatchObject({ type: "error", meta: { icon: "alert" } });
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "favoriteNotRemoved" });
+    });
+
+    it("reports a show that was not added", async () => {
+        vi.stubGlobal("fetch", respond({ error: "busy" }, 502));
+
+        await toggle(DARK);
+
+        expect(getFavorites()).toEqual([]);
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "favoriteNotAdded" });
     });
 
     it("sends nothing for a guest, and offers to sign in", async () => {

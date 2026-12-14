@@ -45,7 +45,8 @@ describe("describeEvent", () => {
         [{ error: "showsNotLoaded", reason: "connection" }, "Saw an error: the shows did not load — no connection"],
         [{ error: "genreNotChanged" }, "Saw an error: the genre did not change"],
         [{ error: "pageNotLoaded" }, "Saw an error: the page did not load"],
-    ] as const)("names the error of the search shown: %j", (payload, expected) => {
+        [{ error: "favoriteNotAdded" }, "Saw an error: the show was not added to the favourites"],
+    ] as const)("names the error shown: %j", (payload, expected) => {
         expect(describeEvent({ name: "errorShown", payload })).toBe(expected);
     });
 });

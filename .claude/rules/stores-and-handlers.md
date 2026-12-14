@@ -46,3 +46,7 @@ The owner's preferences for Zustand stores and for the handlers that call tasks.
 - An activity event is sent where the action happens — the handler, or the task that shows the result
   (`loadShows` sends `showsShown`) — not from an effect with machinery against duplicates, and not by marks carried
   through a composite ui-kit component. (#135)
+- What the user does is reported as a click by the marks of its control (`data-activity` and its `data-activity-*`),
+  first of all; an event of its own, or a `trackEvent` call, only in an edge case the marks cannot tell: an error
+  shown, a control that cannot be marked. A click that tells what changed (`data-activity-action="add"`) needs no
+  event of the change after it, `favoritesChanged`, nor of what it opens, `drawerOpened`. (#136)
