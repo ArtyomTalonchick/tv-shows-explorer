@@ -24,15 +24,21 @@ const PLACE_STYLES = {
 } satisfies Record<FavoriteTogglePlace, HTMLChakraProps<"button">>;
 
 // .fav-toggle of design/library: a round bookmark button, filled in the accent while the show is a favourite. A
-// bookmark, not a star: the star marks the rating.
+// bookmark, not a star: the star marks the rating. Its click is reported as activity: the show, where the bookmark
+// sits and what the press does.
 export const FavoriteToggle: FC<FavoriteToggleProps> = (props) => {
-    const { pressed, label, place, handleClick } = usePresenter(props);
+    const { show, pressed, action, label, place, handleClick } = usePresenter(props);
 
     return (
         <chakra.button
             type="button"
             aria-pressed={pressed}
             aria-label={label}
+            data-activity="favoriteToggle"
+            data-activity-show-id={show.id}
+            data-activity-show-name={show.name}
+            data-activity-place={place}
+            data-activity-action={action}
             onClick={handleClick}
             display="grid"
             placeItems="center"

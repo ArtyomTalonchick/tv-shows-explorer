@@ -68,4 +68,22 @@ describe("FavoriteToggle", () => {
         expect(toggle).not.toHaveAttribute("aria-busy");
         expect(toggle).toBeEnabled();
     });
+
+    it("marks its click with the show, its place and what the press does", () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(() => new Promise<Response>(() => {})),
+        );
+        renderToggle();
+
+        const toggle = screen.getByRole("button", { name: "Add Dark to favourites" });
+        expect(toggle).toHaveAttribute("data-activity", "favoriteToggle");
+        expect(toggle).toHaveAttribute("data-activity-show-id", "17861");
+        expect(toggle).toHaveAttribute("data-activity-show-name", "Dark");
+        expect(toggle).toHaveAttribute("data-activity-place", "card");
+        expect(toggle).toHaveAttribute("data-activity-action", "add");
+        fireEvent.click(toggle);
+
+        expect(toggle).toHaveAttribute("data-activity-action", "remove");
+    });
 });

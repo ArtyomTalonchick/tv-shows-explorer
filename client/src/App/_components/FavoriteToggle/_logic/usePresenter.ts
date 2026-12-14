@@ -11,8 +11,11 @@ export type FavoriteToggleProps = {
 };
 
 type UsePresenterResult = {
+    show: FavoriteToggleProps["show"];
     // The show is a favourite.
     pressed: boolean;
+    // What a press does to the show, as the activity reports its click; a guest's press too, which changes nothing.
+    action: "add" | "remove";
     // What a press does, for screen readers: «Add Dark to favourites»; in the list, where a show not saved is one
     // removed there, «Put Dark back in favourites».
     label: string;
@@ -35,7 +38,9 @@ export const usePresenter = ({ show, place = "card" }: FavoriteToggleProps): Use
     })();
 
     return {
+        show,
         pressed: saved !== null,
+        action: saved === null ? "add" : "remove",
         label,
         place,
         handleClick: () => void toggle(show, place),
