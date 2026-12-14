@@ -45,6 +45,9 @@ followed by hand. A new preference the owner states during a task is added when 
   A function that reads every item of a kind says so in its name, apart from the one that reads one item:
   `useAllFeatureFlags` next to `useFeatureFlag(name)`; not `getFeatureFlags` next to `getFeatureFlag`, one letter
   apart. (#139)
+  A function that reads or makes a thing only when it is not there yet, and otherwise does nothing, is `ensure…`:
+  `ensureFeatureFlags` asks for the flags if no one has, `ensureUserHistory` shows a history read before with no
+  request. `load…` and `refresh…` read every time they are called (`loadShows`, `refreshFeatureFlags`). (#142)
 - A function type that more than one file names is one named type, not a signature repeated at each: `PresentChange`
   in `types/`, named for what it does in general, not for the one subject that needs it first. (#77)
 - A callback of a collection method with a body of its own — several lines, a wait, a condition — is a named function

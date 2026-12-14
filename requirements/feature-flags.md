@@ -64,7 +64,8 @@ release. A flag is a named setting with a default that both the client and the s
 1. The owner changes the flags on `/admin/flags#token=…`, a link with the admin token. The token is in the hash, so
    it is not sent to the server with the page and does not land in its logs. (#99)
 2. The page checks the token first (`GET /api/admin/token`) and reads the flags at the same time; skeletons of the
-   rows show meanwhile.
+   rows show meanwhile. Once read, the flags are not read again on coming back to the page: the polling keeps them
+   fresh, and they are the same for every admin link. (#142)
    - A token the server refuses, or none: «Open this page by the admin link».
    - A check that fails: «Couldn’t check the link», with Retry.
 3. Every flag of the registry is a row: its name and kind, what it changes, its default, a «Default» or «Changed»

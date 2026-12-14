@@ -109,7 +109,8 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    signed in», newest activity first, a row each with a person icon, «Visitor 9f3a» — the start of the guest's id —, the
    number of events and the last activity (#130); then the users, newest activity first, each with an avatar of its
    initial, its email, its number of events and its last activity («248 events · 5 min ago»). Above the rows: «4 users
-   and 7 guests».
+   and 7 guests». The users are read once for an admin link: coming back to the page from the flags shows them at
+   once, with no new read; another link reads them again. (#142)
 3. A row is a link to the history of its user, `/admin/analytics/:id`, a guest's too; the hash goes with it, so
    the token stays. The row of the chosen user is marked. Choosing a user changes only the history: the page does
    not move. (#133)
@@ -124,6 +125,11 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
      its payload as they are, `key: value`: «Clicked *Favorite toggle* · showId: 17861, showName: Dark, place: card,
      action: add», «Error shown: *Shows not loaded* · reason: connection», «Context changed · path: /, showCard:
      poster». (#131)
+
+   A history read before shows at once, with no request, with the earlier events loaded for it. Choosing a user whose
+   history is not read yet keeps the history shown, dimmed, until the new one comes, rather than a skeleton between
+   the two; the skeleton shows only when there is no history to keep: the first user chosen, or the page opened on
+   `/admin/analytics/:id`. (#142)
 5. The earlier events load by themselves, a page at a time, once the history is scrolled to its end, on a desktop
    as on a phone: a line «Loading earlier events…» while they come, then they go below the ones shown. A history
    shorter than the pane reads on until it fills it. When the first event is shown, the last line says where the
@@ -142,7 +148,8 @@ page:
 | Users failed | «Couldn’t load the users», with Retry |
 | No events yet | «No events yet»: no user and no guest has an event |
 | No user chosen | The list; on a desktop, «Choose a user» on the right |
-| History loading | The user's title and line, and skeletons of a day and two sessions |
+| History loading | No history shown yet: the user's title and line, and skeletons of a day and two sessions |
+| Next history loading | The title and line of the chosen user, and the history shown before, dimmed (#142) |
 | History | The days, the sessions and the events |
 | History failed | «Couldn’t load the history», with Retry; the list stays |
 | Earlier events loading | The history, and below it «Loading earlier events…» with a spinner |
@@ -315,3 +322,7 @@ page:
   clicks: the event is its own, and no unit of the app owns the tab. A look away of a minute or less is not a
   return: switching to another tab for a moment says nothing of the user. (#138)
 - The install of the app (`appinstalled`) is not reported: the owner dropped it. (#138)
+- The users and the histories read stay while the owner is on the flags page or on the list, for the admin link they
+  were read by: coming back shows them at once. New activity shows after a reload of the page; refreshing from the
+  page is a task of its own (#143). A history kept dimmed while the next one loads, rather than a skeleton: the answer
+  comes in 100–250 ms, and a skeleton for a frame or two only blinks. (#142)

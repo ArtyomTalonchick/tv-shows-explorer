@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   load on start.
 - Choosing a user on the Analytics page, or going back to all users, no longer fades the whole page in: only the
   history changes.
+- The admin pages keep what they have loaded: coming back to Feature flags or Analytics shows it at once, with no
+  skeleton, and a history opened before shows at once too. Choosing another user keeps the history shown, dimmed,
+  until the new one comes, instead of a flashing skeleton.
 
 ## 0.5.0 — 2026-12-11
 
