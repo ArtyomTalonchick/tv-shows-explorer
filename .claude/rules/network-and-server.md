@@ -15,7 +15,9 @@ server's routes. How the preferences are collected: `code-style.md`.
   (`getShows`, `putFavoritesById`); a task calls it and builds no URL. Every adapter takes one object: the fields of
   its endpoint, flat, next to `ApiOptions` (`signal`) — `getShows({ query, genre, page, signal })`,
   `putFavoritesById({ id, addedAt })` — so the options have one name in every adapter and a new field changes no
-  caller. The body is built from the fields by name, never spread from the object. (#104) A request of the user says
+  caller. The body is built from the fields by name, never spread from the object. (#104) The query of the address
+  is built by `requestApi` too: an adapter hands it the fields by name, `query: { before }`, and builds no `?…` of
+  its own; a field with `null` is left out. (#131) A request of the user says
   `withSession` to `requestApi`, and `lib/api` sends the token and refreshes it on a `401` itself: no task passes a
   token. (#109)
 - An adapter is the request alone: it sends and answers, with no logic over the answer (`postSessionRefresh` rejects
