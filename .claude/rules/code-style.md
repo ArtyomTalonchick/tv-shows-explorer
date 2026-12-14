@@ -17,6 +17,8 @@ followed by hand. A new preference the owner states during a task is added when 
 - `if` / `else` always have a block, and the body is on its own line; no inline `if (x) return;`. ESLint `curly`. (#8)
 - `async` / `await` with `try` / `catch`, never `.then` chains. ESLint `promise/prefer-await-to-then`. (#8)
 - Indent with 4 spaces: Prettier `tabWidth: 4`, and `.editorconfig` for every editor. (#27)
+- The table of the routes in `App` keeps a route a line, under `{/* prettier-ignore */}`, as a Hono route table does
+  (`network-and-server.md`), even when a line of it runs past 120 characters: the table reads as a table. (#133)
 
 ## Functions
 

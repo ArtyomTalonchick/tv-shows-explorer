@@ -17,6 +17,9 @@ collected: `code-style.md`.
 - A part of the page that several scenarios treat alike is a shared transition the scenarios render with their type,
   not a rule repeated in each, and not a rule in the part itself, which would then know every scenario:
   `SearchResults/_components/SearchBarOnTopTransition` keeps the header above the results that move under it. (#79)
+- A page change animates by the page's own boundary, `<PageTransition page="…">` around its element in the table of
+  the routes: a change of the page animates, a change of the address inside the page does not. A page opts in by its
+  boundary, rather than every in-page link opting out of one boundary around all the pages. (#133)
 
 ## How it moves
 

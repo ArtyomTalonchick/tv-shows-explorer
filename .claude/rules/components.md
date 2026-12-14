@@ -67,6 +67,8 @@ preferences are collected: `code-style.md`.
   it. The analytics page puts the users panel and the history pane side by side, and each reads the address: the
   history pane shows «Choose a user» or the history, and on a phone the users panel hides itself once a user is
   chosen, the history pane shows «All users». Not a switch in `ActivityAdminPage`. (#126, as #64)
+  So is the table of the routes: a page decides itself where a user goes who should not see it (`SignInPage` sends
+  a signed-in user to the search), not a condition in `App`'s `element`. (#133)
 
 - A tracked click is marked in the View, as `aria-label`: `data-activity="…"` and its `data-activity-*`, literals or
   ready values of the props or the Presenter, written by hand in kebab-case. No function builds the mark and no
