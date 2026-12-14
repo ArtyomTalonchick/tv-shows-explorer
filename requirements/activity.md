@@ -111,7 +111,8 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    initial, its email, its number of events and its last activity («248 events · 5 min ago»). Above the rows: «4 users
    and 7 guests».
 3. A row is a link to the history of its user, `/admin/analytics/:id`, a guest's too; the hash goes with it, so
-   the token stays. The row of the chosen user is marked.
+   the token stays. The row of the chosen user is marked. Choosing a user changes only the history: the page does
+   not move. (#133)
 4. With no user chosen, the right pane says «Choose a user». With one, it reads the user's history
    (`GET /api/activity/users/:id/events`) and shows, under the user's email («Visitor 9f3a» for a guest) and
    «248 events · since 2 Dec» («12 events · not signed in»), the events newest first:
@@ -128,7 +129,7 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    shorter than the pane reads on until it fills it. When the first event is shown, the last line says where the
    history starts: «The history starts here · 28 Nov, 18:40». (#131)
 6. A phone shows one pane: the list until a user is chosen; then the history alone, with «All users» above it, back
-   to the list.
+   to the list, which comes with no page transition either. (#133)
 
 ## States
 

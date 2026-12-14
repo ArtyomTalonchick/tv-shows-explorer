@@ -190,8 +190,14 @@ travels only on sign-in and on its exchange for a new pair, so it is harder to s
   no password reset to put it right. The two are compared only once both pass the password rule, so a short
   password shows one error, its own. The server takes no confirmation: it is a check of the typing, not of the
   account. (#81)
-- A page change is animated by React's `<ViewTransition>` around the pages, in a layout route
-  (`App/RouterTransition`): the router's own `viewTransition` and `useViewTransitionState` are deprecated. React does
-  not animate a back or forward of the browser, and that is accepted. A named element inside the pages (the
-  backdrop, the card) is drawn above the page's picture, so the page's group is raised above the backdrop and the
-  card's groups above the page. (#78)
+- A page change is animated by React's `<ViewTransition>`: the router's own `viewTransition` and
+  `useViewTransitionState` are deprecated. React does not animate a back or forward of the browser, and that is
+  accepted. A named element inside the pages (the backdrop, the card) is drawn above the page's picture, so the
+  page's group is raised above the backdrop and the card's groups above the page. (#78)
+- Each page lies in a boundary of its own, `App/PageTransition`, named in the table of the routes: a change of the
+  page replaces the boundary and animates (`enter` and `exit`), a change of the address inside the page keeps it
+  and does not (a user chosen on the analytics page). One boundary around all the pages (#78) animated both, as the
+  router changes any address in a React transition. A page with no boundary does not animate. Not chosen: a
+  `<Route>` of our own, which `<Routes>` refuses; a click handler on each link inside a page that marks its change
+  by a transition type, to be remembered on every such link; a key by the route in one place, which only a data
+  router gives (`useMatches`). (#133)

@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   as it is scrolled to its end, down to the line where the history starts.
 - The analytics see a user coming back to the tab after more than a minute away, and the favourites that failed to
   load on start.
+- Choosing a user on the Analytics page, or going back to all users, no longer fades the whole page in: only the
+  history changes.
 
 ## 0.5.0 — 2026-12-11
 
