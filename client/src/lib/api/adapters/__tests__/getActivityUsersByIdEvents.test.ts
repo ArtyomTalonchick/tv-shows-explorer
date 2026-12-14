@@ -25,7 +25,7 @@ describe("getActivityUsersByIdEvents", () => {
         vi.stubGlobal("fetch", fetchMock);
         const { signal } = new AbortController();
 
-        const answer = await getActivityUsersByIdEvents({ id: "g1", token: "secret", signal });
+        const answer = await getActivityUsersByIdEvents({ id: "g1", token: "secret", before: null, signal });
 
         expect(fetchMock).toHaveBeenCalledWith("/api/activity/users/g1/events", {
             headers: { "X-Admin-Token": "secret" },
@@ -34,9 +34,21 @@ describe("getActivityUsersByIdEvents", () => {
         expect(answer).toEqual(ANSWER);
     });
 
+    it("asks for the events before the one given", async () => {
+        const fetchMock = vi.fn().mockResolvedValue(Response.json(ANSWER));
+        vi.stubGlobal("fetch", fetchMock);
+
+        await getActivityUsersByIdEvents({ id: "g1", token: "secret", before: "e50" });
+
+        expect(fetchMock).toHaveBeenCalledWith("/api/activity/users/g1/events?before=e50", {
+            headers: { "X-Admin-Token": "secret" },
+            signal: undefined,
+        });
+    });
+
     it("rejects a wrong token", async () => {
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
 
-        await expect(getActivityUsersByIdEvents({ id: "g1", token: "wrong" })).rejects.toThrow("403");
+        await expect(getActivityUsersByIdEvents({ id: "g1", token: "wrong", before: null })).rejects.toThrow("403");
     });
 });

@@ -1,6 +1,13 @@
 import type { ActivityEventsPage } from "@tv-shows-explorer/shared";
 import { getActivityUsersByIdEvents } from "~/lib/api";
-import { getEvents, getHistoryStatus, setHistoryStatusInStore } from "~/stores/activityHistoryStore";
+import {
+    getEarlierStatus,
+    getEvents,
+    getHistoryStatus,
+    getNext,
+    setEarlierStatusInStore,
+    setHistoryStatusInStore,
+} from "~/stores/activityHistoryStore";
 import { loadUserHistory } from "../loadUserHistory";
 
 vi.mock("~/lib/api", () => ({ getActivityUsersByIdEvents: vi.fn() }));
@@ -16,7 +23,7 @@ const ANSWER: ActivityEventsPage = {
             guest: true,
         },
     ],
-    next: null,
+    next: "e1",
 };
 
 type AnswerOnlyAbortParams = {
@@ -33,6 +40,7 @@ const answerOnlyAbort = ({ signal }: AnswerOnlyAbortParams): Promise<ActivityEve
 describe("loadUserHistory", () => {
     beforeEach(() => {
         setHistoryStatusInStore("loaded");
+        setEarlierStatusInStore("failed");
     });
 
     it("is loading while the request runs, and keeps the events once they come", async () => {
@@ -45,10 +53,13 @@ describe("loadUserHistory", () => {
         expect(getActivityUsersByIdEvents).toHaveBeenCalledWith({
             id: "g1",
             token: "secret",
+            before: null,
             signal: expect.any(AbortSignal),
         });
         expect(getEvents()).toEqual(ANSWER.events);
+        expect(getNext()).toBe("e1");
         expect(getHistoryStatus()).toBe("loaded");
+        expect(getEarlierStatus()).toBe("idle");
     });
 
     it("cancels the request on its way when another user is chosen, and keeps the events of the latest", async () => {
