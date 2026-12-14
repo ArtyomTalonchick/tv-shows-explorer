@@ -68,6 +68,12 @@ preferences are collected: `code-style.md`.
   history pane shows «Choose a user» or the history, and on a phone the users panel hides itself once a user is
   chosen, the history pane shows «All users». Not a switch in `ActivityAdminPage`. (#126, as #64)
 
+- A tracked click is marked in the View, as `aria-label`: `data-activity="…"` and its `data-activity-*`, literals or
+  ready values of the props or the Presenter, written by hand in kebab-case. No function builds the mark and no
+  Presenter returns `…TrackingProps`: `<Chip {...chip} data-activity="genreChip" data-activity-genre={genreName} />`.
+  A mark that goes through a ui-kit component has a test, `toHaveAttribute("data-activity", …)` on the DOM element:
+  TypeScript does not check a hyphenated prop in JSX, so a component that drops it compiles. (#141)
+
 - One prop that says where a component sits (`place: "card" | "list"`) replaces a look variant plus a behaviour
   flag: the component derives both its styles and what it does from it. No unclear flags such as `inList` or
   `announce`. (#56)
