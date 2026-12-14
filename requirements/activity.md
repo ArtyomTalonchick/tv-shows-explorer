@@ -34,7 +34,8 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    | `contextChanged` | `path`: the address of the page, from `/`; `flags`: the flags whose value changed, each with its value; each only when it changed | The page or a flag changed; the first one of a load of the tab holds the whole context (#139) |
    | `clicked` | `target`: the control, by the list of targets; `data`, when the control tells more: its fields, each a string | A control of the list was clicked |
    | `showsShown` | `query`; `genre`: the genre chosen, `null` for all; `page`; `found`: the number of the shows of that genre found for the query, 0 when nothing was found | The results of a search are on screen (#135) |
-   | `errorShown` | `error`: `showsNotLoaded` (the error with Retry), `genreNotChanged`, `pageNotLoaded`, `favoriteNotAdded` or `favoriteNotRemoved` (a toast), `wrongCredentials`, `emailTaken`, `signInFailed` or `signUpFailed` (a form); `reason`: `connection`, `tvmaze` or `server`, when the app tells why | An error is on screen (#135, #136, #137) |
+   | `cameBack` | `away`: how long the tab was hidden, in ms | The tab was hidden for more than a minute and is shown again (#138) |
+   | `errorShown` | `error`: `showsNotLoaded` (the error with Retry), `genreNotChanged`, `pageNotLoaded`, `favoriteNotAdded`, `favoriteNotRemoved` or `favoritesNotLoaded` (a toast), `wrongCredentials`, `emailTaken`, `signInFailed` or `signUpFailed` (a form); `reason`: `connection`, `tvmaze` or `server`, when the app tells why | An error is on screen (#135, #136, #137, #138) |
 
    `sessionStarted` names the device by its screen: a touch screen (`pointer: coarse`) is a `phone`, a tablet's too;
    the app runs installed when it is shown standalone (`display-mode: standalone`, or `navigator.standalone` on iOS).
@@ -71,8 +72,11 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
      button, a part of the ui-kit's pagination (#135);
    - `showsShown` and `errorShown` from the code that shows them: the task that loads the shows, once its answer or
      its failure is on screen, and the handler that shows a toast (#135): of a genre or a page, or of a bookmark
-     whose change failed (#136); and the sign-in and the sign-up forms, once their error is on screen: the alert of
-     wrong credentials or of no answer, a taken email under its field (#137).
+     whose change failed (#136), or of the favourites that did not load on start (#138); and the sign-in and the
+     sign-up forms, once their error is on screen: the alert of wrong credentials or of no answer, a taken email under
+     its field (#137). The toasts of the admin area report nothing: its pages are the owner's (#138);
+   - `cameBack` when the tab, hidden for more than a minute, is shown again, with the time it was hidden; a shorter
+     look away reports nothing (#138).
 
    The events wait in a queue and go every 5 s, a batch at a time, and the whole queue at once when the tab is
    hidden, as it may be closing. A batch that fails goes back to the front of the queue and is sent again; the
@@ -303,3 +307,10 @@ page:
 - The earlier events load as the history is scrolled to its end, by a mark that the browser sees on screen
   (`IntersectionObserver`), not by a button «Show earlier». A failed page shows a line with Retry, not the mark again,
   which would ask again and again with no connection. (#131)
+- The announcement banner shown is no event of its own: `contextChanged` already tells it, by the value of the
+  `announcement` flag, and the banner is on every page but those of the admin area while the flag has a text.
+  (#138)
+- `lib/activity` reports the user coming back itself, by one listener of the tab's visibility, as it reports the
+  clicks: the event is its own, and no unit of the app owns the tab. A look away of a minute or less is not a
+  return: switching to another tab for a moment says nothing of the user. (#138)
+- The install of the app (`appinstalled`) is not reported: the owner dropped it. (#138)

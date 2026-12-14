@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The analytics see the presses of «Sign in» and «Create account», and the errors these forms show.
 - The Analytics page shows every event as a short row, with what it tells, and loads the earlier events of a history
   as it is scrolled to its end, down to the line where the history starts.
+- The analytics see a user coming back to the tab after more than a minute away, and the favourites that failed to
+  load on start.
 
 ## 0.5.0 — 2026-12-11
 

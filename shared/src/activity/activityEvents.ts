@@ -38,8 +38,8 @@ export const activityEvents = {
     // hidden, in ms.
     cameBack: z.object({ away: z.int().positive() }),
     // An error was shown: the shows did not load (`showsNotLoaded`, the error with Retry); a toast said that the
-    // genre did not change, the page did not load, or a show was not added to the favourites or not removed from
-    // them; or a form said that the email and the password are wrong, that the email has an account, or that the
+    // genre did not change, the page did not load, a show was not added to the favourites or not removed from them,
+    // or the favourites did not load on start; or a form said that the email and the password are wrong, that the email has an account, or that the
     // server did not answer the sign-in or the sign-up. `reason` when the app tells why.
     errorShown: z.object({
         error: z.enum([
@@ -48,6 +48,7 @@ export const activityEvents = {
             "pageNotLoaded",
             "favoriteNotAdded",
             "favoriteNotRemoved",
+            "favoritesNotLoaded",
             "wrongCredentials",
             "emailTaken",
             "signInFailed",

@@ -1,9 +1,10 @@
 import { useEffect } from "react";
+import { trackEvent } from "~/lib/activity";
 import { showToast } from "~/ui-kit/toast/showToast";
 import { loadFavorites } from "~/tasks/favorites/loadFavorites";
 
 // Loads the favorites once, on start: the counters of both screens, the bookmarks and the list show them. A failure
-// says so in a toast with Retry; until then the counter and the list show only the changes made since, and a press on
+// says so in a toast with Retry, and reports the error shown; until then the counter and the list show only the changes made since, and a press on
 // a bookmark still works.
 export const useLoadFavoritesOnStart = (): void => {
     useEffect(() => {
@@ -21,6 +22,7 @@ export const useLoadFavoritesOnStart = (): void => {
                         urgent: true,
                         action: { label: "Retry", onClick: () => void load() },
                     });
+                    trackEvent("errorShown", { error: "favoritesNotLoaded" });
                 }
             }
         };
