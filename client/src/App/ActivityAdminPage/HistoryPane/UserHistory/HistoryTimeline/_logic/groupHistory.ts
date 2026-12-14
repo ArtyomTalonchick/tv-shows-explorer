@@ -31,7 +31,7 @@ const addToSession = (sessions: Map<string, SessionEvents>, event: ActivityEvent
 const toLine = (event: ActivityEvent, index: number): HistoryLine => ({
     key: `${event.at}-${index}`,
     time: formatClock(event.at),
-    text: describeEvent(event),
+    ...describeEvent(event),
 });
 
 const toDatedSession = (events: SessionEvents): DatedSession => {

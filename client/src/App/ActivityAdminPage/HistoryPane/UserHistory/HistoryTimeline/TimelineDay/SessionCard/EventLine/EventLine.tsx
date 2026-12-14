@@ -4,8 +4,9 @@ import type { HistoryLine } from "~/App/ActivityAdminPage/HistoryPane/UserHistor
 
 type EventLineProps = Omit<HistoryLine, "key">;
 
-// .event of design/library: one action of the user in plain words, with its time and a dot on the line of its text.
-export const EventLine: FC<EventLineProps> = ({ time, text }) => {
+// .event of design/library: one event of the user, with its time and a dot on the line of its text: what happened,
+// the name it is about in italics, and the fields of its payload muted.
+export const EventLine: FC<EventLineProps> = ({ time, text, term, detail }) => {
     return (
         <chakra.li
             display="grid"
@@ -27,6 +28,13 @@ export const EventLine: FC<EventLineProps> = ({ time, text }) => {
             />
             <Text as="span" color="fg" overflowWrap="anywhere">
                 {text}
+                {term && <chakra.em> {term}</chakra.em>}
+                {detail && (
+                    <Text as="span" color="fg.muted">
+                        {" · "}
+                        {detail}
+                    </Text>
+                )}
             </Text>
         </chakra.li>
     );

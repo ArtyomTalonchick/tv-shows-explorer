@@ -42,8 +42,8 @@ describe("groupHistory", () => {
         expect(days.map((day) => day.title)).toEqual(["Today · Tue 8 Dec", "Yesterday · Mon 7 Dec"]);
         expect(days[0]?.sessions.map((session) => session.time)).toEqual(["14:02 – 14:31", "09:02 – 09:10"]);
         expect(days[0]?.sessions[0]?.lines.map((line) => [line.time, line.text])).toEqual([
-            ["14:31", "Opened the sign-in page"],
-            ["14:02", "Started a session"],
+            ["14:31", "Context changed"],
+            ["14:02", "Session started"],
         ]);
         expect(days[0]?.sessions[0]?.device).toBe("desktop");
         expect(days[0]?.sessions[0]?.place).toBe("Desktop · in the browser");

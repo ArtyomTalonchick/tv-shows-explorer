@@ -41,7 +41,7 @@ export const SessionCard: FC<SessionCardProps> = ({ time, device, place, lines }
             </Box>
             <chakra.ul display="grid" px={{ base: "3", md: "4" }} py={{ base: "1", md: "2" }} listStyleType="none">
                 {lines.map((line) => (
-                    <EventLine key={line.key} time={line.time} text={line.text} />
+                    <EventLine key={line.key} time={line.time} text={line.text} term={line.term} detail={line.detail} />
                 ))}
             </chakra.ul>
         </Box>
