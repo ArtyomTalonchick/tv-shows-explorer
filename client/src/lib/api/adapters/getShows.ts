@@ -11,10 +11,5 @@ export const getShows = async ({
     perPage,
     signal,
 }: ShowsQuery & ApiOptions): Promise<ShowsPage> => {
-    const search = new URLSearchParams({ q: query, page: String(page), perPage: String(perPage) });
-    if (genre !== null) {
-        search.set("genre", genre);
-    }
-
-    return await requestApi(`/shows?${search}`, showsPageSchema, { signal });
+    return await requestApi("/shows", showsPageSchema, { query: { q: query, page, perPage, genre }, signal });
 };

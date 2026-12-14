@@ -17,6 +17,18 @@ describe("requestApi", () => {
     });
 
     it.each([
+        [{ q: "doctor who & co", page: 2 }, "/api/items?q=doctor+who+%26+co&page=2"],
+        [{ q: "dark", genre: null }, "/api/items?q=dark"],
+        [{ genre: null }, "/api/items"],
+    ])("puts the fields of the query %j that have a value into the address", async (query, url) => {
+        const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 1 })));
+        vi.stubGlobal("fetch", fetchMock);
+
+        await requestApi("/items", z.object({ id: z.number() }), { query });
+        expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url, {});
+    });
+
+    it.each([
         ["with the access token, as the user", true, "Bearer access"],
         ["with no token, as anyone", false, null],
     ])("sends a request %s", async (_case, withSession, authorization) => {
