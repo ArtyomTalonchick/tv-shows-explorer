@@ -1,7 +1,13 @@
 import type { ActivityUsers } from "@tv-shows-explorer/shared";
 import { getActivityUsers } from "~/lib/api";
-import { getGuests, getUsers, getUsersStatus, setUsersStatusInStore } from "~/stores/activityUsersStore";
-import { loadActivityUsers } from "../loadActivityUsers";
+import {
+    getGuests,
+    getUsers,
+    getUsersStatus,
+    setUsersStatusInStore,
+    setUsersTokenInStore,
+} from "~/stores/activityUsersStore";
+import { ensureActivityUsers } from "../ensureActivityUsers";
 
 vi.mock("~/lib/api", () => ({ getActivityUsers: vi.fn() }));
 
@@ -17,15 +23,48 @@ const answerOnlyAbort = ({ signal }: { signal?: AbortSignal }): Promise<Activity
     });
 };
 
-describe("loadActivityUsers", () => {
+describe("ensureActivityUsers", () => {
     beforeEach(() => {
         setUsersStatusInStore("loaded");
+        setUsersTokenInStore(null);
+        vi.mocked(getActivityUsers).mockReset();
+    });
+
+    it("reads nothing for the token the users are read by already", async () => {
+        vi.mocked(getActivityUsers).mockResolvedValue(ANSWER);
+        await ensureActivityUsers("secret");
+
+        await ensureActivityUsers("secret");
+
+        expect(getActivityUsers).toHaveBeenCalledTimes(1);
+        expect(getUsersStatus()).toBe("loaded");
+    });
+
+    it("reads nothing for the token the users are being read by", async () => {
+        vi.mocked(getActivityUsers).mockResolvedValue(ANSWER);
+
+        const first = ensureActivityUsers("secret");
+        await ensureActivityUsers("secret");
+        await first;
+
+        expect(getActivityUsers).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(getActivityUsers).mock.calls[0]?.[0].signal?.aborted).toBe(false);
+    });
+
+    it("reads the users again for the same token after a failure", async () => {
+        vi.mocked(getActivityUsers).mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue(ANSWER);
+        await ensureActivityUsers("secret");
+
+        await ensureActivityUsers("secret");
+
+        expect(getActivityUsers).toHaveBeenCalledTimes(2);
+        expect(getUsersStatus()).toBe("loaded");
     });
 
     it("is loading while the request runs, and keeps the answer once it comes", async () => {
         vi.mocked(getActivityUsers).mockResolvedValue(ANSWER);
 
-        const loading = loadActivityUsers("secret");
+        const loading = ensureActivityUsers("secret");
         expect(getUsersStatus()).toBe("loading");
         await loading;
 
@@ -38,8 +77,8 @@ describe("loadActivityUsers", () => {
     it("cancels the request on its way when called again, and keeps the answer of the latest call", async () => {
         vi.mocked(getActivityUsers).mockImplementationOnce(answerOnlyAbort).mockResolvedValueOnce(ANSWER);
 
-        const first = loadActivityUsers("old");
-        const second = loadActivityUsers("new");
+        const first = ensureActivityUsers("old");
+        const second = ensureActivityUsers("new");
         await Promise.all([first, second]);
 
         expect(vi.mocked(getActivityUsers).mock.calls[0]?.[0].signal?.aborted).toBe(true);
@@ -50,7 +89,7 @@ describe("loadActivityUsers", () => {
     it("has failed when the request fails", async () => {
         vi.mocked(getActivityUsers).mockRejectedValue(new TypeError("Failed to fetch"));
 
-        await loadActivityUsers("secret");
+        await ensureActivityUsers("secret");
 
         expect(getUsersStatus()).toBe("failed");
     });
@@ -60,8 +99,8 @@ describe("loadActivityUsers", () => {
             .mockResolvedValueOnce({ guests: [], users: [] })
             .mockImplementationOnce(answerOnlyAbort);
 
-        const first = loadActivityUsers("old");
-        void loadActivityUsers("new");
+        const first = ensureActivityUsers("old");
+        void ensureActivityUsers("new");
         await first;
 
         expect(getUsersStatus()).toBe("loading");

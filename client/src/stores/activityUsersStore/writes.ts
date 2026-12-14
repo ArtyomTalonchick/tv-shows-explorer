@@ -10,6 +10,10 @@ export const setUsersRequestInStore = (usersRequest: AbortController | null): vo
     activityUsersStore.setState({ usersRequest });
 };
 
+export const setUsersTokenInStore = (usersToken: string | null): void => {
+    activityUsersStore.setState({ usersToken });
+};
+
 export const setGuestsInStore = (guests: ActivityUsers["guests"]): void => {
     activityUsersStore.setState({ guests });
 };

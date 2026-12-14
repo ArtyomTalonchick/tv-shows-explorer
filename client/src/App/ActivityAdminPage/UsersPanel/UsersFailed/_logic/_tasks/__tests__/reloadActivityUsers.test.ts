@@ -1,8 +1,8 @@
 import { setTokenInStore } from "~/stores/adminStore";
-import { loadActivityUsers } from "~/tasks/activityAdmin/loadActivityUsers";
+import { ensureActivityUsers } from "~/tasks/activityAdmin/ensureActivityUsers";
 import { reloadActivityUsers } from "../reloadActivityUsers";
 
-vi.mock("~/tasks/activityAdmin/loadActivityUsers", () => ({ loadActivityUsers: vi.fn() }));
+vi.mock("~/tasks/activityAdmin/ensureActivityUsers", () => ({ ensureActivityUsers: vi.fn() }));
 
 describe("reloadActivityUsers", () => {
     it("reads the users again by the kept token", async () => {
@@ -10,6 +10,6 @@ describe("reloadActivityUsers", () => {
 
         await reloadActivityUsers();
 
-        expect(loadActivityUsers).toHaveBeenCalledWith("secret");
+        expect(ensureActivityUsers).toHaveBeenCalledWith("secret");
     });
 });

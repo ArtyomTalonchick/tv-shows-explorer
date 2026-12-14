@@ -33,6 +33,10 @@ const usersRequest = (state: ActivityUsersState): AbortController | null => stat
 export const getUsersRequest = (): AbortController | null => usersRequest(activityUsersStore.getState());
 export const useUsersRequest = (): AbortController | null => useStore(activityUsersStore, usersRequest);
 
+const usersToken = (state: ActivityUsersState): string | null => state.usersToken;
+export const getUsersToken = (): string | null => usersToken(activityUsersStore.getState());
+export const useUsersToken = (): string | null => useStore(activityUsersStore, usersToken);
+
 // Whether anyone has left an event: a guest or a user.
 const hasEvents = (state: ActivityUsersState): boolean => state.guests.length > 0 || state.users.length > 0;
 export const getHasEvents = (): boolean => hasEvents(activityUsersStore.getState());
