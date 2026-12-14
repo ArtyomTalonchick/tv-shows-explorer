@@ -15,14 +15,13 @@ import { SignUpPage } from "./SignUpPage/SignUpPage";
 import { usePresenter } from "./_logic/usePresenter";
 
 // The page of the address with the announcement banner above it, and what floats above it on every page: the
-// favourites list and the toasts. An unknown address is replaced by the search, and so are the sign-in and sign-up
-// pages for a signed-in user. The pages of the admin area lie under a layout route of their own, and `/admin` alone
-// is an unknown address. The pages lie in one layout route, which animates a change of the page; the banner lies
-// outside it and stays. The two fill the viewport together: a page takes the height the banner leaves, so the banner
+// favourites list and the toasts. An unknown address is replaced by the search. The pages of the admin area lie under
+// a layout route of their own, and `/admin` alone is an unknown address. The pages lie in one layout route, which
+// animates a change of the page; the banner lies outside it and stays. The two fill the viewport together: a page takes the height the banner leaves, so the banner
 // adds no scroll. The page and the flags are told to the activity as the context of its events, but on the pages of
 // the admin area, which are the owner's.
 export const App: FC = () => {
-    const { isSignedIn } = usePresenter();
+    usePresenter();
 
     return (
         <>
@@ -31,8 +30,8 @@ export const App: FC = () => {
                 <Routes>
                     <Route element={<RouterTransition />}>
                         <Route path="/" element={<SearchPage />} />
-                        <Route path="/sign-in" element={isSignedIn ? <Navigate to="/" replace /> : <SignInPage />} />
-                        <Route path="/sign-up" element={isSignedIn ? <Navigate to="/" replace /> : <SignUpPage />} />
+                        <Route path="/sign-in" element={<SignInPage />} />
+                        <Route path="/sign-up" element={<SignUpPage />} />
                         <Route path="/admin" element={<AdminLayout />}>
                             <Route index element={<Navigate to="/" replace />} />
                             <Route path="flags" element={<FlagsAdminPage />} />

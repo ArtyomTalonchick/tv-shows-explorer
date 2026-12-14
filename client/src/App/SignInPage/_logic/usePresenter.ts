@@ -10,6 +10,7 @@ import type { PasswordFieldProps } from "~/ui-kit/PasswordField/PasswordField";
 import { trackEvent } from "~/lib/activity";
 import { useFeatureFlag } from "~/lib/featureFlags";
 import { toPendingFavorite } from "~/logic/favorites/toPendingFavorite";
+import { useIsSignedIn } from "~/stores/sessionStore";
 import { signInFormSchema } from "./signInFormSchema";
 import { signIn, type SignInResult } from "./_tasks/signIn";
 
@@ -32,6 +33,8 @@ const FIELD_ERRORS: Record<keyof Credentials, string> = {
 };
 
 type UsePresenterResult = {
+    // A signed-in user is sent to the search: after a sign-in, or opening the page signed in.
+    isSignedIn: boolean;
     // What went wrong with the last request, above the fields.
     alert: string | null;
     email: FieldProps;
@@ -59,6 +62,7 @@ export const usePresenter = (): UsePresenterResult => {
     // The show a guest bookmarked, when they came by the «Sign in» of its toast.
     const pending = toPendingFavorite(useLocation().state);
     const isSignUpOpen = useFeatureFlag("signUp");
+    const isSignedIn = useIsSignedIn();
 
     const submit = async (credentials: Credentials): Promise<void> => {
         const result = await signIn(credentials, pending);
@@ -69,6 +73,7 @@ export const usePresenter = (): UsePresenterResult => {
     };
 
     return {
+        isSignedIn,
         alert: formState.errors.root?.message ?? null,
         email: {
             ...email.field,

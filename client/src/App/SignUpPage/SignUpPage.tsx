@@ -1,14 +1,20 @@
 import type { FC } from "react";
 import { SignUpClosed } from "./SignUpClosed/SignUpClosed";
 import { SignUpForm } from "./SignUpForm/SignUpForm";
-import { usePresenter } from "./_logic/usePresenter";
+import { ToSearch } from "./ToSearch/ToSearch";
+import { usePresenter, type SignUpContent } from "./_logic/usePresenter";
 
-// The sign-up page at /sign-up: the form while sign-up is open, and why there is none while it is closed.
+const CONTENTS = {
+    signedIn: ToSearch,
+    closed: SignUpClosed,
+    form: SignUpForm,
+} satisfies Record<SignUpContent, FC>;
+
+// The sign-up page at /sign-up: the form while sign-up is open, and why there is none while it is closed. A
+// signed-in user is taken to the search.
 export const SignUpPage: FC = () => {
-    const { isOpen } = usePresenter();
+    const content = usePresenter();
+    const Content = CONTENTS[content];
 
-    if (!isOpen) {
-        return <SignUpClosed />;
-    }
-    return <SignUpForm />;
+    return <Content />;
 };

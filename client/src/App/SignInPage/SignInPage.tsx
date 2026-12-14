@@ -1,5 +1,6 @@
 import { Button, chakra } from "@chakra-ui/react";
 import type { FC } from "react";
+import { Navigate } from "react-router";
 import { AuthPage } from "~/App/_components/AuthPage/AuthPage";
 import { Field } from "~/ui-kit/Field/Field";
 import { FormAlert } from "~/ui-kit/FormAlert/FormAlert";
@@ -7,10 +8,13 @@ import { PasswordField } from "~/ui-kit/PasswordField/PasswordField";
 import { usePresenter } from "./_logic/usePresenter";
 
 // The sign-in page at /sign-in: .auth-card__form of design/v0.3 with the alert of the last request, the fields and
-// «Sign in».
+// «Sign in». A signed-in user is taken to the search.
 export const SignInPage: FC = () => {
-    const { alert, email, password, isLoading, handleSubmit, footer } = usePresenter();
+    const { isSignedIn, alert, email, password, isLoading, handleSubmit, footer } = usePresenter();
 
+    if (isSignedIn) {
+        return <Navigate to="/" replace />;
+    }
     return (
         <AuthPage
             eyebrow="Welcome back"
