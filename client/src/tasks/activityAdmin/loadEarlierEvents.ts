@@ -8,7 +8,6 @@ import {
     getNext,
     setEarlierStatusInStore,
     setHistoryRequestInStore,
-    setNextInStore,
 } from "~/stores/activityHistoryStore";
 
 // Reads the page of events before the oldest one shown of the user, by the admin token the admin area keeps, and puts
@@ -35,8 +34,7 @@ export const loadEarlierEvents = async (id: string): Promise<void> => {
         if (!isCurrent()) {
             return;
         }
-        addEarlierEventsInStore(events);
-        setNextInStore(next);
+        addEarlierEventsInStore(id, events, next);
         setEarlierStatusInStore("idle");
         setHistoryRequestInStore(null);
     } catch {

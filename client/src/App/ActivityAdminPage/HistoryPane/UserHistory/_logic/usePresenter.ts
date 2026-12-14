@@ -3,7 +3,7 @@ import { useLocation, useParams } from "react-router";
 import { getTokenFromHash } from "~/logic/admin/getTokenFromHash";
 import { useHistoryStatus } from "~/stores/activityHistoryStore";
 import { useGuestById, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
-import { loadUserHistory } from "~/tasks/activityAdmin/loadUserHistory";
+import { ensureUserHistory } from "~/tasks/activityAdmin/ensureUserHistory";
 
 // What the pane shows below its header: the skeleton while the history is read, then the history, or the failure.
 export type HistoryBody = "loading" | "timeline" | "failed";
@@ -29,7 +29,7 @@ export const usePresenter = (): UsePresenterResult => {
     const guest = useGuestById(id);
 
     useEffect(() => {
-        void loadUserHistory({ id, token });
+        void ensureUserHistory({ id, token });
     }, [id, token]);
 
     return {

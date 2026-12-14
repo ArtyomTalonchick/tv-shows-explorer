@@ -1,8 +1,8 @@
 import { setTokenInStore } from "~/stores/adminStore";
-import { loadUserHistory } from "~/tasks/activityAdmin/loadUserHistory";
+import { ensureUserHistory } from "~/tasks/activityAdmin/ensureUserHistory";
 import { reloadUserHistory } from "../reloadUserHistory";
 
-vi.mock("~/tasks/activityAdmin/loadUserHistory", () => ({ loadUserHistory: vi.fn() }));
+vi.mock("~/tasks/activityAdmin/ensureUserHistory", () => ({ ensureUserHistory: vi.fn() }));
 
 describe("reloadUserHistory", () => {
     it("reads the history of the user again by the kept token", async () => {
@@ -10,6 +10,6 @@ describe("reloadUserHistory", () => {
 
         await reloadUserHistory("u1");
 
-        expect(loadUserHistory).toHaveBeenCalledWith({ id: "u1", token: "secret" });
+        expect(ensureUserHistory).toHaveBeenCalledWith({ id: "u1", token: "secret" });
     });
 });

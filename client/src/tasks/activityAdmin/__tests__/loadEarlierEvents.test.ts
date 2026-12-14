@@ -6,9 +6,9 @@ import {
     getHistoryRequest,
     getNext,
     setEarlierStatusInStore,
-    setEventsInStore,
+    setHistoryInStore,
     setHistoryStatusInStore,
-    setNextInStore,
+    setShownIdInStore,
 } from "~/stores/activityHistoryStore";
 import { setTokenInStore } from "~/stores/adminStore";
 import { loadEarlierEvents } from "../loadEarlierEvents";
@@ -33,8 +33,8 @@ describe("loadEarlierEvents", () => {
         setTokenInStore("secret");
         setHistoryStatusInStore("loaded");
         setEarlierStatusInStore("idle");
-        setEventsInStore([SHOWN]);
-        setNextInStore("e1");
+        setHistoryInStore("g1", { events: [SHOWN], next: "e1" });
+        setShownIdInStore("g1");
     });
 
     it("is loading while the request runs, and puts the earlier events after the ones shown", async () => {
@@ -76,7 +76,7 @@ describe("loadEarlierEvents", () => {
     });
 
     it.each([
-        ["the first event is shown", (): void => setNextInStore(null)],
+        ["the first event is shown", (): void => setHistoryInStore("g1", { events: [SHOWN], next: null })],
         ["the first page is not shown", (): void => setHistoryStatusInStore("loading")],
         ["the earlier events are on their way", (): void => setEarlierStatusInStore("loading")],
     ])("asks for nothing when %s", async (_, arrange) => {
