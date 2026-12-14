@@ -53,10 +53,14 @@ are turned into AI rules (see [AI Rules](#ai-rules)).
   again starts from the flags as they last were.
 - **Flags admin page.** `/admin/flags`, opened by a link with the admin token, has a control per flag, its live
   value and «Reset to default». The same token changes a flag through the API.
-- **Activity.** The app reports what a user does, signed in or not: the start of a session, the pages opened, the
-  search and its result or failure. The events wait in a queue in the tab and go to the server in batches.
-- **Analytics page.** `/admin/analytics`, opened by the admin link, lists the users with activity, the anonymous
-  visitors apart, and shows the history of the chosen one by day and by session, an event per line in plain words.
+- **Activity.** The app reports what a user does, signed in or not: the presses of its controls, what is shown after
+  them (the results of a search, the errors), a user coming back to the tab, and the context — the page and the
+  flags — once, then only what changes. A guest is told apart by an id their browser keeps. The events wait in a
+  queue in the tab and go to the server in batches.
+- **Analytics page.** `/admin/analytics`, opened by the admin link, lists the users with activity and each guest's
+  browser apart, and shows the history of the chosen one by day and by session, an event per short row in plain
+  words; the earlier events load as the history is scrolled to its end. The admin pages keep what they have loaded:
+  coming back to one shows it at once.
 
 What each feature does is described in [`requirements/`](requirements/README.md).
 

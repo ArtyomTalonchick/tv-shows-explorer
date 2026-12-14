@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.5.1 — 2026-12-14
+
 - The analytics now see the presses of the favourites button and of «Sign out».
 - The analytics show a change of the page or of a flag as an event of its own, instead of the opened page and the
   flags on every event.
