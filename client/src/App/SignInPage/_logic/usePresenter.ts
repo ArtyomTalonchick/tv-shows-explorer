@@ -7,6 +7,7 @@ import { EMAIL_FORMAT_ERROR, SERVER_FAILED_ALERT } from "~/App/constants";
 import type { AuthPageProps } from "~/App/_components/AuthPage/AuthPage";
 import type { FieldProps } from "~/ui-kit/Field/Field";
 import type { PasswordFieldProps } from "~/ui-kit/PasswordField/PasswordField";
+import { trackEvent } from "~/lib/activity";
 import { useFeatureFlag } from "~/lib/featureFlags";
 import { toPendingFavorite } from "~/logic/favorites/toPendingFavorite";
 import { signInFormSchema } from "./signInFormSchema";
@@ -17,6 +18,12 @@ const ALERTS: Record<Exclude<SignInResult, "signed-in">, string> = {
     "wrong-credentials": "Wrong email or password.",
     failed: SERVER_FAILED_ALERT,
 };
+
+// The error the activity reports for the alert shown.
+const SHOWN_ERRORS = {
+    "wrong-credentials": "wrongCredentials",
+    failed: "signInFailed",
+} as const satisfies Record<Exclude<SignInResult, "signed-in">, string>;
 
 // The error under a field its schema refuses.
 const FIELD_ERRORS: Record<keyof Credentials, string> = {
@@ -57,6 +64,7 @@ export const usePresenter = (): UsePresenterResult => {
         const result = await signIn(credentials, pending);
         if (result !== "signed-in") {
             setError("root", { message: ALERTS[result] });
+            trackEvent("errorShown", { error: SHOWN_ERRORS[result] });
         }
     };
 

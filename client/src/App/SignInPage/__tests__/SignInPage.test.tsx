@@ -1,11 +1,16 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
+import { trackEvent } from "~/lib/activity";
 import { useFeatureFlag } from "~/lib/featureFlags";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
 import { SignInPage } from "../SignInPage";
 
 vi.mock("~/lib/featureFlags", () => ({ useFeatureFlag: vi.fn() }));
+vi.mock("~/lib/activity", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("~/lib/activity")>()),
+    trackEvent: vi.fn(),
+}));
 
 const SESSION: SessionResponse = {
     accessToken: "access",
@@ -48,6 +53,7 @@ describe("SignInPage", () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+        vi.clearAllMocks();
     });
 
     it("leads to the sign-up while sign-up is open, and not while it is closed", () => {
@@ -99,25 +105,30 @@ describe("SignInPage", () => {
         answer.respond(new Response(JSON.stringify(SESSION)));
 
         await vi.waitFor(() => expect(sessionStore.getState()).toEqual(SESSION));
+        expect(trackEvent).not.toHaveBeenCalled();
     });
 
     it.each([
-        [401, "Wrong email or password."],
-        [502, "Couldn’t reach the server. Check your connection and try again."],
-    ])("answers %i with an alert, keeps the values and tries again on «Sign in»", async (status, text) => {
-        const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: "no" }), { status }));
-        vi.stubGlobal("fetch", fetchMock);
+        [401, "Wrong email or password.", "wrongCredentials"],
+        [502, "Couldn’t reach the server. Check your connection and try again.", "signInFailed"],
+    ] as const)(
+        "answers %i with an alert, reports it, keeps the values and tries again",
+        async (status, text, error) => {
+            const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: "no" }), { status }));
+            vi.stubGlobal("fetch", fetchMock);
 
-        fillAndSubmit();
+            fillAndSubmit();
 
-        expect(await screen.findByRole("alert")).toHaveTextContent(text);
-        expect(email()).toHaveValue("anna@example.com");
-        expect(password()).toHaveValue("severance");
-        expect(email()).toBeEnabled();
+            expect(await screen.findByRole("alert")).toHaveTextContent(text);
+            expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error });
+            expect(email()).toHaveValue("anna@example.com");
+            expect(password()).toHaveValue("severance");
+            expect(email()).toBeEnabled();
 
-        fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+            fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
-        await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-        expect(sessionStore.getState()).toEqual(NO_SESSION);
-    });
+            await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+            expect(sessionStore.getState()).toEqual(NO_SESSION);
+        },
+    );
 });

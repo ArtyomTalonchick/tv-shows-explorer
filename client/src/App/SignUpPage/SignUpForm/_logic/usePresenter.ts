@@ -6,6 +6,7 @@ import { useLocation } from "react-router";
 import { EMAIL_FORMAT_ERROR, SERVER_FAILED_ALERT } from "~/App/constants";
 import type { FieldProps } from "~/ui-kit/Field/Field";
 import type { PasswordFieldProps } from "~/ui-kit/PasswordField/PasswordField";
+import { trackEvent } from "~/lib/activity";
 import { toPendingFavorite } from "~/logic/favorites/toPendingFavorite";
 import type { EmailErrorProps } from "../EmailError/EmailError";
 import { signUpFormSchema, type SignUpForm } from "./signUpFormSchema";
@@ -63,9 +64,11 @@ export const usePresenter = (): UsePresenterResult => {
         const result = await signUp({ email: form.email, password: form.password }, pending);
         if (result === "email-taken") {
             setError("email", { type: "taken" });
+            trackEvent("errorShown", { error: "emailTaken" });
         }
         if (result === "failed") {
             setError("root", { message: SERVER_FAILED_ALERT });
+            trackEvent("errorShown", { error: "signUpFailed" });
         }
     };
 

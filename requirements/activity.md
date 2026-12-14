@@ -34,7 +34,7 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
    | `contextChanged` | `path`: the address of the page, from `/`; `flags`: the flags whose value changed, each with its value; each only when it changed | The page or a flag changed; the first one of a load of the tab holds the whole context (#139) |
    | `clicked` | `target`: the control, by the list of targets; `data`, when the control tells more: its fields, each a string | A control of the list was clicked |
    | `showsShown` | `query`; `genre`: the genre chosen, `null` for all; `page`; `found`: the number of the shows of that genre found for the query, 0 when nothing was found | The results of a search are on screen (#135) |
-   | `errorShown` | `error`: `showsNotLoaded` (the error with Retry), `genreNotChanged`, `pageNotLoaded`, `favoriteNotAdded` or `favoriteNotRemoved` (a toast); `reason`: `connection`, `tvmaze` or `server`, when the app tells why | An error is on screen (#135, #136) |
+   | `errorShown` | `error`: `showsNotLoaded` (the error with Retry), `genreNotChanged`, `pageNotLoaded`, `favoriteNotAdded` or `favoriteNotRemoved` (a toast), `wrongCredentials`, `emailTaken`, `signInFailed` or `signUpFailed` (a form); `reason`: `connection`, `tvmaze` or `server`, when the app tells why | An error is on screen (#135, #136, #137) |
 
    `sessionStarted` names the device by its screen: a touch screen (`pointer: coarse`) is a `phone`, a tablet's too;
    the app runs installed when it is shown standalone (`display-mode: standalone`, or `navigator.standalone` on iOS).
@@ -71,7 +71,8 @@ database name the subject `activity`; the owner sees it as «Analytics», the pa
      button, a part of the ui-kit's pagination (#135);
    - `showsShown` and `errorShown` from the code that shows them: the task that loads the shows, once its answer or
      its failure is on screen, and the handler that shows a toast (#135): of a genre or a page, or of a bookmark
-     whose change failed (#136).
+     whose change failed (#136); and the sign-in and the sign-up forms, once their error is on screen: the alert of
+     wrong credentials or of no answer, a taken email under its field (#137).
 
    The events wait in a queue and go every 5 s, a batch at a time, and the whole queue at once when the tab is
    hidden, as it may be closing. A batch that fails goes back to the front of the queue and is sent again; the
@@ -275,3 +276,10 @@ page:
   closing of the list, by Escape or a click outside too, is not reported. A guest's press is the same click, with
   `guest` in the envelope; a change that fails is told by `errorShown`. Putting a show back in the open list is a
   click of its bookmark there, `place` `list` and `action` `add`; there is no Undo. (#136)
+- The sign-in, the sign-up and the sign-out are reported by the clicks of their controls alone: «Sign in»
+  (`signIn`), «Create account» (`signUp`) and «Sign out» (`signOut`); a form sent by Enter is a click of its button
+  too. A form that the server refuses, or that gets no answer, tells it by `errorShown`; an error of a field, shown
+  before any request, is not reported. There is no `signedIn` or `signedOut`: a sign-in that succeeded is read from
+  the events after it, which carry the user's id in the same session of the tab. Accepted: a session that ended by
+  itself — a refresh token the server refused — is not seen, as the user's history just stops. The fields of the
+  forms are not reported, and the closed sign-up page has no event: the context holds the page and the flag. (#137)

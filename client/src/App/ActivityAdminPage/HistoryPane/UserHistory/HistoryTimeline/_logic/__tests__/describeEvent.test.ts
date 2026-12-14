@@ -46,6 +46,9 @@ describe("describeEvent", () => {
         [{ error: "genreNotChanged" }, "Saw an error: the genre did not change"],
         [{ error: "pageNotLoaded" }, "Saw an error: the page did not load"],
         [{ error: "favoriteNotAdded" }, "Saw an error: the show was not added to the favourites"],
+        [{ error: "wrongCredentials" }, "Saw an error: wrong email or password"],
+        [{ error: "emailTaken" }, "Saw an error: the email already has an account"],
+        [{ error: "signUpFailed" }, "Saw an error: the sign-up did not reach the server"],
     ] as const)("names the error shown: %j", (payload, expected) => {
         expect(describeEvent({ name: "errorShown", payload })).toBe(expected);
     });

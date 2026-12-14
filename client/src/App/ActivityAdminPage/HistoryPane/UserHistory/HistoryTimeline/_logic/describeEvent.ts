@@ -44,6 +44,10 @@ const ERROR_TEXTS: Record<PayloadOf<"errorShown">["error"], string> = {
     pageNotLoaded: "Saw an error: the page did not load",
     favoriteNotAdded: "Saw an error: the show was not added to the favourites",
     favoriteNotRemoved: "Saw an error: the show was not removed from the favourites",
+    wrongCredentials: "Saw an error: wrong email or password",
+    emailTaken: "Saw an error: the email already has an account",
+    signInFailed: "Saw an error: the sign-in did not reach the server",
+    signUpFailed: "Saw an error: the sign-up did not reach the server",
 };
 
 // An error shown, and why it came when the event tells it.

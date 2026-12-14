@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   answer of a search.
 - The analytics see the presses of the bookmark — which show, on a card or in the list, added or removed — and a
   show that failed to be added or removed.
+- The analytics see the presses of «Sign in» and «Create account», and the errors these forms show.
 
 ## 0.5.0 — 2026-12-11
 

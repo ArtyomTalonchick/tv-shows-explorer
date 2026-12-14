@@ -1,8 +1,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { SessionResponse } from "@tv-shows-explorer/shared";
+import { trackEvent } from "~/lib/activity";
 import { NO_SESSION, sessionStore } from "~/stores/sessionStore/sessionStore";
 import { Provider } from "~/App/Provider/Provider";
 import { SignUpForm } from "../SignUpForm";
+
+vi.mock("~/lib/activity", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("~/lib/activity")>()),
+    trackEvent: vi.fn(),
+}));
 
 const SESSION: SessionResponse = {
     accessToken: "access",
@@ -34,6 +40,7 @@ describe("SignUpForm", () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+        vi.clearAllMocks();
     });
 
     it("marks «Create account» for the activity", () => {
@@ -78,6 +85,7 @@ describe("SignUpForm", () => {
         await vi.waitFor(() => expect(sessionStore.getState()).toEqual(SESSION));
         const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
         expect(JSON.parse(String(init.body))).toEqual({ email: "anna@example.com", password: "severance" });
+        expect(trackEvent).not.toHaveBeenCalled();
     });
 
     it("sends nothing while the passwords differ, and drops the error once the password matches", async () => {
@@ -135,6 +143,7 @@ describe("SignUpForm", () => {
         expect(email()).toHaveAccessibleDescription("This email already has an account. Sign in instead");
         expect(email()).toBeInvalid();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "emailTaken" });
 
         fireEvent.change(email(), { target: { value: "anna.k@example.com" } });
 
@@ -150,6 +159,7 @@ describe("SignUpForm", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Couldn’t reach the server. Check your connection and try again.",
         );
+        expect(trackEvent).toHaveBeenCalledExactlyOnceWith("errorShown", { error: "signUpFailed" });
         expect(email()).toHaveValue("anna@example.com");
         expect(password()).toHaveValue("severance");
 

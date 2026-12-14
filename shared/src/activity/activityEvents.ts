@@ -34,11 +34,22 @@ export const activityEvents = {
         page: z.int().positive(),
         found: z.int().nonnegative(),
     }),
-    // An error was shown: the shows did not load (`showsNotLoaded`, the error with Retry), or a toast said that the
+    // An error was shown: the shows did not load (`showsNotLoaded`, the error with Retry); a toast said that the
     // genre did not change, the page did not load, or a show was not added to the favourites or not removed from
-    // them; `reason` when the app tells why.
+    // them; or a form said that the email and the password are wrong, that the email has an account, or that the
+    // server did not answer the sign-in or the sign-up. `reason` when the app tells why.
     errorShown: z.object({
-        error: z.enum(["showsNotLoaded", "genreNotChanged", "pageNotLoaded", "favoriteNotAdded", "favoriteNotRemoved"]),
+        error: z.enum([
+            "showsNotLoaded",
+            "genreNotChanged",
+            "pageNotLoaded",
+            "favoriteNotAdded",
+            "favoriteNotRemoved",
+            "wrongCredentials",
+            "emailTaken",
+            "signInFailed",
+            "signUpFailed",
+        ]),
         reason: failureReasonSchema.optional(),
     }),
 };
