@@ -24,3 +24,6 @@ const options = Object.entries(activityEvents).map(([name, payload]) =>
 export const activityEventSchema = z.discriminatedUnion("name", options as [EventSchemas, ...EventSchemas[]]);
 
 export type ActivityEvent = z.infer<typeof activityEventSchema>;
+
+// The payload of an event of the registry, by its name.
+export type ActivityPayload<N extends ActivityEventName> = Extract<ActivityEvent, { name: N }>["payload"];

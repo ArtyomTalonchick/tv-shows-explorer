@@ -1,6 +1,6 @@
 import type { ActivityEvent } from "@tv-shows-explorer/shared";
 import type { HistoryDay, HistoryLine, HistorySession } from "../types";
-import { describeEvent } from "./describeEvent";
+import { describeEvent } from "./describeEvent/describeEvent";
 import { formatClock } from "./formatClock";
 import { formatDayTitle } from "./formatDayTitle";
 import { formatSessionPlace } from "./formatSessionPlace";
