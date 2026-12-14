@@ -1,7 +1,7 @@
 import { HttpError, type ShowsPage } from "@tv-shows-explorer/shared";
 import { trackEvent } from "~/lib/activity";
 import { getShows } from "~/lib/api";
-import { getFeatureFlag, loadFeatureFlags } from "~/lib/featureFlags";
+import { getFeatureFlag, ensureFeatureFlags } from "~/lib/featureFlags";
 import { forgetSearchInStore, getAnswer, getIsLoading, getAskedPage } from "~/stores/searchStore";
 import { searchStore } from "~/stores/searchStore/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
@@ -9,7 +9,7 @@ import { loadShows } from "../loadShows";
 
 vi.mock("~/lib/activity", () => ({ trackEvent: vi.fn() }));
 vi.mock("~/lib/api", () => ({ getShows: vi.fn() }));
-vi.mock("~/lib/featureFlags", () => ({ getFeatureFlag: vi.fn(), loadFeatureFlags: vi.fn() }));
+vi.mock("~/lib/featureFlags", () => ({ getFeatureFlag: vi.fn(), ensureFeatureFlags: vi.fn() }));
 
 const pageOf = (found: number): ShowsPage => ({
     shows: [],
@@ -41,7 +41,7 @@ describe("loadShows", () => {
         vi.mocked(getShows).mockReset();
         vi.mocked(trackEvent).mockClear();
         vi.mocked(getFeatureFlag).mockReturnValue("poster");
-        vi.mocked(loadFeatureFlags).mockResolvedValue();
+        vi.mocked(ensureFeatureFlags).mockResolvedValue();
     });
 
     it("asks for the query, the genre and the page of the store, and keeps the answer", async () => {
@@ -74,7 +74,7 @@ describe("loadShows", () => {
 
     it("waits for the flags before it asks, and takes the page size of their answer", async () => {
         const flags = { resolve: () => {} };
-        vi.mocked(loadFeatureFlags).mockReturnValue(
+        vi.mocked(ensureFeatureFlags).mockReturnValue(
             new Promise<void>((resolve) => {
                 flags.resolve = resolve;
             }),

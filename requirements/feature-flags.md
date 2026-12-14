@@ -35,7 +35,7 @@ release. A flag is a named setting with a default that both the client and the s
    A write and the token check answer `204` with no body; the next `GET /api/flags` reads the change.
 7. The client reads a flag with `useFeatureFlag(name)` of `lib/featureFlags`, kept up to date with no reload
    (#95):
-   - the app asks for the flags once on its start (`loadFeatureFlags`), so a page knows them before its first
+   - the app asks for the flags once on its start (`ensureFeatureFlags`), so a page knows them before its first
      action (#96);
    - the first component that reads a flag starts polling `GET /api/flags`, the last one to go stops it;
    - a poll every 3 s, only while the tab is visible (`document.visibilityState`, not the focus: two windows side by
@@ -46,7 +46,7 @@ release. A flag is a named setting with a default that both the client and the s
      from the first render, with no flash of the default (#113);
    - a component re-renders only when the flag it reads changes.
 
-   `getFeatureFlag(name)` reads a flag once, outside a render; `loadFeatureFlags()` resolves when the first answer
+   `getFeatureFlag(name)` reads a flag once, outside a render; `ensureFeatureFlags()` resolves when the first answer
    is read, or has failed and left the values it started from, even when values were kept.
 
 ## Banner
@@ -173,7 +173,7 @@ release. A flag is a named setting with a default that both the client and the s
   of the toast then saves it, the field keeps that text as its own until it is edited, so it does not follow a
   change made in another tab meanwhile: a rare case, accepted. (#99)
 - What must not act on the defaults waits for the first answer of the flags: a search asks for a page as long as the
-  cards of `showCard` fill, so it waits for `loadFeatureFlags()`, asked on the start of the app, rather than asking
+  cards of `showCard` fill, so it waits for `ensureFeatureFlags()`, asked on the start of the app, rather than asking
   for a page of the default cards and then again. Only the first search waits; after it the answer is known. A
   failed first answer lets it go on with the defaults; a request that hangs holds it, as a hanging search would
   anyway. (#96)

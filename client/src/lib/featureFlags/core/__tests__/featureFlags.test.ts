@@ -129,11 +129,11 @@ describe("lib/featureFlags", () => {
     it("loads the flags only on the first answer, even with values kept", async () => {
         localStorage.setItem("featureFlags", JSON.stringify({ ...DEFAULTS, showCard: "backdrop" }));
         answer({ showCard: "backdrop" });
-        const { loadFeatureFlags } = await loadModule();
+        const { ensureFeatureFlags } = await loadModule();
         const loaded = vi.fn();
 
         void (async (): Promise<void> => {
-            await loadFeatureFlags();
+            await ensureFeatureFlags();
             loaded();
         })();
         expect(loaded).not.toHaveBeenCalled();
