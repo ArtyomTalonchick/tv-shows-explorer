@@ -66,4 +66,13 @@ describe("repeatWhileVisible", () => {
 
         expect(run).toHaveBeenCalledOnce();
     });
+
+    it("keeps a failed run to itself and runs again at the next interval", async () => {
+        const run = vi.fn<() => Promise<void>>().mockRejectedValue(new Error("offline"));
+
+        repeatWhileVisible(run, INTERVAL);
+        await vi.advanceTimersByTimeAsync(INTERVAL);
+
+        expect(run).toHaveBeenCalledTimes(2);
+    });
 });

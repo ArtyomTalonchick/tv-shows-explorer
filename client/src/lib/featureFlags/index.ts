@@ -1,4 +1,4 @@
-export { configureFeatureFlags } from "./core/config";
+export { configureFeatureFlags, type FeatureFlagsConfig } from "./core/config";
 export * from "./core/ensureFeatureFlags";
 export * from "./core/refreshFeatureFlags";
 export * from "./adapters/getFeatureFlag";

@@ -158,8 +158,14 @@ release. A flag is a named setting with a default that both the client and the s
   `GET` that changed a flag from the address bar, served while there was no admin page; with the page it is gone, and
   with it the token in the URL, in the browser history and in the logs of the requests. The token is taken only from
   `X-Admin-Token`, so `requireAdminToken` is a plain middleware with no setting. (#129)
-- The polling is a lib module of its own, `lib/polling`, which knows nothing of the flags; `lib/featureFlags` only
-  feeds it the request and the defaults. (#95)
+- The polling is a lib module of its own, named by its subject: `lib/pageVisibility`, whose `repeatWhileVisible`
+  knows nothing of the flags. `lib/featureFlags` knows nothing of how its values are delivered: its config's
+  `watchFlags` starts the delivery with the first reader, taking the setter the new values go to, and stops it with
+  the last one. The setter lives only while the delivery runs: no function of the module lets anyone else set the
+  flags. The start task `connectFeatureFlags` connects `lib/api`, `lib/pageVisibility` and `lib/featureFlags`,
+  so another delivery (SSE, a socket) changes only that task. (#95, #140)
+- `ensureFeatureFlags` waits for its own request, not for the first delivered values: the app calls it on start,
+  before the first reader, so the two never wait for each other. (#140)
 - A poll is not cancelled, and the next one does not wait for the answer of the last: a poll every 3 s, simply. An
   answer slower than 3 s can come after a newer one and show an older value until the next poll; a request sent
   before the tab was hidden still lands. Both are rare and put right by the next poll. (#95)

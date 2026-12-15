@@ -1,12 +1,24 @@
 import { act, renderHook } from "@testing-library/react";
 import { featureFlagsSchema, type FeatureFlags } from "@tv-shows-explorer/shared";
+import type { FeatureFlagsConfig } from "../..";
 
 const DEFAULTS: FeatureFlags = { showCard: "poster", signUp: true, announcement: null };
 
 const getFlags = vi.fn<() => Promise<FeatureFlags>>();
+const stopWatching = vi.fn();
+const watchFlags = vi.fn<FeatureFlagsConfig["watchFlags"]>(() => stopWatching);
 
 const answer = (flags: Partial<FeatureFlags>): void => {
     getFlags.mockResolvedValue({ ...DEFAULTS, ...flags });
+};
+
+// Hands values in as a delivery does: through the setter the first reader gave `watchFlags`.
+const deliver = (flags: Partial<FeatureFlags>): void => {
+    const setFlags = watchFlags.mock.lastCall?.[0];
+    if (!setFlags) {
+        throw new Error("No reader has started the delivery");
+    }
+    act(() => setFlags({ ...DEFAULTS, ...flags }));
 };
 
 // Lets the answer of the request in progress come.
@@ -27,7 +39,7 @@ const loadBareModule = async (): Promise<typeof import("../..")> => {
 // Each test reads a store of its own, configured as the app configures it.
 const loadModule = async (): Promise<typeof import("../..")> => {
     const module = await loadBareModule();
-    module.configureFeatureFlags({ getFlags, schema: featureFlagsSchema, defaults: DEFAULTS, pollInterval: 3000 });
+    module.configureFeatureFlags({ getFlags, watchFlags, schema: featureFlagsSchema, defaults: DEFAULTS });
     return module;
 };
 
@@ -35,6 +47,8 @@ describe("lib/featureFlags", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         getFlags.mockReset();
+        watchFlags.mockClear();
+        stopWatching.mockClear();
         localStorage.clear();
     });
 
@@ -48,19 +62,17 @@ describe("lib/featureFlags", () => {
         expect(() => getFeatureFlag("signUp")).toThrow("not configured");
     });
 
-    it("reads the default until the first answer, then the value of the server", async () => {
-        answer({ showCard: "backdrop" });
+    it("reads the default until values are delivered, then those values", async () => {
         const { useFeatureFlag } = await loadModule();
 
         const { result } = renderHook(() => useFeatureFlag("showCard"));
         expect(result.current).toBe("poster");
 
-        await settle();
+        deliver({ showCard: "backdrop" });
         expect(result.current).toBe("backdrop");
     });
 
     it("re-renders a reader only when its own flag changes", async () => {
-        answer({ signUp: false });
         const { useFeatureFlag } = await loadModule();
         const render = vi.fn();
 
@@ -68,35 +80,58 @@ describe("lib/featureFlags", () => {
             render();
             return useFeatureFlag("showCard");
         });
-        await settle();
+        deliver({ signUp: false });
 
         expect(render).toHaveBeenCalledOnce();
     });
 
     it("gives the value of the moment to a one-off read", async () => {
-        answer({ announcement: "Maintenance tonight" });
         const { getFeatureFlag, useFeatureFlag } = await loadModule();
         expect(getFeatureFlag("announcement")).toBeNull();
 
         renderHook(() => useFeatureFlag("showCard"));
-        await settle();
+        deliver({ announcement: "Maintenance tonight" });
 
         expect(getFeatureFlag("announcement")).toBe("Maintenance tonight");
     });
 
-    it("asks for the flags with the getFlags of its config", async () => {
-        answer({});
+    it("starts watching with the first reader and stops with the last one", async () => {
         const { useFeatureFlag } = await loadModule();
 
-        renderHook(() => useFeatureFlag("signUp"));
-        await settle();
+        const first = renderHook(() => useFeatureFlag("signUp"));
+        const second = renderHook(() => useFeatureFlag("showCard"));
+        expect(watchFlags).toHaveBeenCalledOnce();
+
+        first.unmount();
+        expect(stopWatching).not.toHaveBeenCalled();
+
+        second.unmount();
+        expect(stopWatching).toHaveBeenCalledOnce();
+    });
+
+    it("asks for the flags with the getFlags of its config on a refresh", async () => {
+        answer({ signUp: false });
+        const { getFeatureFlag, refreshFeatureFlags } = await loadModule();
+
+        await refreshFeatureFlags();
 
         expect(getFlags).toHaveBeenCalledOnce();
+        expect(getFeatureFlag("signUp")).toBe(false);
+    });
+
+    it("keeps the last values when a refresh fails", async () => {
+        getFlags.mockRejectedValue(new Error("offline"));
+        const { getFeatureFlag, refreshFeatureFlags, useFeatureFlag } = await loadModule();
+        renderHook(() => useFeatureFlag("signUp"));
+        deliver({ signUp: false });
+
+        await refreshFeatureFlags();
+
+        expect(getFeatureFlag("signUp")).toBe(false);
     });
 
     it("starts from the values kept from the last visit, before the first answer", async () => {
         localStorage.setItem("featureFlags", JSON.stringify({ ...DEFAULTS, announcement: "Maintenance tonight" }));
-        answer({ announcement: "Maintenance tonight" });
         const { useFeatureFlag } = await loadModule();
 
         const { result } = renderHook(() => useFeatureFlag("announcement"));
@@ -104,12 +139,11 @@ describe("lib/featureFlags", () => {
         expect(result.current).toBe("Maintenance tonight");
     });
 
-    it("keeps each answer for the next start", async () => {
-        answer({ signUp: false });
+    it("keeps the values delivered for the next start", async () => {
         const { useFeatureFlag } = await loadModule();
 
         renderHook(() => useFeatureFlag("signUp"));
-        await settle();
+        deliver({ signUp: false });
 
         expect(JSON.parse(localStorage.getItem("featureFlags") ?? "null")).toEqual({ ...DEFAULTS, signUp: false });
     });
@@ -119,7 +153,6 @@ describe("lib/featureFlags", () => {
         ["a text that is not JSON", "{not json"],
     ])("starts from the defaults when the stored values are %s", async (_case, stored) => {
         localStorage.setItem("featureFlags", stored);
-        answer({});
         const { getFeatureFlag } = await loadModule();
 
         expect(getFeatureFlag("signUp")).toBe(true);
