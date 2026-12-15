@@ -1,5 +1,6 @@
 import type { User } from "@tv-shows-explorer/shared";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
+import { toUser } from "~/utils/users/toUser";
 
 // The user of this id as the API shows it, or null when the account is gone.
 export const loadUser = async (id: string): Promise<User | null> => {
@@ -7,5 +8,5 @@ export const loadUser = async (id: string): Promise<User | null> => {
     if (stored === null) {
         return null;
     }
-    return { id: stored.id, email: stored.email };
+    return toUser(stored);
 };

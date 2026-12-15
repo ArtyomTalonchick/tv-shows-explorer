@@ -3,6 +3,7 @@ import { verifyPassword } from "~/lib/password";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
 import { startSession } from "~/tasks/session/startSession";
 import { normalizeEmail } from "~/utils/users/normalizeEmail";
+import { toUser } from "~/utils/users/toUser";
 import type { SignInBody } from "../../signInBodySchema";
 
 // Signs in the account of the email, when the password is its own: returns a new pair of tokens and the user, or null
@@ -18,6 +19,5 @@ export const signIn = async (credentials: SignInBody): Promise<SessionResponse |
         return null;
     }
 
-    const user = { id: stored.id, email: stored.email };
-    return await startSession(user);
+    return await startSession(toUser(stored));
 };

@@ -2,6 +2,7 @@ import type { SessionResponse } from "@tv-shows-explorer/shared";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
 import { startSession } from "~/tasks/session/startSession";
 import { verifyToken } from "~/tasks/session/jwt/verifyToken";
+import { toUser } from "~/utils/users/toUser";
 
 // Exchanges a refresh token for a new session: a new pair of tokens and the user, or null when the token is not a
 // valid refresh token of this server or names an account that is gone. The old refresh token stays valid until its
@@ -16,5 +17,5 @@ export const refreshSession = async (refreshToken: string): Promise<SessionRespo
     if (stored === null) {
         return null;
     }
-    return await startSession({ id: stored.id, email: stored.email });
+    return await startSession(toUser(stored));
 };
