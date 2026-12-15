@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+## 0.5.2 — 2026-12-15
+
+- Internal changes only; nothing changes for the user.
+
 ## 0.5.1 — 2026-12-14
 
 - The analytics now see the presses of the favourites button and of «Sign out».
