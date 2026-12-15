@@ -9,6 +9,9 @@ The owner's preferences for Zustand stores and for the handlers that call tasks.
   as the simple-architecture rule of closed store access says; `"storeAccess": "closed"` for the client. The store
   object holds data only; the rest of the app reads and changes it only through the reads and writes of its index.
   (#74)
+- The index of a store re-exports its reads and writes whole, `export * from "./reads"` and `"./writes"`, not by
+  name: those files export only the API of the store, so a list in the index would repeat them. So does a holder of
+  lib built as a store (`lib/activity/core/config/`). (#146)
 - Every read has both its read function and its read hook, one line each, even when nothing calls one of them yet
   (`getAccessToken` and `useAccessToken`, `getRequest` and `useRequest`): no exceptions to remember. (#74)
 - A store keeps its fields flat, each with a read of its own, not one object that holds them all and that a read

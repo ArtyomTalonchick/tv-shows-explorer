@@ -56,6 +56,12 @@ export default defineConfig([
                     message:
                         "Walk a collection with its methods (`forEach`, `map`, ...), not with `for...of` / `for...in`.",
                 },
+                // An index names what its module gives, so an export made for a neighbour or a test stays inside.
+                // A store's `reads` and `writes` are its API whole, so they alone are re-exported with `export *`.
+                {
+                    selector: "ExportAllDeclaration:not([source.value=/^\\.\\/(reads|writes)$/])",
+                    message: 'Re-export by name: `export { name, type Name } from "./file"`.',
+                },
             ],
             // A function says what it returns. Callbacks typed by their place (`onClick={() => ...}`, `.map(...)`)
             // are left alone, and so is a one-line function that only calls another one: `() => void call()`.
