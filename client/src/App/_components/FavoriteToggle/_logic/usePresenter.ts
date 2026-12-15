@@ -1,6 +1,7 @@
 import type { Show } from "@tv-shows-explorer/shared";
 import { useFavoriteById } from "~/stores/favoritesStore";
 import { toggle, type FavoriteTogglePlace } from "./toggle/toggle";
+import { formatToggleLabel } from "./_utils/formatToggleLabel";
 
 export type FavoriteToggleProps = {
     // The show the bookmark adds to the favourites or removes from them.
@@ -25,23 +26,13 @@ type UsePresenterResult = {
 };
 
 export const usePresenter = ({ show, place = "card" }: FavoriteToggleProps): UsePresenterResult => {
-    const saved = useFavoriteById(show.id);
-
-    const label = ((): string => {
-        if (saved !== null) {
-            return `Remove ${show.name} from favourites`;
-        }
-        if (place === "list") {
-            return `Put ${show.name} back in favourites`;
-        }
-        return `Add ${show.name} to favourites`;
-    })();
+    const isSaved = useFavoriteById(show.id) !== null;
 
     return {
         show,
-        pressed: saved !== null,
-        action: saved === null ? "add" : "remove",
-        label,
+        pressed: isSaved,
+        action: isSaved ? "remove" : "add",
+        label: formatToggleLabel({ name: show.name, isSaved, place }),
         place,
         handleClick: () => void toggle(show, place),
     };
