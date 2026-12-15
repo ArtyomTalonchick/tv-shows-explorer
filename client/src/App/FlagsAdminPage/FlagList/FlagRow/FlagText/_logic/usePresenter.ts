@@ -2,6 +2,7 @@ import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import { useState } from "react";
 import type { ClearableInputProps } from "~/ui-kit/ClearableInput/ClearableInput";
 import { useFeatureFlag } from "~/lib/featureFlags";
+import { getShownFlagValue } from "~/utils/featureFlags/getShownFlagValue";
 import { useLoading } from "~/hooks/loading/useLoading";
 import { usePendingByName } from "~/App/FlagsAdminPage/_stores/flagsAdminStore";
 import type { SaveFlag } from "~/App/FlagsAdminPage/FlagList/FlagRow/types";
@@ -31,7 +32,7 @@ export const usePresenter = ({ name, onSave }: FlagTextProps): UsePresenterResul
     // Its own save runs: Save spins. Another write of the flag (a reset) only turns the field and Save off.
     const { isLoading, run: saveText } = useLoading(onSave);
     const savedText = typeof saved === "string" ? saved : "";
-    const shown = pending === undefined ? saved : pending;
+    const shown = getShownFlagValue(saved, pending);
     const value = draft ?? (typeof shown === "string" ? shown : "");
     const isWriting = pending !== undefined;
     const isChanged = value !== savedText;

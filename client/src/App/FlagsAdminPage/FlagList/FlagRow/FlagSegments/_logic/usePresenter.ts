@@ -1,6 +1,7 @@
 import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import type { SegmentedControlProps } from "~/ui-kit/SegmentedControl/SegmentedControl";
 import { useFeatureFlag } from "~/lib/featureFlags";
+import { getShownFlagValue } from "~/utils/featureFlags/getShownFlagValue";
 import { useLoading } from "~/hooks/loading/useLoading";
 import { usePendingByName } from "~/App/FlagsAdminPage/_stores/flagsAdminStore";
 import type { SaveFlag } from "~/App/FlagsAdminPage/FlagList/FlagRow/types";
@@ -16,7 +17,7 @@ export const usePresenter = ({ name, onSave }: FlagSegmentsProps): SegmentedCont
     const pending = usePendingByName(name);
     // The segments' own save runs: the chosen one spins. Another write of the flag (a reset) only turns them off.
     const { isLoading, run: save } = useLoading(onSave);
-    const value = pending === undefined ? saved : pending;
+    const value = getShownFlagValue(saved, pending);
 
     return {
         options: definition.kind === "choice" ? definition.options : [],
