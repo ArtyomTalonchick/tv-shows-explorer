@@ -1,11 +1,11 @@
 import { useMemo, useRef, type RefObject } from "react";
-import { debounce } from "~/lib/debounce";
 import { withViewTransition } from "~/lib/viewTransition";
 import type { SearchInputProps } from "~/ui-kit/SearchInput/SearchInput";
 import { useSearchValue } from "~/stores/searchStore";
 import { clearSearch } from "~/tasks/search/clearSearch";
 import { useIsSwapping } from "~/App/SearchPage/_stores/screenStore";
 import { RESULTS_CHANGE_TRANSITION, SEARCH_FIELD_ID } from "~/App/SearchPage/constants";
+import { debounce } from "./_utils/debounce";
 import { changeQuery } from "./_tasks/changeQuery";
 import { searchQuery } from "./_tasks/searchQuery";
 
