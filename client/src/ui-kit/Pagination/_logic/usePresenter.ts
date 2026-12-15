@@ -1,4 +1,4 @@
-import { getPageCount } from "~/lib/pagination";
+import { getPageCount } from "./_utils/getPageCount";
 
 // The items the current page holds, from 1: `first`–`last` of `total`; a page of one item has `first === last`.
 export type PageRange = {

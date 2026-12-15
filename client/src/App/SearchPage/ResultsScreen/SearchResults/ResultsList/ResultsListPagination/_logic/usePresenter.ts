@@ -5,10 +5,10 @@ import {
 } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
 import type { PaginationProps } from "~/ui-kit/Pagination/Pagination";
 import { trackEvent } from "~/lib/activity";
-import { getPageCount } from "~/lib/pagination";
 import { scrollToTopIfAbove } from "~/lib/scroll";
 import { withViewTransition } from "~/lib/viewTransition";
 import { getAnswer, useAnswer, useIsAnswerCurrent, useAskedPage } from "~/stores/searchStore";
+import { getPageCount } from "./_utils/getPageCount";
 import { changePage } from "./_tasks/changePage";
 import { formatShownRange } from "./formatShownRange";
 import { showPageNotLoadedToast } from "./showPageNotLoadedToast";
