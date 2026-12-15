@@ -49,6 +49,11 @@ preferences are collected: `code-style.md`.
   // View: const Content = CONTENTS[content]; … <Content />
   ```
 
+  When the Presenter chooses the key by a named function of its `_logic/_utils/`, the key's type lies there, where
+  it first takes part, next to the function that chooses it; the Presenter imports it and re-exports it, so the View
+  still reads it from the Presenter's file: `FavoritesDrawer/_logic/_utils/chooseContent.ts` holds `FavoritesContent`,
+  and `usePresenter.ts` says `export type { FavoritesContent } from "./_utils/chooseContent"`. (#145)
+
 - A part with logic of its own — a badge that reads the store, decides whether it shows and picks its tone — is a
   child component with its own Presenter (`FavoritesOpener/FavoritesCount`, `FavoritesDrawer/FavoritesTitle`), not
   values the parent reads and hands down. It decides itself whether it shows, and returns `null` (or its plain
