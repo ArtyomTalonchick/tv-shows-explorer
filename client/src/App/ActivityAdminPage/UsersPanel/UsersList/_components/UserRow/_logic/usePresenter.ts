@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation, useParams } from "react-router";
 import { formatEventCount } from "~/utils/activity/formatEventCount";
-import { formatLastActivity } from "./formatLastActivity";
+import { formatLastActivity } from "./_utils/formatLastActivity";
 
 export type UserRowProps = {
     id: string;

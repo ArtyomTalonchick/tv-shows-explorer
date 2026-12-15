@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useEvents, useHistoryStatus } from "~/stores/activityHistoryStore";
 import type { HistoryDay } from "../types";
-import { groupHistory } from "./groupHistory";
+import { groupHistory } from "./_utils/groupHistory";
 
 // How the history shows: as it is, or dimmed while the history of another user is read, until it comes.
 export type TimelineLook = "shown" | "dimmed";

@@ -1,5 +1,5 @@
 import type { ActivityPayload } from "@tv-shows-explorer/shared";
-import type { EventDescription } from "../../types";
+import type { EventDescription } from "../../../types";
 import { formatFields } from "./formatFields";
 
 // The results of a search shown: the query, and the genre, the page and the number found.

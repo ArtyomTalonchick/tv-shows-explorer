@@ -1,5 +1,5 @@
 import type { ActivityPayload } from "@tv-shows-explorer/shared";
-import type { EventDescription } from "../../types";
+import type { EventDescription } from "../../../types";
 import { formatFields } from "./formatFields";
 
 // A change of the context: the page and the flags it holds, each with its new value.

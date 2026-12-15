@@ -1,5 +1,5 @@
 import type { ActivityEventName, ActivityPayload } from "@tv-shows-explorer/shared";
-import type { EventDescription } from "../../types";
+import type { EventDescription } from "../../../types";
 import { describeCameBack } from "./describeCameBack";
 import { describeClicked } from "./describeClicked";
 import { describeContextChanged } from "./describeContextChanged";
