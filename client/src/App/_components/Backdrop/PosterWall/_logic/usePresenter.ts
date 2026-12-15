@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { listWallPosters, type WallPoster } from "./_utils/listWallPosters";
 
 const POSTER = "https://static.tvmaze.com/uploads/images/medium_portrait";
 const POSTER_PATHS = [
@@ -16,20 +17,11 @@ const WALL_COPIES = 4;
 
 type UsePresenterResult = {
     // The posters of the wall.
-    posters: { key: string; src: string }[];
+    posters: WallPoster[];
 };
 
 export const usePresenter = (): UsePresenterResult => {
-    const posters = useMemo(
-        () =>
-            POSTER_PATHS.flatMap((path, i) =>
-                Array.from({ length: WALL_COPIES }, (_, copy) => ({
-                    key: `${copy}-${i}`,
-                    src: `${POSTER}/${path}.jpg`,
-                })),
-            ),
-        [],
-    );
+    const posters = useMemo(() => listWallPosters({ base: POSTER, paths: POSTER_PATHS, copies: WALL_COPIES }), []);
 
     return { posters };
 };
