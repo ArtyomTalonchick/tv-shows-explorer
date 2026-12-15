@@ -12,7 +12,7 @@ import {
 } from "~/stores/searchStore";
 import { trackEvent } from "~/lib/activity";
 import type { PresentChange } from "~/types/PresentChange";
-import { hasShows } from "~/logic/search/hasShows";
+import { hasShows } from "~/utils/search/hasShows";
 import { getFailureReason } from "./getFailureReason";
 import { requestShows } from "./requestShows";
 import { startLateTimer } from "./startLateTimer";

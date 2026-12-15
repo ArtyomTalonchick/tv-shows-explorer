@@ -1,7 +1,7 @@
 import type { ShowsPage, ShowsQuery } from "@tv-shows-explorer/shared";
 import { getShows } from "~/lib/api";
 import { getFeatureFlag, ensureFeatureFlags } from "~/lib/featureFlags";
-import { getPerPage } from "~/logic/search/getPerPage";
+import { getPerPage } from "~/utils/search/getPerPage";
 
 type RequestShowsParams = Omit<ShowsQuery, "perPage"> & { signal: AbortSignal };
 

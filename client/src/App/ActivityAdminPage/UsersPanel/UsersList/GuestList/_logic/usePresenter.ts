@@ -1,4 +1,4 @@
-import { formatGuestName } from "~/logic/activity/formatGuestName";
+import { formatGuestName } from "~/utils/activity/formatGuestName";
 import { useGuests } from "~/stores/activityUsersStore";
 import type { UserRowProps } from "../../_components/UserRow/UserRow";
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { getTokenFromHash } from "~/logic/admin/getTokenFromHash";
+import { getTokenFromHash } from "~/utils/admin/getTokenFromHash";
 import { useStatus } from "~/stores/adminStore";
 import { checkAdminToken } from "~/tasks/admin/checkAdminToken";
 import type { AdminStatus } from "~/types/AdminStatus";

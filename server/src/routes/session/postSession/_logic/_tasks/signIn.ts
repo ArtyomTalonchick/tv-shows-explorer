@@ -2,7 +2,7 @@ import type { SessionResponse } from "@tv-shows-explorer/shared";
 import { verifyPassword } from "~/lib/password";
 import { usersStore } from "~/routes/_stores/usersStore/usersStore";
 import { startSession } from "~/tasks/session/startSession";
-import { normalizeEmail } from "~/logic/users/normalizeEmail";
+import { normalizeEmail } from "~/utils/users/normalizeEmail";
 import type { SignInBody } from "../../signInBodySchema";
 
 // Signs in the account of the email, when the password is its own: returns a new pair of tokens and the user, or null

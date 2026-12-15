@@ -1,5 +1,5 @@
 import { useFeatureFlag } from "~/lib/featureFlags";
-import { getPerPage } from "~/logic/search/getPerPage";
+import { getPerPage } from "~/utils/search/getPerPage";
 
 type UsePresenterResult = {
     // One key per placeholder: as many as a page of the cards of the showCard flag holds.

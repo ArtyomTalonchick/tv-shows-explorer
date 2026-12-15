@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { getTokenFromHash } from "~/logic/admin/getTokenFromHash";
+import { getTokenFromHash } from "~/utils/admin/getTokenFromHash";
 import { ensureActivityUsers } from "~/tasks/activityAdmin/ensureActivityUsers";
 
 // The users are read by the token of the link when the page first opens, and again when another link is opened in the

@@ -1,6 +1,6 @@
 import type { Show } from "@tv-shows-explorer/shared";
-import { formatRating } from "~/logic/shows/formatRating";
-import { formatShowYears } from "~/logic/shows/formatShowYears";
+import { formatRating } from "~/utils/shows/formatRating";
+import { formatShowYears } from "~/utils/shows/formatShowYears";
 
 export type ShowDetailsProps = {
     show: Pick<Show, "name" | "rating" | "premiered" | "ended" | "genres">;

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useParams } from "react-router";
-import { getTokenFromHash } from "~/logic/admin/getTokenFromHash";
+import { getTokenFromHash } from "~/utils/admin/getTokenFromHash";
 import { useHistoryStatus, useShownId } from "~/stores/activityHistoryStore";
 import { useGuestById, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
 import { ensureUserHistory } from "~/tasks/activityAdmin/ensureUserHistory";

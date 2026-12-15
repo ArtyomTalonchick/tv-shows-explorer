@@ -7,7 +7,7 @@ import { EMAIL_FORMAT_ERROR, SERVER_FAILED_ALERT } from "~/App/constants";
 import type { FieldProps } from "~/ui-kit/Field/Field";
 import type { PasswordFieldProps } from "~/ui-kit/PasswordField/PasswordField";
 import { trackEvent } from "~/lib/activity";
-import { toPendingFavorite } from "~/logic/favorites/toPendingFavorite";
+import { toPendingFavorite } from "~/utils/favorites/toPendingFavorite/toPendingFavorite";
 import type { EmailErrorProps } from "../EmailError/EmailError";
 import { signUpFormSchema, type SignUpForm } from "./signUpFormSchema";
 import { signUp } from "./_tasks/signUp";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router";
-import { formatEventCount } from "~/logic/activity/formatEventCount";
+import { formatEventCount } from "~/utils/activity/formatEventCount";
 import { useGuestById, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
 
 type UsePresenterResult = {

@@ -1,5 +1,5 @@
 import type { Show } from "@tv-shows-explorer/shared";
-import { formatRating } from "~/logic/shows/formatRating";
+import { formatRating } from "~/utils/shows/formatRating";
 
 export type RatedPosterProps = {
     show: Pick<Show, "name" | "image" | "rating">;

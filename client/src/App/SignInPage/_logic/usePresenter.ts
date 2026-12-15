@@ -9,7 +9,7 @@ import type { FieldProps } from "~/ui-kit/Field/Field";
 import type { PasswordFieldProps } from "~/ui-kit/PasswordField/PasswordField";
 import { trackEvent } from "~/lib/activity";
 import { useFeatureFlag } from "~/lib/featureFlags";
-import { toPendingFavorite } from "~/logic/favorites/toPendingFavorite";
+import { toPendingFavorite } from "~/utils/favorites/toPendingFavorite/toPendingFavorite";
 import { useIsSignedIn } from "~/stores/sessionStore";
 import { signInFormSchema } from "./signInFormSchema";
 import { signIn, type SignInResult } from "./_tasks/signIn";

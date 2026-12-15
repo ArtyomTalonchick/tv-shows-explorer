@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import { formatGuestName } from "~/logic/activity/formatGuestName";
+import { formatGuestName } from "~/utils/activity/formatGuestName";
 import { useGuestById, useUserById, useUsersStatus } from "~/stores/activityUsersStore";
 
 type UsePresenterResult = {
