@@ -1,6 +1,6 @@
 import { showsQuerySchema } from "@tv-shows-explorer/shared";
 import { withValid } from "~/tasks/validation/withValid";
-import { getShowsPage } from "./_logic/getShowsPage/getShowsPage";
+import { getShowsPage } from "./_logic/_utils/getShowsPage/getShowsPage";
 import { searchTvmaze } from "./_logic/_tasks/searchTvmaze/searchTvmaze";
 
 // `GET /api/shows?q=<query>&genre=<genre>&page=<page>&perPage=<perPage>`: searches TVmaze and answers one page of the
