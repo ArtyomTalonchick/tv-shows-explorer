@@ -1,2 +1,2 @@
-export * from "./hashPassword";
-export * from "./verifyPassword";
+export { hashPassword } from "./hashPassword";
+export { verifyPassword } from "./verifyPassword";

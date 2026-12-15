@@ -1,1 +1,1 @@
-export * from "./adapters/checkGoogleCredentials";
+export { checkGoogleCredentials } from "./adapters/checkGoogleCredentials";
