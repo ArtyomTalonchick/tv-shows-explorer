@@ -1,4 +1,4 @@
-import { pollWhileVisible } from "../pollWhileVisible";
+import { repeatWhileVisible } from "../repeatWhileVisible";
 
 const INTERVAL = 3000;
 
@@ -11,7 +11,7 @@ const changeVisibility = (visibility: DocumentVisibilityState): void => {
     document.dispatchEvent(new Event("visibilitychange"));
 };
 
-describe("pollWhileVisible", () => {
+describe("repeatWhileVisible", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         setVisibility("visible");
@@ -21,49 +21,49 @@ describe("pollWhileVisible", () => {
         vi.useRealTimers();
     });
 
-    it("polls at once, then every interval", () => {
-        const poll = vi.fn();
-        pollWhileVisible(poll, INTERVAL);
-        expect(poll).toHaveBeenCalledTimes(1);
+    it("runs at once, then every interval", () => {
+        const run = vi.fn();
+        repeatWhileVisible(run, INTERVAL);
+        expect(run).toHaveBeenCalledTimes(1);
 
         vi.advanceTimersByTime(INTERVAL - 1);
-        expect(poll).toHaveBeenCalledTimes(1);
+        expect(run).toHaveBeenCalledTimes(1);
 
         vi.advanceTimersByTime(1);
-        expect(poll).toHaveBeenCalledTimes(2);
+        expect(run).toHaveBeenCalledTimes(2);
     });
 
-    it("polls nothing while the tab is hidden, and polls at once when it is shown", () => {
+    it("runs nothing while the page is hidden, and runs at once when it is shown", () => {
         setVisibility("hidden");
-        const poll = vi.fn();
-        pollWhileVisible(poll, INTERVAL);
+        const run = vi.fn();
+        repeatWhileVisible(run, INTERVAL);
         vi.advanceTimersByTime(INTERVAL * 3);
-        expect(poll).not.toHaveBeenCalled();
+        expect(run).not.toHaveBeenCalled();
 
         changeVisibility("visible");
 
-        expect(poll).toHaveBeenCalledOnce();
+        expect(run).toHaveBeenCalledOnce();
     });
 
-    it("stops when the tab is hidden", () => {
-        const poll = vi.fn();
-        pollWhileVisible(poll, INTERVAL);
+    it("stops when the page is hidden", () => {
+        const run = vi.fn();
+        repeatWhileVisible(run, INTERVAL);
 
         changeVisibility("hidden");
         vi.advanceTimersByTime(INTERVAL * 3);
 
-        expect(poll).toHaveBeenCalledOnce();
+        expect(run).toHaveBeenCalledOnce();
     });
 
-    it("stops when told, and a tab shown afterwards is not polled", () => {
-        const poll = vi.fn();
-        const stop = pollWhileVisible(poll, INTERVAL);
+    it("stops when told, and a page shown afterwards runs nothing", () => {
+        const run = vi.fn();
+        const stop = repeatWhileVisible(run, INTERVAL);
 
         stop();
         vi.advanceTimersByTime(INTERVAL * 3);
         changeVisibility("hidden");
         changeVisibility("visible");
 
-        expect(poll).toHaveBeenCalledOnce();
+        expect(run).toHaveBeenCalledOnce();
     });
 });

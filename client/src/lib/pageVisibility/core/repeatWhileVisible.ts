@@ -1,18 +1,18 @@
-type PollingState = {
+type RepeatState = {
     timer: ReturnType<typeof setInterval> | undefined;
 };
 
-// Calls `poll` every `interval` ms while the tab is visible: a hidden tab is not polled, and a tab shown again is
-// polled at once. The returned function stops it.
-export const pollWhileVisible = (poll: () => void, interval: number): (() => void) => {
-    const state: PollingState = { timer: undefined };
+// Calls `run` every `interval` ms while the page is visible: nothing runs while it is hidden, and a page shown again
+// runs it at once. The returned function stops it.
+export const repeatWhileVisible = (run: () => void, interval: number): (() => void) => {
+    const state: RepeatState = { timer: undefined };
 
     const update = (): void => {
         clearInterval(state.timer);
         state.timer = undefined;
         if (document.visibilityState === "visible") {
-            poll();
-            state.timer = setInterval(poll, interval);
+            run();
+            state.timer = setInterval(run, interval);
         }
     };
 

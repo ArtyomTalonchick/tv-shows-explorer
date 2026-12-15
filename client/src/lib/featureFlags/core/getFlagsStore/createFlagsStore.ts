@@ -1,5 +1,5 @@
 import { readStoredValue, storeValue } from "~/lib/localStore";
-import { pollWhileVisible } from "~/lib/polling";
+import { repeatWhileVisible } from "~/lib/pageVisibility";
 import type { FeatureFlagsConfig } from "../config";
 import { isShallowEqual } from "./isShallowEqual";
 
@@ -67,7 +67,7 @@ export const createFlagsStore = ({ getFlags, schema, defaults, pollInterval }: F
     const subscribe = (onChange: () => void): (() => void) => {
         state.listeners.add(onChange);
         if (state.listeners.size === 1) {
-            state.stopPolling = pollWhileVisible(() => void ask(), pollInterval);
+            state.stopPolling = repeatWhileVisible(() => void ask(), pollInterval);
         }
         return (): void => unsubscribe(onChange);
     };
