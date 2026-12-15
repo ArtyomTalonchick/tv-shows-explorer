@@ -1,5 +1,5 @@
 import { useAnswer, useSearchValue } from "~/stores/searchStore";
-import { formatShowCount } from "./formatShowCount";
+import { formatShowCount } from "./_utils/formatShowCount";
 
 type UsePresenterResult = {
     // The query of the shown answer; the query being typed while there is none.

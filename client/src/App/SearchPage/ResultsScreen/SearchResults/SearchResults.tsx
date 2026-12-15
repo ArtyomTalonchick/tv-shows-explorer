@@ -9,7 +9,7 @@ import { ResultsHead } from "./ResultsHead/ResultsHead";
 import { ResultsIdle } from "./ResultsIdle/ResultsIdle";
 import { ResultsList } from "./ResultsList/ResultsList";
 import { ResultsLoading } from "./ResultsLoading/ResultsLoading";
-import type { SearchStatus } from "./_logic/getSearchStatus";
+import type { SearchStatus } from "./_logic/_utils/getSearchStatus";
 import { usePresenter } from "./_logic/usePresenter";
 
 // The state below the list, by the status of the search. Found shows are the list itself: no state below it.

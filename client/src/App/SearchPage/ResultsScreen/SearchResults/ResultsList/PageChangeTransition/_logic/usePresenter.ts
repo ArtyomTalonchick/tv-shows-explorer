@@ -3,7 +3,7 @@ import {
     PAGE_BACK_TRANSITION,
     PAGE_FORWARD_TRANSITION,
 } from "~/App/SearchPage/ResultsScreen/SearchResults/ResultsList/constants";
-import { pageChangeStyles } from "./pageChangeStyles";
+import { pageChangeStyles } from "./_utils/pageChangeStyles";
 
 // How far the new page slides from.
 const SLIDE = "2rem";

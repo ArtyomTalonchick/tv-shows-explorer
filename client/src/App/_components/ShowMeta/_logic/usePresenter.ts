@@ -1,6 +1,6 @@
 import type { HTMLChakraProps } from "@chakra-ui/react";
 import type { Show } from "@tv-shows-explorer/shared";
-import { formatShowMeta } from "./formatShowMeta";
+import { formatShowMeta } from "./_utils/formatShowMeta";
 
 // The props of the line itself (`mt`, `truncate`…) go to it as they are, after its own styles.
 export type ShowMetaProps = Omit<HTMLChakraProps<"span">, "children"> & {

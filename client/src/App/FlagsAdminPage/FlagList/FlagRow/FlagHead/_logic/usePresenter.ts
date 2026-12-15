@@ -1,6 +1,6 @@
 import { featureFlags, type FeatureFlagName } from "@tv-shows-explorer/shared";
 import { useFeatureFlag } from "~/lib/featureFlags";
-import { formatFlagDefault } from "./formatFlagDefault";
+import { formatFlagDefault } from "./_utils/formatFlagDefault";
 
 export type FlagHeadProps = {
     name: FeatureFlagName;

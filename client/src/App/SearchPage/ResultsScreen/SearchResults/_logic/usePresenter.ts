@@ -1,5 +1,5 @@
 import { useAnswer, useIsLoading, useAskedQuery, useSearchValue } from "~/stores/searchStore";
-import { getSearchStatus, type SearchStatus } from "./getSearchStatus";
+import { getSearchStatus, type SearchStatus } from "./_utils/getSearchStatus";
 
 type UsePresenterResult = {
     // «Shows for “dark”» with the count; hidden with an empty field.

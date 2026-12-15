@@ -10,7 +10,7 @@ import { withViewTransition } from "~/lib/viewTransition";
 import { getAnswer, useAnswer, useIsAnswerCurrent, useAskedPage } from "~/stores/searchStore";
 import { getPageCount } from "./_utils/getPageCount";
 import { changePage } from "./_tasks/changePage";
-import { formatShownRange } from "./formatShownRange";
+import { formatShownRange } from "./_utils/formatShownRange";
 import { showPageNotLoadedToast } from "./showPageNotLoadedToast";
 
 // The props of the pages, or null when every show fits on one page.
