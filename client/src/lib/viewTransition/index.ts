@@ -1,2 +1,2 @@
-export * from "./adapters/withViewTransition";
-export * from "./core/viewTransitionTypeSelector";
+export { withViewTransition } from "./adapters/withViewTransition";
+export { viewTransitionTypeSelector } from "./core/viewTransitionTypeSelector";

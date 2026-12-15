@@ -1,1 +1,1 @@
-export * from "./core/repeatWhileVisible";
+export { repeatWhileVisible } from "./core/repeatWhileVisible";

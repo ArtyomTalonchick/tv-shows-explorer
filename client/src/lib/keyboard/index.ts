@@ -1,1 +1,1 @@
-export * from "./core/waitForKeyboard";
+export { waitForKeyboard } from "./core/waitForKeyboard";

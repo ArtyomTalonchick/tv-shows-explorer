@@ -1,1 +1,1 @@
-export * from "./core/scrollToTopIfAbove";
+export { scrollToTopIfAbove } from "./core/scrollToTopIfAbove";

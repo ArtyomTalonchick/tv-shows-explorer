@@ -1,2 +1,2 @@
-export * from "./core/getIsInstalled";
-export * from "./core/getIsTouchScreen";
+export { getIsInstalled } from "./core/getIsInstalled";
+export { getIsTouchScreen } from "./core/getIsTouchScreen";

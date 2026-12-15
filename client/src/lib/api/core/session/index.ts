@@ -1,2 +1,2 @@
-export * from "./fetchJsonWithSession";
-export * from "./configureApiSession";
+export { fetchJsonWithSession } from "./fetchJsonWithSession";
+export { configureApiSession } from "./configureApiSession";

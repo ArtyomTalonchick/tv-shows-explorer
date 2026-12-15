@@ -1,2 +1,2 @@
-export * from "./core/readTabValue";
-export * from "./core/storeTabValue";
+export { readTabValue } from "./core/readTabValue";
+export { storeTabValue } from "./core/storeTabValue";
