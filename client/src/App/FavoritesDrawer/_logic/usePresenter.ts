@@ -12,22 +12,29 @@ type UsePresenterResult = {
     content: FavoritesContent;
 };
 
+type ChooseContentParams = {
+    isSignedIn: boolean;
+    // The favorites saved.
+    count: number;
+    // The shows removed inside the open list: each keeps its row until the list opens again.
+    removedCount: number;
+};
+
+const chooseContent = ({ isSignedIn, count, removedCount }: ChooseContentParams): FavoritesContent => {
+    if (!isSignedIn) {
+        return "guest";
+    }
+    if (count === 0 && removedCount === 0) {
+        return "empty";
+    }
+    return "list";
+};
+
 export const usePresenter = (): UsePresenterResult => {
     const isSignedIn = useIsSignedIn();
     const isOpen = useIsDrawerOpen();
     const count = useFavoritesCount();
-    // A show removed inside the open list keeps its row: the list stays until it opens again.
     const removedCount = useRemovedCount();
-
-    const content = ((): FavoritesContent => {
-        if (!isSignedIn) {
-            return "guest";
-        }
-        if (count === 0 && removedCount === 0) {
-            return "empty";
-        }
-        return "list";
-    })();
 
     return {
         drawer: {
@@ -36,6 +43,6 @@ export const usePresenter = (): UsePresenterResult => {
             eyebrow: "Your list",
             closeLabel: "Close favourites",
         },
-        content,
+        content: chooseContent({ isSignedIn, count, removedCount }),
     };
 };
