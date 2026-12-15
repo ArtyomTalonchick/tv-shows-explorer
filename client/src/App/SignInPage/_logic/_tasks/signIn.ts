@@ -1,6 +1,6 @@
 import { HttpError, type Credentials, type Show } from "@tv-shows-explorer/shared";
 import { postSession } from "~/lib/api";
-import { keepSession } from "~/tasks/session/keepSession";
+import { keepSession } from "~/tasks/session/keepSession/keepSession";
 
 // How a sign-in ended: the user is signed in, the server refused the email and the password, or there was no answer.
 export type SignInResult = "signed-in" | "wrong-credentials" | "failed";

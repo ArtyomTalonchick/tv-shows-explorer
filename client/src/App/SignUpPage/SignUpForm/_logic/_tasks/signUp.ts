@@ -1,6 +1,6 @@
 import { HttpError, type Credentials, type Show } from "@tv-shows-explorer/shared";
 import { postUsers } from "~/lib/api";
-import { keepSession } from "~/tasks/session/keepSession";
+import { keepSession } from "~/tasks/session/keepSession/keepSession";
 
 // How a sign-up ended: the account is made and signed in, the email already has one, or there was no answer.
 export type SignUpResult = "signed-up" | "email-taken" | "failed";

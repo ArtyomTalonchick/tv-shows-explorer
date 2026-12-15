@@ -1,7 +1,7 @@
 import type { SessionResponse, Show } from "@tv-shows-explorer/shared";
 import { setSessionInStore } from "~/stores/sessionStore";
-import { addPendingFavorite } from "~/tasks/favorites/addPendingFavorite";
 import { loadFavorites } from "~/tasks/favorites/loadFavorites";
+import { addPendingFavorite } from "./addPendingFavorite";
 
 // Keeps the session of a user who has just signed in or up, loads their favourites (`loadFavorites`), and then adds
 // the show they bookmarked as a guest, if any (`addPendingFavorite`): after the load, which would otherwise replace

@@ -1,5 +1,5 @@
 import type { SessionResponse } from "@tv-shows-explorer/shared";
-import { keepSession } from "~/tasks/session/keepSession";
+import { keepSession } from "~/tasks/session/keepSession/keepSession";
 import { signUp } from "../signUp";
 
 const SESSION: SessionResponse = {
@@ -8,7 +8,7 @@ const SESSION: SessionResponse = {
     user: { id: "u1", email: "anna@example.com" },
 };
 
-vi.mock("~/tasks/session/keepSession", () => {
+vi.mock("~/tasks/session/keepSession/keepSession", () => {
     return { keepSession: vi.fn() };
 });
 

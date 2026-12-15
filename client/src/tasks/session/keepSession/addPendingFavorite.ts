@@ -1,6 +1,6 @@
 import type { Show } from "@tv-shows-explorer/shared";
 import { getFavoriteById } from "~/stores/favoritesStore";
-import { addFavorite } from "./addFavorite";
+import { addFavorite } from "~/tasks/favorites/addFavorite";
 
 // Adds the show a guest bookmarked before they signed in, once the user's list is loaded. No show, or one already
 // saved, changes nothing and sends nothing. Rejects as `addFavorite` does, once the show is taken out again.
