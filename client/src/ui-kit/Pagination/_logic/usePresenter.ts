@@ -1,11 +1,6 @@
 import { getPageCount } from "./_utils/getPageCount";
-
-// The items the current page holds, from 1: `first`–`last` of `total`; a page of one item has `first === last`.
-export type PageRange = {
-    first: number;
-    last: number;
-    total: number;
-};
+import { getPageRange, type PageRange } from "./_utils/getPageRange";
+import { listPages, type PageItem } from "./_utils/listPages";
 
 export type PaginationProps = {
     // The current page, from 1.
@@ -19,7 +14,7 @@ export type PaginationProps = {
 };
 
 type UsePresenterResult = {
-    pages: { number: number; isCurrent: boolean }[];
+    pages: PageItem[];
     isFirst: boolean;
     isLast: boolean;
     // The range of the current page, in the words of `formatRange`.
@@ -29,7 +24,6 @@ type UsePresenterResult = {
     goNext: () => void;
 };
 
-// Every page gets a button, so the «…» gap of design/library is not built yet.
 export const usePresenter = ({
     page,
     perPage,
@@ -38,17 +32,12 @@ export const usePresenter = ({
     formatRange,
 }: PaginationProps): UsePresenterResult => {
     const pageCount = getPageCount(total, perPage);
-    const first = (page - 1) * perPage + 1;
-    const last = Math.min(page * perPage, total);
 
     return {
-        pages: Array.from({ length: pageCount }, (_, index) => ({
-            number: index + 1,
-            isCurrent: index + 1 === page,
-        })),
+        pages: listPages(pageCount, page),
         isFirst: page === 1,
         isLast: page === pageCount,
-        info: formatRange({ first, last, total }),
+        info: formatRange(getPageRange(page, perPage, total)),
         goTo: onPageChange,
         goBack: () => onPageChange(page - 1),
         goNext: () => onPageChange(page + 1),
