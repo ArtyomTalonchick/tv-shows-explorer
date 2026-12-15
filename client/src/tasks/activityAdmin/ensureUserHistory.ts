@@ -11,6 +11,7 @@ import {
     setHistoryStatusInStore,
     setShownIdInStore,
 } from "~/stores/activityHistoryStore";
+import { requestLatest } from "./requestLatest";
 
 type EnsureUserHistoryParams = {
     // The id of a user or of a guest.
@@ -30,43 +31,28 @@ const forgetHistoriesOfOtherToken = (token: string): void => {
 };
 
 // Shows the history of a user or of a guest: one read before at once, with no request; otherwise it reads the first
-// page of their events. The latest call wins: choosing another user cancels the request on its way, the earlier
-// events of the last one too, and an answer or a failure of a request no longer current changes nothing. A failed
-// history is not kept, so Retry reads it again.
+// page of their events. The latest call wins (`requestLatest`): choosing another user cancels the request on its way,
+// the earlier events of the last one too; a history read before cancels it as well. A failed history is not kept, so
+// Retry reads it again.
 export const ensureUserHistory = async ({ id, token }: EnsureUserHistoryParams): Promise<void> => {
     forgetHistoriesOfOtherToken(token);
-    getHistoryRequest()?.abort();
     setEarlierStatusInStore("idle");
     if (getHistoryById(id) !== null) {
+        getHistoryRequest()?.abort();
         setHistoryRequestInStore(null);
         setShownIdInStore(id);
         setHistoryStatusInStore("loaded");
         return;
     }
-    const controller = new AbortController();
-    setHistoryRequestInStore(controller);
-    setHistoryStatusInStore("loading");
-
-    const isCurrent = (): boolean => getHistoryRequest() === controller;
-    try {
-        const { events, next } = await getActivityUsersByIdEvents({
-            id,
-            token,
-            before: null,
-            signal: controller.signal,
-        });
-        if (!isCurrent()) {
-            return;
-        }
-        setHistoryInStore(id, { events, next });
-        setShownIdInStore(id);
-        setHistoryStatusInStore("loaded");
-        setHistoryRequestInStore(null);
-    } catch {
-        if (!isCurrent()) {
-            return;
-        }
-        setHistoryStatusInStore("failed");
-        setHistoryRequestInStore(null);
-    }
+    await requestLatest({
+        getRequest: getHistoryRequest,
+        setRequest: setHistoryRequestInStore,
+        setStatus: setHistoryStatusInStore,
+        send: (signal) => getActivityUsersByIdEvents({ id, token, before: null, signal }),
+        keep: (history) => {
+            setHistoryInStore(id, history);
+            setShownIdInStore(id);
+            setHistoryStatusInStore("loaded");
+        },
+    });
 };
