@@ -16,15 +16,15 @@ const settle = async (): Promise<void> => {
     });
 };
 
-// A fresh module: it keeps its config and its polling on `globalThis`.
+// A fresh module: it keeps its config and its store on `globalThis`.
 const loadBareModule = async (): Promise<typeof import("../..")> => {
     delete (globalThis as { featureFlagsConfig?: unknown }).featureFlagsConfig;
-    delete (globalThis as { flagsPollingState?: unknown }).flagsPollingState;
+    delete (globalThis as { flagsStoreState?: unknown }).flagsStoreState;
     vi.resetModules();
     return await import("../..");
 };
 
-// Each test reads a polling of its own, configured as the app configures it.
+// Each test reads a store of its own, configured as the app configures it.
 const loadModule = async (): Promise<typeof import("../..")> => {
     const module = await loadBareModule();
     module.configureFeatureFlags({ getFlags, schema: featureFlagsSchema, defaults: DEFAULTS, pollInterval: 3000 });

@@ -1,1 +1,1 @@
-export * from "./core/createPollingStore";
+export * from "./core/pollWhileVisible";
