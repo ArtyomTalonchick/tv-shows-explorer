@@ -1,3 +1,5 @@
+import { startLatestRequest } from "~/utils/requests/startLatestRequest";
+
 type RequestLatestParams<T> = {
     // The request on its way, kept in a store: the next call cancels it.
     getRequest: () => AbortController | null;
@@ -18,14 +20,11 @@ export const requestLatest = async <T>({
     send,
     keep,
 }: RequestLatestParams<T>): Promise<void> => {
-    getRequest()?.abort();
-    const controller = new AbortController();
-    setRequest(controller);
+    const { signal, isCurrent } = startLatestRequest({ getRequest, setRequest });
     setStatus("loading");
 
-    const isCurrent = (): boolean => getRequest() === controller;
     try {
-        const answer = await send(controller.signal);
+        const answer = await send(signal);
         if (!isCurrent()) {
             return;
         }

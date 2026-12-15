@@ -11,6 +11,7 @@ import {
     startRequestInStore,
 } from "~/stores/searchStore";
 import { trackEvent } from "~/lib/activity";
+import { startLatestRequest } from "~/utils/requests/startLatestRequest";
 import type { PresentChange } from "~/types/PresentChange";
 import { hasShows } from "~/utils/search/hasShows";
 import { getFailureReason } from "./getFailureReason";
@@ -50,14 +51,10 @@ export const loadShows = async ({
     const query = getAskedQuery();
     const genre = getAskedGenre();
     const page = getAskedPage();
-    getRequest()?.abort();
-
-    const controller = new AbortController();
     const answer = getAnswer();
     const kept = hasShows(answer) ? answer : null;
-    startRequestInStore(controller);
+    const { signal, isCurrent } = startLatestRequest({ getRequest, setRequest: startRequestInStore });
 
-    const isCurrent = (): boolean => getRequest() === controller;
     // Each change asks again whether this call is current: `present` may run it later (after a running view
     // transition, say), when a later call has started.
     const showIfCurrent = (change: () => void, how = present): Promise<void> => {
@@ -79,7 +76,7 @@ export const loadShows = async ({
     });
 
     try {
-        const data = await requestShows({ query, genre, page, signal: controller.signal });
+        const data = await requestShows({ query, genre, page, signal });
         stopLateTimer();
         await showIfCurrent(() => {
             finishRequestInStore({ query, data, failed: false });
