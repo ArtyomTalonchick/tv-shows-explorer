@@ -11,6 +11,7 @@ export * from "./activity/failureReasonSchema";
 export * from "./credentials/credentialsSchema";
 export * from "./favorites/addFavoriteBodySchema";
 export * from "./favorites/favoriteSchema";
+export * from "./favorites/toFavorite";
 export * from "./featureFlags";
 export * from "./health/healthResponseSchema";
 export * from "./http";

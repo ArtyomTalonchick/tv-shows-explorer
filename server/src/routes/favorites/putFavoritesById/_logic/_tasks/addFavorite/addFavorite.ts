@@ -1,4 +1,4 @@
-import type { Favorite } from "@tv-shows-explorer/shared";
+import { toFavorite, type Favorite } from "@tv-shows-explorer/shared";
 import { fetchShow } from "~/lib/tvmaze";
 import { favoritesStore } from "~/routes/favorites/_stores/favoritesStore/favoritesStore";
 import { findCachedShow } from "./findCachedShow";
@@ -19,16 +19,7 @@ export const addFavorite = async (
     }
 
     const show = findCachedShow(id) ?? (await fetchShow(id, signal));
-    const favorite: Favorite = {
-        id: show.id,
-        name: show.name,
-        genres: show.genres,
-        premiered: show.premiered,
-        ended: show.ended,
-        image: show.image,
-        url: show.url,
-        addedAt,
-    };
+    const favorite = toFavorite(show, addedAt);
     await favoritesStore.put(userId, favorite);
     return favorite;
 };
